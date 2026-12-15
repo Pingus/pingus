@@ -29,7 +29,7 @@ Font pingus_small_fixnum;
 
 Font courier_small;
 
-Font verdana11;
+Font editor;
 
 Font lcd;
 
@@ -45,7 +45,7 @@ init()
 
   courier_small = pingus_small;
 
-  verdana11 = Resource::load_font("fonts/verdana11");
+  editor = Resource::load_font("fonts/editor");
 
   lcd          = pingus_small;
 }
@@ -58,7 +58,7 @@ void deinit()
   pingus_small = Font();
   pingus_small_fixnum = Font();
   courier_small = Font();
-  verdana11 = Font();
+  editor = Font();
   lcd = Font();
 }
 

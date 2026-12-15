@@ -48,9 +48,9 @@ Inputbox::draw(DrawingContext& gc)
   gc.draw_fillrect(rect, bg_color);
   gc.draw_rect(rect, has_focus() ? Color(255,128,0) : Color(0,0,0));
 
-  gc.print_left(pingus::fonts::verdana11,
+  gc.print_left(pingus::fonts::editor,
                 Vector2i(rect.left() + 5,
-                         rect.top() + rect.height()/2 - pingus::fonts::verdana11.get_height()/2),
+                         rect.top() + rect.height()/2 - pingus::fonts::editor.get_height()/2),
                 m_text);
 }
 

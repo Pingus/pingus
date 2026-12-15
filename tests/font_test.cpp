@@ -86,12 +86,29 @@ TEST_F(FontTest, mixed_bitmap_and_truetype)
   EXPECT_EQ(fb.surfaces.size(), 2u);
   EXPECT_EQ(fb.batches.front(), fb.batches.back());
   EXPECT_NE(fb.batches.front(), fb.batches[1]);
+}
 
-  Font editor = Resource::load_font("fonts/verdana11");
-  EXPECT_EQ(editor.get_height(), 11);
-  EXPECT_FLOAT_EQ(editor.get_width("A"), 8);
-  editor.render(0, 0, "A", fb);
-  EXPECT_EQ(fb.surfaces.size(), 3u);
+TEST_F(FontTest, editor_text_fits_light_controls)
+{
+  Font font = Resource::load_font("fonts/editor");
+  font.render(0, 0, "Ag處", fb);
+  ASSERT_EQ(fb.glyphs.size(), 3u);
+  ASSERT_EQ(fb.surfaces.size(), 2u);
+  for (auto const& glyph : fb.glyphs)
+  {
+    EXPECT_GE(glyph.dstrect.top(), 0);
+    EXPECT_LE(glyph.dstrect.bottom(), font.get_height());
+  }
+
+  auto const& rect = fb.glyphs.front().srcrect;
+  bool black = false;
+  for (int y = rect.top(); y < rect.bottom(); ++y)
+    for (int x = rect.left(); x < rect.right(); ++x)
+    {
+      Color const pixel = fb.surfaces.front().get_pixel(x, y);
+      black |= pixel.r == 0 && pixel.g == 0 && pixel.b == 0 && pixel.a > 128;
+    }
+  EXPECT_TRUE(black);
 }
 
 TEST_F(FontTest, scaling_rasterizes_truetype_and_enlarges_bitmap_fallbacks)

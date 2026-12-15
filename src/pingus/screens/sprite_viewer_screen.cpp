@@ -408,7 +408,7 @@ SpriteViewerScreen::draw_crosshair(DrawingContext& gc, int x, int y)
 void
 SpriteViewerScreen::draw_hud(DrawingContext& gc)
 {
-  Font const& font = fonts::verdana11;
+  Font const& font = fonts::editor;
   int const pad = 4;
   int const x = 8;
   int const line_h = font.get_height() + 2;

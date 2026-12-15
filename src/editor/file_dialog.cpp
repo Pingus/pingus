@@ -16,6 +16,8 @@
 
 #include "editor/file_dialog.hpp"
 
+#include <algorithm>
+#include <cmath>
 #include <functional>
 
 #include <logmich/log.hpp>
@@ -79,15 +81,21 @@ FileDialog::FileDialog(EditorScreen* editor_, Rect const& rect_, Mode mode_) :
   open_button->on_click.connect(std::bind(&FileDialog::on_open, this));
   cancel_button->on_click.connect(std::bind(&FileDialog::on_cancel, this));
 
-  filename_label = create<Label>(Rect(6, 4+30, 4 + 60, 26+30), _("Filename:"));
-  pathname_label = create<Label>(Rect(6, 4+60, 4 + 60, 26+60), _("Pathname:"));
+  auto const filename = _("Filename:");
+  auto const pathname = _("Pathname:");
+  auto const& font = pingus::fonts::editor;
+  int const label_end = 6 + static_cast<int>(std::ceil(std::max(font.get_width(filename),
+                                                               font.get_width(pathname))));
+  filename_label = create<Label>(Rect(6, 4+30, label_end, 26+30), filename);
+  pathname_label = create<Label>(Rect(6, 4+60, label_end, 26+60), pathname);
 
-  filename_inputbox = create<Inputbox>(Rect(4 + 60, 4+30, rect.width()-4, 26+30));
-  pathname_inputbox = create<Inputbox>(Rect(4 + 60, 4+60, rect.width()-4, 26+60));
+  filename_inputbox = create<Inputbox>();
+  pathname_inputbox = create<Inputbox>();
 
   filename_inputbox->on_enter.connect(std::bind(&FileDialog::on_filename_enter, this));
   pathname_inputbox->on_enter.connect(std::bind(&FileDialog::on_pathname_change, this));
 
+  update_layout();
   on_userdir();
 }
 
@@ -209,8 +217,9 @@ FileDialog::update_layout()
   cancel_button->set_rect(Rect(geom::ipoint(rect.width() - 104 - 104, rect.height() - 4 - 30),
                                Size(100, 30)));
 
-  filename_inputbox->set_rect(Rect(4 + 60, 4+30, rect.width()-4, 26+30));
-  pathname_inputbox->set_rect(Rect(4 + 60, 4+60, rect.width()-4, 26+60));
+  int const input_x = filename_label->get_rect().right() + 6;
+  filename_inputbox->set_rect(Rect(input_x, 4+30, rect.width()-4, 26+30));
+  pathname_inputbox->set_rect(Rect(input_x, 4+60, rect.width()-4, 26+60));
 
   datadir_button->set_rect(Rect(geom::ipoint(4, rect.height() - 4 - 30), Size(100, 30)));
   userdir_button->set_rect(Rect(geom::ipoint(4 + 110, rect.height() - 4 - 30), Size(100, 30)));

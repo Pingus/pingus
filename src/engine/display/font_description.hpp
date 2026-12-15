@@ -74,6 +74,9 @@ public:
   /** Vertical height of the font */
   int size;
 
+  /** Adjustment to the baseline at the bottom of the em, in pixels. */
+  int baseline_offset = 0;
+
   std::vector<GlyphImageDescription> images;
 
   FontDescription(Pathname const& filename);

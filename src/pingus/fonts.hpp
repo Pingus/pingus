@@ -30,7 +30,7 @@ extern Font courier_small;
 extern Font pingus_small;
 extern Font pingus_small_fixnum;
 
-extern Font verdana11;
+extern Font editor;
 
 extern Font lcd;
 

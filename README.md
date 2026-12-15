@@ -60,10 +60,11 @@ Enlarging the window restores your preferred scale.
 Fonts
 -----
 
-Pingus ships Pingus Flipper Regular 1.0 under the
-[SIL Open Font License 1.1](data/fonts/OFL.txt). The game loads the
-TrueType file from `data/fonts/` and uses bitmap glyphs for characters
-outside its coverage. No system font installation is needed.
+The game uses [Pingus Flipper Regular 1.0](data/fonts/OFL.txt). The
+level editor and sprite viewer use [Source Sans 3 Medium](data/fonts/SourceSans3-LICENSE.md)
+for small text. Both TrueType fonts ship in `data/fonts/` under the
+SIL Open Font License 1.1. Bitmap glyphs supplement their character
+coverage. No system font installation is needed.
 See the [font resource format](data/images/fonts/README) for details.
 
 

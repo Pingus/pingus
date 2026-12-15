@@ -69,7 +69,7 @@ MessageBox::draw_background(DrawingContext& gc)
                   m_title);
 
   // main text
-  gc.print_center(pingus::fonts::verdana11, Vector2i(rect.width()/2, 42),
+  gc.print_center(pingus::fonts::editor, Vector2i(rect.width()/2, 42),
                   m_text);
 }
 

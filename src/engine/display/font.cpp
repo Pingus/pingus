@@ -40,11 +40,13 @@ public:
   float const char_spacing;
   float const vertical_spacing;
   int const size;
+  int const baseline;
 
   explicit FontImpl(FontDescription const& desc) :
     char_spacing(desc.char_spacing),
     vertical_spacing(static_cast<float>(desc.size) * desc.vertical_spacing),
-    size(desc.size)
+    size(desc.size),
+    baseline(desc.size + desc.baseline_offset)
   {
     if (!desc.truetype.empty())
       truetype.emplace(desc);
@@ -192,7 +194,7 @@ void
 Font::render(geom::origin origin, int x, int y, std::string const& text, Framebuffer& fb)
 {
   if (!impl) return;
-  float baseline = static_cast<float>(y + impl->size);
+  float baseline = static_cast<float>(y + impl->baseline);
   for (auto line : strut::splitter(text, '\n'))
   {
     impl->render_line(origin, x, static_cast<int>(baseline), line, digit_width, fb);

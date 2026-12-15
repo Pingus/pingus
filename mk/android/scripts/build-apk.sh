@@ -242,7 +242,10 @@ if [ "$ASSET_COUNT" -lt 10 ]; then
 fi
 # Probe well-known Pingus data paths (not SuperTux Milestone 1 leftovers).
 for probe in images/fonts/chalk-40px.font images/fonts/chalk-40px.png \
-             fonts/PingusFlipper-Regular.ttf fonts/OFL.txt levelsets levels music sounds
+             fonts/PingusFlipper-Regular.ttf fonts/OFL.txt \
+             images/fonts/editor.font images/fonts/editor-cjk-11px.png \
+             fonts/SourceSans3-Medium.ttf fonts/SourceSans3-LICENSE.md \
+             levelsets levels music sounds
 do
   if [ ! -e "src/assets/$probe" ]; then
     echo "error: missing src/assets/$probe" >&2

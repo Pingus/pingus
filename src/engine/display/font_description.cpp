@@ -80,6 +80,7 @@ FontDescription::FontDescription(Pathname const& pathname_) :
     reader.read("char-spacing", char_spacing);
     reader.read("vertical-spacing", vertical_spacing);
     reader.read("size", size);
+    reader.read("baseline-offset", baseline_offset);
 
     prio::ReaderCollection images_reader;
     if (reader.read("images", images_reader))
