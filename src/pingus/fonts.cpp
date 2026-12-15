@@ -41,7 +41,7 @@ init()
   chalk_small  = Resource::load_font("fonts/chalk-16px");
 
   pingus_small = Resource::load_font("fonts/pingus-small-20px");
-  pingus_small_fixnum = pingus_small;
+  pingus_small_fixnum = pingus_small.with_tabular_digits();
 
   courier_small = pingus_small;
 
@@ -56,6 +56,7 @@ void deinit()
   chalk_normal = Font();
   chalk_small  = Font();
   pingus_small = Font();
+  pingus_small_fixnum = Font();
   courier_small = Font();
   verdana11 = Font();
   lcd = Font();

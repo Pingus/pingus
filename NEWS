@@ -1,5 +1,8 @@
 Pingus 0.8.0 (unreleased)
 =========================
+* Pingus Flipper is the new typeface for menus, level text and the
+  in-game display. TrueType fonts support kerning, colored text and a
+  black outline. Characters missing from the font use bitmap fallbacks.
 * level objects and pingus are now entities with components and
   systems, level objects are described by a shared object schema used
   by the game and the editor (see doc/ecs.md)

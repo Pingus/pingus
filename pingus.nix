@@ -3,6 +3,7 @@
 , lib
 , tinycmmc_lib
 
+, stb
 , sdl3
 , sdl3-image
 , cmake
@@ -83,6 +84,7 @@ stdenv.mkDerivation rec {
    '');
 
   buildInputs = [
+    stb
     sdl3
     sdl3-image
 

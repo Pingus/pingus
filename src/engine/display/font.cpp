@@ -1,273 +1,236 @@
-// Pingus - A free Lemmings clone
-// Copyright (C) 2005 Ingo Ruhnke <grumbel@gmail.com>
-//
-// This program is free software: you can redistribute it and/or modify
-// it under the terms of the GNU General Public License as published by
-// the Free Software Foundation, either version 3 of the License, or
-// (at your option) any later version.
-//
-// This program is distributed in the hope that it will be useful,
-// but WITHOUT ANY WARRANTY; without even the implied warranty of
-// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-// GNU General Public License for more details.
-//
-// You should have received a copy of the GNU General Public License
-// along with this program.  If not, see <http://www.gnu.org/licenses/>.
+// SPDX-FileCopyrightText: 2005–2026 Ingo Ruhnke <grumbel@gmail.com>
+// SPDX-License-Identifier: GPL-3.0-or-later
 
 #include "engine/display/font.hpp"
 
+#include <algorithm>
+#include <cmath>
+#include <optional>
 #include <string_view>
+#include <unordered_map>
 
 #include <logmich/log.hpp>
-#include <strut/utf8.hpp>
 #include <strut/split.hpp>
+#include <strut/utf8.hpp>
 
-#include "engine/display/display.hpp"
 #include "engine/display/font_description.hpp"
-#include "engine/display/framebuffer.hpp"
+#include "engine/display/truetype_font.hpp"
 
 namespace pingus {
 
 class FontImpl
 {
 public:
-  std::vector<FramebufferSurface> framebuffer_surfaces;
-  typedef std::vector<std::unique_ptr<GlyphDescription> > Glyphs;
-  Glyphs glyphs;
-  int    space_length;
-  float  char_spacing;
-  float  vertical_spacing;
-  int    size;
+  struct Bitmap
+  {
+    Pathname path;
+    FramebufferSurface texture;
+  };
 
-  FontImpl(FontDescription const& desc) :
-    framebuffer_surfaces(),
-    glyphs(),
-    space_length(),
+  struct Glyph
+  {
+    int index;
+    float advance;
+    GlyphDescription const* bitmap;
+  };
+
+  std::optional<TrueTypeFont> truetype;
+  std::vector<Bitmap> images;
+  std::unordered_map<uint32_t, GlyphDescription> glyphs;
+  float const char_spacing;
+  float const vertical_spacing;
+  int const size;
+
+  explicit FontImpl(FontDescription const& desc) :
     char_spacing(desc.char_spacing),
-    vertical_spacing(),
+    vertical_spacing(static_cast<float>(desc.size) * desc.vertical_spacing),
     size(desc.size)
   {
-    vertical_spacing = static_cast<float>(size) * desc.vertical_spacing;
+    if (!desc.truetype.empty())
+      truetype.emplace(desc);
 
-    glyphs.resize(65536); // 16bit ought to be enough for everybody
-
-    // Copyh Unicode -> Glyph mapping
-    for(std::vector<GlyphImageDescription>::size_type j = 0; j < desc.images.size(); ++j)
+    // Keep only the mapping until a missing character needs its bitmap.
+    for (auto const& image : desc.images)
     {
-      Surface surface(desc.images[j].pathname);
-      if (!surface)
+      int const index = static_cast<int>(images.size());
+      images.push_back({image.pathname, {}});
+      for (auto const& glyph : image.glyphs)
       {
-        log_info("IMG: {}", desc.images[j].pathname.str());
-        assert(false);
-      }
-
-      framebuffer_surfaces.push_back(Display::get_framebuffer()->create_surface(surface));
-
-      for(auto i = desc.images[j].glyphs.begin(); i != desc.images[j].glyphs.end(); ++i)
-      {
-        if (i->unicode < glyphs.size())
-        {
-          if (glyphs[i->unicode] == nullptr)
-          {
-            glyphs[i->unicode] = std::make_unique<GlyphDescription>(*i);
-            glyphs[i->unicode]->image = static_cast<int>(framebuffer_surfaces.size()) - 1;
-          }
-          else
-          {
-            log_warn("unicode collision on {}", i->unicode);
-          }
-        }
+        auto [it, inserted] = glyphs.emplace(glyph.unicode, glyph);
+        if (inserted)
+          it->second.image = index;
         else
-        {
-          log_warn("unicode out of range: {}", i->unicode);
-        }
+          log_warn("unicode collision on {}", glyph.unicode);
       }
     }
   }
 
-  ~FontImpl()
+  Glyph lookup(uint32_t codepoint) const
   {
-  }
-
-  void render(geom::origin origin, int x, int y_, std::string const& text, Framebuffer& fb) const
-  {
-    y_ += get_height();
-
-    float y = float(y_);
-    // FIXME: only origins top_left, top_right and top_center do work right now
-    for(auto const&& line : strut::splitter(text, '\n')) {
-      render_line(origin, x, int(y), line, fb);
-      y += vertical_spacing;
+    if (truetype)
+    {
+      int const index = truetype->glyph_index(codepoint);
+      if (index)
+        return {index, truetype->advance(index), nullptr};
     }
+    auto it = glyphs.find(codepoint);
+    if (it != glyphs.end())
+      return {0, static_cast<float>(it->second.advance), &it->second};
+
+    return {};
   }
 
-  void render_line(geom::origin origin, int x, int y, std::string_view text, Framebuffer& fb) const
+  // Measuring and drawing must agree on kerning, fallback and tabular digits.
+  template<typename Emit>
+  float layout_line(std::string_view text, float digit_width, Emit emit) const
   {
-    if (text.empty()) { return; }
+    float x = 0;
+    int previous = 0;
+    strut::utf8::iterator i(text);
+    while (i.next())
+    {
+      uint32_t const c = *i;
+      Glyph const glyph = lookup(c);
+      bool const tabular = digit_width > 0 && c >= '0' && c <= '9';
+      if (previous && glyph.index && !tabular)
+        x += truetype->kerning(previous, glyph.index);
+      previous = tabular ? 0 : glyph.index;
 
-    geom::ioffset offset = (-geom::anchor_offset(get_size(text), origin));
+      if (glyph.index || glyph.bitmap)
+      {
+        float const advance = tabular ? digit_width : glyph.advance;
+        emit(c, glyph.bitmap, x + (advance - glyph.advance) / 2);
+        if (advance != 0)
+          x += advance + char_spacing;
+      }
+    }
+    return x;
+  }
 
-    float dstx = float(x - offset.x());
-    float dsty = float(y - offset.y());
+  float line_width(std::string_view text, float digit_width) const
+  {
+    return layout_line(text, digit_width, [](uint32_t, GlyphDescription const*, float) {});
+  }
+
+  void render_line(geom::origin origin, int x, int y, std::string_view text,
+                   float digit_width, Framebuffer& fb)
+  {
+    if (text.empty()) return;
+
+    geom::isize const extent(static_cast<int>(line_width(text, digit_width)), size);
+    geom::ipoint const baseline = geom::ipoint(x, y) + geom::anchor_offset(extent, origin);
 
     // Batch consecutive glyphs that share a texture into one draw call.
-    // On GLES/Mali (R36S), one-draw-per-glyph made chalk-heavy menus unusable
-    // while the in-game view (few large surfaces) stayed fine.
+    // On GLES/Mali (R36S), one-draw-per-glyph made chalk-heavy menus unusable.
     std::vector<SurfaceBlit> blits;
-    blits.reserve(64);
-    int current_image = -1;
+    blits.reserve(text.size());
+    FramebufferSurface current;
 
     auto flush = [&]() {
-      if (blits.empty() || current_image < 0)
-        return;
-      fb.draw_surface_blits(framebuffer_surfaces[static_cast<size_t>(current_image)],
-                            blits.data(), blits.size());
-      blits.clear();
+      if (!blits.empty())
+      {
+        fb.draw_surface_blits(current, blits.data(), blits.size());
+        blits.clear();
+      }
     };
 
-    strut::utf8::iterator i(text);
-    while(i.next())
-    {
-      uint32_t const& unicode = *i;
-
-      if (unicode < glyphs.size() && glyphs[unicode])
+    layout_line(text, digit_width, [&](uint32_t c, GlyphDescription const* bitmap, float dx) {
+      SurfaceBlit blit{{}, baseline + geom::ioffset(static_cast<int>(std::round(dx)), 0)};
+      FramebufferSurface const* texture;
+      if (bitmap)
       {
-        GlyphDescription const& glyph = *glyphs[unicode];
-        if (glyph.image != current_image)
-        {
-          flush();
-          current_image = glyph.image;
-        }
-        geom::ipoint dest = geom::ipoint(static_cast<int>(dstx), static_cast<int>(dsty))
-                            + geom::ioffset(glyph.offset.as_vec());
-        blits.push_back(SurfaceBlit{glyph.rect, dest});
-        dstx += static_cast<float>(glyph.advance) + char_spacing;
+        auto& image = images[bitmap->image];
+        if (!image.texture)
+          image.texture = fb.create_surface(Surface(image.path));
+        texture = &image.texture;
+        blit.srcrect = bitmap->rect;
+        blit.pos += geom::ioffset(bitmap->offset.as_vec());
       }
       else
       {
-        // Draw placeholder char and issue a warning
+        texture = &truetype->get_blit(fb, c, blit);
       }
-    }
+      if (blit.srcrect.is_empty()) return;
+      if (current != *texture)
+      {
+        flush();
+        current = *texture;
+      }
+      blits.push_back(blit);
+    });
     flush();
-  }
-
-  int get_height() const
-  {
-    return size;
-  }
-
-  float get_width(uint32_t unicode) const
-  {
-    if (unicode < glyphs.size() && glyphs[unicode])
-      return static_cast<float>(glyphs[unicode]->advance);
-    else
-      return 0;
-  }
-
-  float get_width(std::string_view text) const
-  {
-    float width = 0.0f;
-    float last_width = 0;
-
-    strut::utf8::iterator i(text);
-    while(i.next())
-    {
-      uint32_t const& unicode = *i;
-
-      if (unicode == '\n')
-      {
-        last_width = std::max(last_width, width);
-        width = 0;
-      }
-      else
-      {
-        width += get_width(unicode) + char_spacing;
-      }
-    }
-
-    return std::max(width, last_width);
-  }
-
-  geom::isize get_size(std::string_view text) const
-  {
-    return geom::isize(static_cast<int>(get_width(text)), get_height());
-  }
-
-  geom::irect bounding_rect(int x, int y, std::string const& str) const
-  {
-    return geom::irect(geom::ipoint(x, y), get_size(str));
   }
 };
 
-Font::Font() :
-  impl()
+Font::Font() = default;
+
+Font::Font(FontDescription const& desc) :
+  impl(std::make_shared<FontImpl>(desc))
 {
 }
 
-Font::Font(FontDescription const& desc) :
-  impl(new FontImpl(desc))
+Font
+Font::with_tabular_digits() const
 {
+  // Flipper's tabular forms center each digit on the widest advance.
+  Font result = *this;
+  for (uint32_t c = '0'; c <= '9'; ++c)
+    result.digit_width = std::max(result.digit_width, get_width(c));
+  return result;
 }
 
 void
 Font::render(int x, int y, std::string const& text, Framebuffer& fb)
 {
-  if (impl)
-    impl->render(geom::origin::TOP_LEFT, x,y,text, fb);
+  render(geom::origin::TOP_LEFT, x, y, text, fb);
 }
 
 void
 Font::render(geom::origin origin, int x, int y, std::string const& text, Framebuffer& fb)
 {
-  if (impl)
-    impl->render(origin, x,y,text, fb);
+  if (!impl) return;
+  float baseline = static_cast<float>(y + impl->size);
+  for (auto line : strut::splitter(text, '\n'))
+  {
+    impl->render_line(origin, x, static_cast<int>(baseline), line, digit_width, fb);
+    baseline += impl->vertical_spacing;
+  }
 }
 
 int
 Font::get_height() const
 {
-  if (impl)
-    return impl->get_height();
-  else
-    return 0;
+  return impl ? impl->size : 0;
 }
 
 float
 Font::get_width(uint32_t unicode) const
 {
-  if (impl)
-    return impl->get_width(unicode);
-  else
-    return 0;
+  if (digit_width > 0 && unicode >= '0' && unicode <= '9')
+    return digit_width;
+  return impl ? impl->lookup(unicode).advance : 0;
 }
 
 float
 Font::get_width(std::string const& text) const
 {
-  if (impl)
-    return impl->get_width(text);
-  else
-    return 0;
+  if (!impl) return 0;
+  float width = 0;
+  for (auto line : strut::splitter(text, '\n'))
+    width = std::max(width, impl->line_width(line, digit_width));
+  return width;
 }
 
 geom::isize
 Font::get_size(std::string const& str) const
 {
-  if (impl)
-    return impl->get_size(str);
-  else
-    return geom::isize();
+  return geom::isize(static_cast<int>(get_width(str)), get_height());
 }
 
 geom::irect
 Font::bounding_rect(int x, int y, std::string const& str) const
 {
-  if (impl)
-    return impl->bounding_rect(x, y, str);
-  else
-    return geom::irect();
+  return geom::irect(geom::ipoint(x, y), get_size(str));
 }
 
 } // namespace pingus
-
-/* EOF */

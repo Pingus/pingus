@@ -33,14 +33,24 @@ Zipped redistributables:
     nix build github:Pingus/pingus#pingus-win32-x86-zip
 
 Without Nix, configure with CMake (3.15 or newer) and a C++23 compiler.
-Required libraries: SDL3 and SDL3_image (3.2 or newer, found through
-their CMake package configs), OpenGL, glm, jsoncpp, and
-for sound OpenAL Soft, libvorbis, opusfile, mpg123 and libmodplug. The
-small helper libraries under `external/` are built in-tree unless
-installed copies are found:
+Install SDL3 and SDL3_image (3.2 or newer, with CMake package configs),
+OpenGL, glm, jsoncpp and the stb headers `stb_truetype.h` and
+`stb_rect_pack.h`. Sound requires OpenAL Soft, libvorbis, opusfile,
+mpg123 and libmodplug. CMake builds the small helper libraries under
+`external/` when available.
 
     cmake -S . -B build -G Ninja
     cmake --build build
+
+
+Fonts
+-----
+
+Pingus ships Pingus Flipper Regular 1.0 under the
+[SIL Open Font License 1.1](data/fonts/OFL.txt). The game loads the
+TrueType file from `data/fonts/` and uses bitmap glyphs for characters
+outside its coverage. No system font installation is needed.
+See the [font resource format](data/images/fonts/README) for details.
 
 
 Mailing Lists

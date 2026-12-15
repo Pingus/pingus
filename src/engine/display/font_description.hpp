@@ -22,6 +22,7 @@
 #include <geom/rect.hpp>
 #include <prio/fwd.hpp>
 
+#include "math/color.hpp"
 #include "util/pathname.hpp"
 
 namespace pingus {
@@ -58,6 +59,11 @@ class FontDescription
 {
 public:
   Pathname pathname;
+
+  /** Optional TrueType face, with bitmap images as fallbacks. */
+  Pathname truetype;
+  Color color{255, 255, 255};
+  bool outline = false;
 
   /** Space between two characters, given in pixel */
   float char_spacing;

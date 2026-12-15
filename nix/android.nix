@@ -198,6 +198,7 @@ let
         TOP_ANDROID_MK = topAndroidMk;
         SDL_PREBUILT_MK = sdlPrebuiltAndroidMk;
         SDL_ANDROID_LIBS = sdlAndroidLibs;
+        STB_INCLUDE_DIR = "${pkgs.stb}/include/stb";
         AUDIO_ANDROID_LIBS = audioAndroidLibs;
         KEYSTORE = "${keystore}";
         PINGUS_VERSION = gameVersion;

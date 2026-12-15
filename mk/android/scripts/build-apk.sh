@@ -103,6 +103,9 @@ for name in argpp geomcpp logmich priocpp strutcpp sexpcpp tinygettext; do
     exit 1
   fi
 done
+: "${STB_INCLUDE_DIR:?Set STB_INCLUDE_DIR to the directory containing the stb headers}"
+cp "$STB_INCLUDE_DIR"/{stb_truetype,stb_rect_pack}.h src/jni/external_includes/
+
 # glm is header-only (geom depends on it).
 if [ -n "${GLM_INCLUDE_DIR:-}" ] && [ -d "$GLM_INCLUDE_DIR" ]; then
   # Expect GLM_INCLUDE_DIR to contain glm/… (nixpkgs glm) or be the glm/ dir itself.
@@ -238,7 +241,8 @@ if [ "$ASSET_COUNT" -lt 10 ]; then
   exit 1
 fi
 # Probe well-known Pingus data paths (not SuperTux Milestone 1 leftovers).
-for probe in   images/fonts/chalk-40px.font   images/fonts/chalk-40px.png   levelsets   levels   music   sounds
+for probe in images/fonts/chalk-40px.font images/fonts/chalk-40px.png \
+             fonts/PingusFlipper-Regular.ttf fonts/OFL.txt levelsets levels music sounds
 do
   if [ ! -e "src/assets/$probe" ]; then
     echo "error: missing src/assets/$probe" >&2

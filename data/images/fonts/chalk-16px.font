@@ -1,4 +1,5 @@
 (pingus-font
+ (truetype "fonts/PingusFlipper-Regular.ttf")
  (size 16)
  (glyph-count 533)
  (images

@@ -26,6 +26,9 @@ land or scope changes.
 
 ### CMake + Nix using `external/`
 
+- [x] Supply the stb TrueType and rectangle packing headers for native,
+      Windows, Android, WebAssembly and R36S builds and ship Pingus Flipper
+      with its OFL license in the game data
 - [x] `tinycmmc_find_dependency`: monorepo paths + aliases
       (`geom`→`geomcpp`, `prio`→`priocpp`, `strut`→`strutcpp`, `sexp`→`sexpcpp`)
 - [x] Bootstrap `TinyCMMC.cmake` falls back to top-level `external/tinycmmc`

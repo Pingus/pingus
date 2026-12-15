@@ -23,6 +23,7 @@
 , pkgsCross
 , writeShellScript
 , zip
+, stb
 , glm  # header-only; not present in ArkOS sysroot
 , fetchurl
 , dpkg
@@ -476,6 +477,7 @@ let
         # R36S is GLES2-only (Mali/Panfrost); desktop OpenGL is not in the sysroot.
         "-DPINGUS_USE_GLES=ON"
         # ArkOS sysroot has no glm cmake config.
+        "-DSTB_INCLUDE_DIR=${stb}/include/stb"
         "-DPINGUS_GLM_INCLUDE_DIR=${glm}/include"
         # Forced cross-compiler cannot try_compile pthread; ArkOS glibc has it.
         "-DCMAKE_HAVE_LIBC_PTHREAD=1"

@@ -33,6 +33,8 @@ public:
   Font();
   Font(FontDescription const& desc);
 
+  Font with_tabular_digits() const;
+
   void render(int x, int y, std::string const& text, Framebuffer& fb);
   void render(geom::origin origin, int x, int y, std::string const& text, Framebuffer& fb);
 
@@ -44,6 +46,7 @@ public:
 
 private:
   std::shared_ptr<FontImpl> impl;
+  float digit_width = 0.0f;
 };
 
 } // namespace pingus

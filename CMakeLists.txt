@@ -71,6 +71,10 @@ if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang|AppleClang")
 endif()
 
 find_package(PkgConfig REQUIRED)
+find_path(STB_INCLUDE_DIR stb_truetype.h PATH_SUFFIXES stb)
+if(NOT STB_INCLUDE_DIR OR NOT EXISTS "${STB_INCLUDE_DIR}/stb_rect_pack.h")
+  message(FATAL_ERROR "stb_truetype.h and stb_rect_pack.h are required to render TrueType fonts")
+endif()
 
 if(PINGUS_USE_GLES OR EMSCRIPTEN)
   # GLES / WebGL path — still uses the existing fixed-function-ish client in
@@ -272,6 +276,7 @@ build_dependencies()
 add_library(libpingus STATIC ${PINGUS_SOURCES_CXX})
 set_target_properties(libpingus PROPERTIES OUTPUT_NAME pingus)
 target_include_directories(libpingus PUBLIC src/)
+target_include_directories(libpingus SYSTEM PRIVATE "${STB_INCLUDE_DIR}")
 target_compile_options(libpingus PRIVATE ${WARNINGS_CXX_FLAGS})
 target_compile_definitions(libpingus PUBLIC
   -DPROJECT_VERSION="${PROJECT_VERSION_FULL}"

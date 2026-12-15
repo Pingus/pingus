@@ -291,14 +291,14 @@ EOF
   }:
     let
       shell = mkWasmShell { inherit versionFull gitRev sourceUrl; };
-      # glm always; when sound is on, also expose static libmodplug so
+      # glm and stb always; when sound is on, expose static libmodplug so
       # in-tree external/wstsound (via tinycmmc_find_dependency) can find it.
       # wstsound itself is built from external/ as a subdirectory — not the
       # isolated wstsound-wasm package — so OpenAL comes from the emscripten
       # sysroot (-lopenal) and codec flags follow EMSCRIPTEN defaults in
       # external/wstsound/CMakeLists.txt (modplug + wav only, EFX off).
-      prefixPath = "${glmPrefix}"
-        + (if enableSound then ":${modplugWasm}" else "");
+      prefixes = [ "${glmPrefix}" "${pkgs.stb}" ]
+        ++ pkgs.lib.optional enableSound "${modplugWasm}";
       pkgConfigPath = if enableSound then "${modplugWasm}/lib/pkgconfig" else "";
     in
     pkgs.stdenv.mkDerivation {
@@ -315,8 +315,8 @@ EOF
         SRC_DIR = "${srcDir}";
         SDL3_WASM = "${sdl3Wasm}";
         SDL3_IMAGE_WASM = "${sdl3ImageWasm}";
-        EXTRA_PREFIX_PATH = prefixPath;
-        CMAKE_PREFIX_PATH = prefixPath;
+        EXTRA_PREFIX_PATH = pkgs.lib.concatStringsSep ";" prefixes;
+        CMAKE_PREFIX_PATH = pkgs.lib.concatStringsSep ":" prefixes;
         ENABLE_SOUND = if enableSound then "1" else "0";
         ENABLE_GLES2 = if enableGles2 then "1" else "0";
         ENABLE_ASYNCIFY = if enableAsyncify then "1" else "0";

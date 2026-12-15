@@ -1,0 +1,123 @@
+// SPDX-FileCopyrightText: 2026 Ingo Ruhnke <grumbel@gmail.com>
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+#include <gtest/gtest.h>
+
+#include "engine/display/font_description.hpp"
+#include "engine/display/null_framebuffer.hpp"
+#include "pingus/path_manager.hpp"
+#include "pingus/resource.hpp"
+
+using namespace pingus;
+
+namespace {
+
+class FontTest : public ::testing::Test
+{
+protected:
+  static void SetUpTestSuite()
+  {
+    g_path_manager.set_path("data/");
+  }
+
+  class Recorder : public NullFramebuffer
+  {
+  public:
+    std::vector<Surface> surfaces;
+    std::vector<SurfaceBlit> glyphs;
+    std::vector<FramebufferSurface> batches;
+
+    FramebufferSurface create_surface(Surface const& surface) override
+    {
+      surfaces.push_back(surface);
+      return NullFramebuffer::create_surface(surface);
+    }
+
+    void draw_surface_blits(FramebufferSurface const& src,
+                            SurfaceBlit const* blits, std::size_t count) override
+    {
+      batches.push_back(src);
+      glyphs.insert(glyphs.end(), blits, blits + count);
+    }
+  };
+
+  Recorder fb;
+};
+
+TEST_F(FontTest, kerning_and_line_alignment)
+{
+  Font font = Resource::load_font("fonts/chalk-20px");
+  EXPECT_EQ(font.get_height(), 20);
+  EXPECT_LT(font.get_width("To"), font.get_width('T') + font.get_width('o'));
+  EXPECT_FLOAT_EQ(font.get_width("To\no"), font.get_width("To"));
+
+  font.render(geom::origin::TOP_RIGHT, 100, 0, "To\no", fb);
+  ASSERT_EQ(fb.glyphs.size(), 3u);
+  EXPECT_EQ(fb.glyphs[2].pos.y() - fb.glyphs[1].pos.y(), 28);
+  EXPECT_NEAR(fb.glyphs[2].pos.x(), fb.glyphs[1].pos.x(), 1);
+  EXPECT_EQ(fb.batches.size(), 2u);
+  EXPECT_EQ(fb.surfaces.size(), 1u);
+}
+
+TEST_F(FontTest, standalone_truetype_scales_with_size)
+{
+  FontDescription desc(Pathname("images/fonts/chalk-20px.font"));
+  desc.images.clear();
+  Font small(desc);
+  desc.size *= 2;
+  Font large(desc);
+  EXPECT_EQ(small.get_width("處"), 0);
+  EXPECT_GT(small.get_width("Ω"), 0);
+  EXPECT_GT(small.get_width("Ж"), 0);
+  EXPECT_FLOAT_EQ(large.get_width("To"), 2 * small.get_width("To"));
+  large.render(0, 0, "ΩЖ", fb);
+  ASSERT_EQ(fb.glyphs.size(), 2u);
+  EXPECT_FALSE(fb.glyphs.front().srcrect.is_empty());
+  EXPECT_FALSE(fb.glyphs.back().srcrect.is_empty());
+}
+
+TEST_F(FontTest, mixed_bitmap_and_truetype)
+{
+  Font font = Resource::load_font("fonts/chalk-20px");
+  EXPECT_FLOAT_EQ(font.get_width("處"), 20);
+  EXPECT_FLOAT_EQ(font.get_width("A處A"), 2 * font.get_width('A') + 20);
+  font.render(0, 0, "A處A", fb);
+  ASSERT_EQ(fb.batches.size(), 3u);
+  EXPECT_EQ(fb.surfaces.size(), 2u);
+  EXPECT_EQ(fb.batches.front(), fb.batches.back());
+  EXPECT_NE(fb.batches.front(), fb.batches[1]);
+
+  Font editor = Resource::load_font("fonts/verdana11");
+  EXPECT_EQ(editor.get_height(), 11);
+  EXPECT_FLOAT_EQ(editor.get_width("A"), 8);
+  editor.render(0, 0, "A", fb);
+  EXPECT_EQ(fb.surfaces.size(), 3u);
+}
+
+TEST_F(FontTest, outlined_tabular_digits_share_the_atlas)
+{
+  Font font = Resource::load_font("fonts/pingus-small-20px");
+  Font clock = font.with_tabular_digits();
+  EXPECT_NE(font.get_width('1'), font.get_width('8'));
+  EXPECT_EQ(clock.get_width('1'), clock.get_width('8'));
+  EXPECT_FLOAT_EQ(clock.get_width("11:11"), clock.get_width("08:59"));
+  font.render(0, 0, "8", fb);
+  clock.render(0, 0, "12:34", fb);
+  ASSERT_EQ(fb.surfaces.size(), 1u);
+  ASSERT_EQ(fb.glyphs.size(), 6u);
+
+  auto const& rect = fb.glyphs.front().srcrect;
+  bool green = false;
+  bool black = false;
+  for (int y = rect.top(); y < rect.bottom(); ++y)
+    for (int x = rect.left(); x < rect.right(); ++x)
+    {
+      Color const pixel = fb.surfaces.front().get_pixel(x, y);
+      green |= pixel.g > 200 && pixel.r == 0 && pixel.b == 0 && pixel.a > 200;
+      black |= pixel.g == 0 && pixel.a > 128;
+    }
+  EXPECT_TRUE(green);
+  EXPECT_TRUE(black);
+}
+
+} // namespace

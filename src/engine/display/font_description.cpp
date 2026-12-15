@@ -71,6 +71,12 @@ FontDescription::FontDescription(Pathname const& pathname_) :
   {
     prio::ReaderMapping reader = doc.get_root().get_mapping();
 
+    if (reader.read("truetype", truetype))
+    {
+      char_spacing = 0.0f;
+      reader.read("color", color);
+      reader.read("outline", outline);
+    }
     reader.read("char-spacing", char_spacing);
     reader.read("vertical-spacing", vertical_spacing);
     reader.read("size", size);

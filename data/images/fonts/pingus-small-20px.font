@@ -1,7 +1,10 @@
 (pingus-font
+ (truetype "fonts/PingusFlipper-Regular.ttf")
  (size 20)
  (glyph-count 533)
- (char-spacing    1.6)
+ (color 0 255 0 255)
+ (outline #t)
+ (char-spacing 0.6)
  (vertical-spacing 1.4)
  (images
   (image

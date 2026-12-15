@@ -258,7 +258,7 @@
             }).androidsdk;
 
             r36s = import ./nix/r36s.nix {
-              inherit (pkgs) lib stdenv stdenvNoCC cmake pkg-config writeShellScript zip glm
+              inherit (pkgs) lib stdenv stdenvNoCC cmake pkg-config writeShellScript zip glm stb
                 fetchurl dpkg sdl3 sdl3-image;
               sysrootSrc = arkos-sysroot;
               pkgsCross = pkgs.pkgsCross;

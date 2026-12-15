@@ -1,5 +1,32 @@
-Tools
-=====
+TrueType resources
+==================
+
+The chalk and green HUD fonts use Pingus Flipper Regular 1.0. The TTF
+and OFL.txt in data/fonts/ come from the pingus-font project, revision
+46a31536692536089d8ea85e3625cd1358e6e9ad. To update them, run nix build
+in that project and copy both release files from result/share/fonts/truetype/
+and result/share/licenses/pingus-flipper/ into data/fonts/.
+
+A standalone .font can contain just the face and the size in pixels per em.
+
+(pingus-font
+ (truetype "fonts/PingusFlipper-Regular.ttf")
+ (size 20)
+ (vertical-spacing 1.4))
+
+The path is relative to the data directory. Use only trusted font files
+with stb_truetype. Text defaults to white. Set (color 0 255 0 255) for
+opaque green and (outline #t) for a one-pixel black border. Character
+spacing is in pixels and defaults to zero for TrueType. Vertical spacing
+is the distance between baselines as a multiple of size.
+
+An optional (images ...) section supplies bitmap glyphs for characters
+missing from the face, including the CJK characters in the translations.
+Without (truetype ...), only the bitmap images are used. The notes below
+describe the original bitmap assets.
+
+Bitmap tools
+============
 
 fontgen can be found in https://github.com/Grumbel/fontgen
  % cd external
@@ -71,7 +98,7 @@ A green font with a 1px black border around it.
 TTF Fonts
 =========
 
-The Pingus main font is based on "ExpletiveDeletedEnhanced.ttf"
+The original Latin bitmap font was based on "ExpletiveDeletedEnhanced.ttf".
 
 The CJK font is based on /usr/share/fonts/truetype/arphic/ukai.ttc
 

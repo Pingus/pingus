@@ -70,6 +70,7 @@ cmake -S . -B build-r36s \
   -DCMAKE_TOOLCHAIN_FILE=mk/r36s/toolchain-arkos-aarch64.cmake \
   -DSDL3_DIR=<sdl3-prefix>/lib/cmake/SDL3 \
   -DSDL3_image_DIR=<sdl3-image-prefix>/lib/cmake/SDL3_image \
+  -DSTB_INCLUDE_DIR=<stb-prefix>/include/stb \
   -DPINGUS_USE_GLES=ON -DPINGUS_ENABLE_SOUND=ON -DPINGUS_NO_XDGCPP=ON
 cmake --build build-r36s -j"$(nproc)"
 ```
