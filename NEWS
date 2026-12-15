@@ -1,5 +1,6 @@
 Pingus 0.8.0 (unreleased)
 =========================
+* The Pollution levelset now has its own icon.
 * The level menu and editor ignore backup files when listing levelsets
   and prefabs.
 * Fixed an SDL3 regression that made transparent parts of terrain solid
