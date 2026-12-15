@@ -23,6 +23,13 @@ SDLFramebufferSurfaceImpl::SDLFramebufferSurfaceImpl(SDL_Renderer* renderer, SDL
   m_width(src->w),
   m_height(src->h)
 {
+  if (m_texture)
+  {
+    // Indexed menu layers can carry transparency in their palette even
+    // when the scaled SDL surface defaults to SDL_BLENDMODE_NONE.
+    if (SDL_ISPIXELFORMAT_INDEXED(src->format))
+      SDL_SetTextureBlendMode(m_texture, SDL_BLENDMODE_BLEND);
+  }
 }
 
 SDLFramebufferSurfaceImpl::~SDLFramebufferSurfaceImpl()
