@@ -1,5 +1,7 @@
 Pingus 0.8.0 (unreleased)
 =========================
+* Changing actions now makes a click. Successful and rejected assignments
+  have distinct sounds. Unused number keys keep the current selection.
 * Small text in the level editor and sprite viewer now uses Source Sans 3
   and stays sharp at larger UI scales.
 * The Pollution levelset now has its own icon.

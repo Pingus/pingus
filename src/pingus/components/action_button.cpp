@@ -17,6 +17,7 @@
 #include "pingus/components/action_button.hpp"
 
 #include "engine/display/drawing_context.hpp"
+#include "engine/sound/sound.hpp"
 #include "pingus/screens/game_session.hpp"
 #include "pingus/server.hpp"
 #include "pingus/world.hpp"
@@ -89,6 +90,7 @@ ArmageddonButton::on_primary_button_click (int /* x */, int /* y */)
   }
   else
   {
+    sound::PingusSound::play_sound("tick", 0.55f);
     pressed = true;
   }
 }

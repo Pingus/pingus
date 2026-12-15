@@ -19,6 +19,7 @@
 #include "engine/display/display.hpp"
 #include "engine/display/framebuffer.hpp"
 #include "engine/gui/gui_manager.hpp"
+#include "engine/sound/sound.hpp"
 #include "pingus/globals.hpp"
 #include "pingus/pingu.hpp"
 #include "pingus/pingu_holder.hpp"
@@ -224,7 +225,8 @@ Playfield::on_primary_button_press(int, int)
 
     if (current_pingu)
     {
-      server->send_pingu_action_event(current_pingu, session->get_action_name());
+      bool const assigned = server->send_pingu_action_event(current_pingu, session->get_action_name());
+      sound::PingusSound::play_sound(assigned ? "plop2" : "chink", 0.35f);
     }
     else
     {

@@ -16,6 +16,7 @@
 #include "engine/sound/sound.hpp"
 #include "pingus/collision_map.hpp"
 #include "pingus/collision_mask.hpp"
+#include "pingus/components/button_panel.hpp"
 #include "pingus/components/playfield.hpp"
 #include "pingus/ecs/components.hpp"
 #include "pingus/event_name.hpp"
@@ -45,9 +46,14 @@ protected:
       g_path_manager.set_path("data/");
       Resource::init();
       Display::create_window(FramebufferType::NULL_FRAMEBUFFER, geom::isize(640, 480), false, false);
-      sound::PingusSound::init();
       initialized = true;
     }
+    sound::PingusSound::init();
+  }
+
+  static void TearDownTestSuite()
+  {
+    sound::PingusSound::deinit();
   }
 
   /** Create a World for a level with the given objects. The level is 640x300
@@ -172,6 +178,36 @@ TEST_F(WorldTest, fake_exit_smashes_once_per_trigger)
   // and it went back to idle afterwards instead of smashing forever
   EXPECT_FALSE(fake_exit->smashing);
   EXPECT_EQ(fake_exit->clock.frame(), 0);
+}
+
+TEST_F(WorldTest, action_selection_rejects_missing_slots_and_wraps)
+{
+  PingusLevel level(Pathname("levels/tutorial/snow10-grumbel.pingus", Pathname::DATA_PATH));
+  Server server(level, false);
+  ButtonPanel panel(&server, Vector2i(0, 100));
+  panel.set_button(1);
+  EXPECT_EQ(panel.get_action_name(), ActionName::FLOATER);
+  panel.set_button(2);
+  panel.set_button(-1);
+  EXPECT_EQ(panel.get_action_name(), ActionName::FLOATER);
+  panel.next_action();
+  EXPECT_EQ(panel.get_action_name(), ActionName::BASHER);
+  panel.previous_action();
+  EXPECT_EQ(panel.get_action_name(), ActionName::FLOATER);
+}
+
+TEST_F(WorldTest, rejected_action_returns_false_and_preserves_inventory)
+{
+  PingusLevel level(Pathname("levels/tutorial/floater-tutorial-grumbel.pingus", Pathname::DATA_PATH));
+  Server server(level, false);
+  auto* pingu = server.get_world()->get_pingus()->create_pingu(Vector2f(100, 100), 0);
+  ASSERT_NE(pingu, nullptr);
+  auto* actions = server.get_action_holder();
+  int const before = actions->get_available(ActionName::FLOATER);
+  EXPECT_TRUE(server.send_pingu_action_event(pingu, ActionName::FLOATER));
+  EXPECT_FALSE(server.send_pingu_action_event(pingu, ActionName::FLOATER));
+  EXPECT_FALSE(server.send_pingu_action_event(pingu, ActionName::BASHER));
+  EXPECT_EQ(actions->get_available(ActionName::FLOATER), before - 1);
 }
 
 TEST_F(WorldTest, scaled_ui_keeps_native_viewport_and_drag_precision)

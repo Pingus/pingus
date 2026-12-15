@@ -22,6 +22,7 @@
 #include <strut/to_string.hpp>
 
 #include "engine/display/drawing_context.hpp"
+#include "engine/sound/sound.hpp"
 #include "pingus/animation_set.hpp"
 #include "pingus/fonts.hpp"
 #include "pingus/globals.hpp"
@@ -143,13 +144,14 @@ ButtonPanel::get_action_name()
 void
 ButtonPanel::set_button(int n)
 {
-  if (n >= 0 || n < static_cast<int>(buttons.size()-1))
+  if (n < 0 || n >= static_cast<int>(buttons.size()))
+  {
+    sound::PingusSound::play_sound("chink", 0.35f);
+  }
+  else if (current_button != static_cast<size_t>(n))
   {
     current_button = static_cast<size_t>(n);
-  }
-  else
-  {
-    // FIXME: Play 'boing' sound here
+    sound::PingusSound::play_sound("tick", 0.5f);
   }
 }
 
@@ -158,7 +160,7 @@ ButtonPanel::next_action()
 {
   if (!buttons.empty())
   {
-    current_button = (current_button + 1 + buttons.size()) % buttons.size();
+    set_button(static_cast<int>((current_button + 1) % buttons.size()));
   }
 }
 
@@ -167,15 +169,14 @@ ButtonPanel::previous_action()
 {
   if (!buttons.empty())
   {
-    current_button = (current_button - 1 + buttons.size()) % buttons.size();
+    set_button(static_cast<int>((current_button + buttons.size() - 1) % buttons.size()));
   }
 }
 
 void
 ButtonPanel::on_primary_button_press(int /* x */, int y)
 {
-  int action = (y - rect.top()) / 38;
-  current_button = static_cast<size_t>(std::clamp(action, 0, int(buttons.size() - 1)));
+  set_button((y - rect.top()) / 38);
 }
 
 void

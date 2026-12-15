@@ -63,7 +63,8 @@ public:
       press ESCAPE inside a game */
   void send_finish_event();
   void send_armageddon_event();
-  void send_pingu_action_event(Pingu* pingu, ActionName::Enum action);
+  /** Returns true if the pingu accepted the action. */
+  bool send_pingu_action_event(Pingu* pingu, ActionName::Enum action);
 
 private:
   void record(ServerEvent const& event);

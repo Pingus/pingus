@@ -118,18 +118,19 @@ Server::send_armageddon_event()
   world->armageddon();
 }
 
-void
+bool
 Server::send_pingu_action_event (Pingu* pingu, ActionName::Enum action)
 {
   record(ServerEvent::make_pingu_action_event(get_time(), pingu->get_id(), pingu->get_pos(), action));
 
   if (action_holder.pop_action(action))
   {
-    if (!(pingu->request_set_action(action)))
-    {
-      action_holder.push_action(action);
-    }
+    if (pingu->request_set_action(action))
+      return true;
+
+    action_holder.push_action(action);
   }
+  return false;
 }
 
 void
