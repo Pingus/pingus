@@ -243,7 +243,8 @@ System::opendir(std::string const& pathname)
   }
 #else /* WIN32 */
   WIN32_FIND_DATA coFindData;
-  HANDLE hFind = FindFirstFile(TEXT(pathname.c_str()), &coFindData);
+  std::string const search_path = Pathname::join(pathname, "*");
+  HANDLE hFind = FindFirstFile(search_path.c_str(), &coFindData);
 
   if (hFind == INVALID_HANDLE_VALUE)
   {
