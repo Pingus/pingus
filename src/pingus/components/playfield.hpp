@@ -20,7 +20,8 @@
 #include <memory>
 
 #include "engine/display/graphic_context_state.hpp"
-#include "engine/gui/rect_component.hpp"
+#include "engine/gui/component.hpp"
+#include "math/rect.hpp"
 #include "pingus/capture_rectangle.hpp"
 
 namespace pingus {
@@ -32,10 +33,13 @@ class GameSession;
 class ButtonPanel;
 class View;
 
-/** This class encapsulates all the different Views */
-class Playfield : public pingus::gui::RectComponent
+/** The playfield uses framebuffer pixels for both rendering and picking.
+    Read the original pointer from the GUI manager before rounding to UI units. */
+class Playfield : public gui::Component
 {
 private:
+  gui::GUIManager const& gui_manager;
+  Rect viewport;
   Server* server;
   GameSession* session;
 
@@ -59,7 +63,7 @@ private:
   Vector2i old_state_pos;
 
 public:
-  Playfield(Server*, GameSession*, Rect const& rect);
+  Playfield(Server*, GameSession*, gui::GUIManager const& gui_manager);
   ~Playfield() override;
 
   /** Returns the point onto which the Playfield is currently focused
@@ -85,9 +89,13 @@ public:
   void do_scrolling();
   void disable_scroll_mode();
 
-  void update_layout() override;
+  bool is_at(int x, int y) override;
+  void resize();
+  Rect get_viewport() const { return viewport; }
 
 private:
+  Vector2i pointer_position() const;
+
   Playfield (Playfield const&);
   Playfield& operator= (Playfield const&);
 };

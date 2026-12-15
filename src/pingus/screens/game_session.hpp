@@ -70,7 +70,6 @@ public:
   /** Update all parts of the world */
   void update (float delta) override;
   void update_input(pingus::input::Event const& event) override;
-  void draw_background (DrawingContext& gc) override;
 
   ButtonPanel* get_button_panel() { return button_panel; }
 

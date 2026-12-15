@@ -162,6 +162,15 @@
         </varlistentry>
 
         <varlistentry>
+          <term>--ui-scale=PERCENT</term>
+          <listitem>
+            <para>Scale menus, editor and in-game controls from 100 to
+            300 in steps of 25 (default 100). The level keeps its original
+            zoom. Small windows temporarily limit the scale.</para>
+          </listitem>
+        </varlistentry>
+
+        <varlistentry>
           <term>--software-cursor</term>
           <listitem>
             <para>Enable software cursor</para>

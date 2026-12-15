@@ -270,7 +270,10 @@ ScreenManager::update(float delta, std::vector<pingus::input::Event> const& even
 
   // Draw the mouse pointer
   if (globals::software_cursor)
-    cursor.render(mouse_pos.x(), mouse_pos.y(), *Display::get_framebuffer());
+  {
+    auto const pos = Display::get_ui_scale().to_logical(mouse_pos);
+    cursor.render(pos.x(), pos.y(), *Display::get_framebuffer());
+  }
 
   // Draw FPS Counter
   if (globals::print_fps)
@@ -452,7 +455,8 @@ ScreenManager::resize(Size const& size)
   display_gc->set_rect(geom::irect(geom::ipoint(0, 0), size));
 
   // The other screens will get resized when they become the current screen
-  get_current_screen()->resize(size);
+  if (auto screen = get_current_screen())
+    screen->resize(size);
 }
 
 void

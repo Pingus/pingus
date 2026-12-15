@@ -135,7 +135,7 @@ public:
     };
 
     layout_line(text, digit_width, [&](uint32_t c, GlyphDescription const* bitmap, float dx) {
-      SurfaceBlit blit{{}, baseline + geom::ioffset(static_cast<int>(std::round(dx)), 0)};
+      SurfaceBlit blit;
       FramebufferSurface const* texture;
       if (bitmap)
       {
@@ -144,11 +144,14 @@ public:
           image.texture = fb.create_surface(Surface(image.path));
         texture = &image.texture;
         blit.srcrect = bitmap->rect;
-        blit.pos += geom::ioffset(bitmap->offset.as_vec());
+        auto const pos = baseline + geom::ioffset(static_cast<int>(std::round(dx)), 0)
+                                  + geom::ioffset(bitmap->offset.as_vec());
+        blit.dstrect = fb.scale().to_pixels(geom::irect(pos, blit.srcrect.size()));
       }
       else
       {
-        texture = &truetype->get_blit(fb, c, blit);
+        auto const pen = fb.scale().to_pixels(baseline) + geom::ioffset(fb.scale().pixels(dx), 0);
+        texture = &truetype->get_blit(fb, c, pen, blit);
       }
       if (blit.srcrect.is_empty()) return;
       if (current != *texture)

@@ -26,17 +26,18 @@
 #include <geom/rect.hpp>
 
 #include "engine/display/framebuffer_surface.hpp"
+#include "engine/display/ui_scale.hpp"
 #include "math/color.hpp"
 
 namespace pingus {
 
 class Surface;
 
-/** One blit from a shared FramebufferSurface (src rect → dest top-left). */
+/** One blit from a shared FramebufferSurface (both rectangles in pixels). */
 struct SurfaceBlit
 {
   geom::irect  srcrect;
-  geom::ipoint pos;
+  geom::irect  dstrect;
 };
 
 class Framebuffer
@@ -56,26 +57,44 @@ public:
   virtual bool has_grab() const { return false; }
   virtual void flip() =0;
 
-  virtual void push_cliprect(geom::irect const&) =0;
+  UIScale scale() const { return m_scale; }
+  void set_scale(UIScale scale) { m_scale = scale; }
+
+  void push_cliprect(geom::irect const& rect) { push_cliprect_pixels(m_scale.to_pixels(rect)); }
   virtual void pop_cliprect() =0;
 
-  virtual void draw_surface(FramebufferSurface const& src, geom::ipoint const& pos) =0;
-  virtual void draw_surface(FramebufferSurface const& src, geom::irect const& srcrect, geom::ipoint const& pos) =0;
-
-  /** Draw many subrects from the same surface. Default loops; GL batches into one draw. */
-  virtual void draw_surface_blits(FramebufferSurface const& src,
-                                  SurfaceBlit const* blits, std::size_t count)
+  void draw_surface(FramebufferSurface const& src, geom::irect const& srcrect, geom::ipoint const& pos)
   {
-    for (std::size_t i = 0; i < count; ++i)
-      draw_surface(src, blits[i].srcrect, blits[i].pos);
+    SurfaceBlit const blit{srcrect, m_scale.to_pixels(geom::irect(pos, srcrect.size()))};
+    draw_surface_blits(src, &blit, 1);
   }
 
-  virtual void draw_line(geom::ipoint const& pos1, geom::ipoint const& pos2, Color const& color) =0;
+  void draw_line(geom::ipoint const& a, geom::ipoint const& b, Color const& color)
+  {
+    draw_line_pixels(m_scale.to_pixels(a), m_scale.to_pixels(b), color);
+  }
 
-  virtual void draw_rect(geom::irect const& rect, Color const& color) =0;
-  virtual void fill_rect(geom::irect const& rect, Color const& color) =0;
+  void draw_rect(geom::irect const& rect, Color const& color)
+  {
+    draw_rect_pixels(m_scale.to_pixels(rect), color);
+  }
 
+  void fill_rect(geom::irect const& rect, Color const& color)
+  {
+    fill_rect_pixels(m_scale.to_pixels(rect), color);
+  }
+
+  /** Backends always operate in pixels. Glyphs can be rasterized at native resolution. */
+  virtual void draw_surface_blits(FramebufferSurface const& src,
+                                  SurfaceBlit const* blits, std::size_t count) =0;
+  virtual void push_cliprect_pixels(geom::irect const&) =0;
+  virtual void draw_line_pixels(geom::ipoint const& a, geom::ipoint const& b, Color const& color) =0;
+  virtual void draw_rect_pixels(geom::irect const& rect, Color const& color) =0;
+  virtual void fill_rect_pixels(geom::irect const& rect, Color const& color) =0;
   virtual geom::isize get_size() const =0;
+
+private:
+  UIScale m_scale;
 };
 
 } // namespace pingus

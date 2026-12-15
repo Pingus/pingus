@@ -37,6 +37,7 @@ public:
   void update_layout() override {}
   void add_choice(std::string const& str);
   void set_current_choice(int choice);
+  int get_current_choice() const { return current_choice; }
 
   Signal<void (std::string)> on_change;
 

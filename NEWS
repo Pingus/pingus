@@ -1,5 +1,8 @@
 Pingus 0.8.0 (unreleased)
 =========================
+* Options → UI Scale enlarges menus, editor and in-game controls up to
+  300% while keeping the level at its original zoom. Try --ui-scale 200
+  on a 4K display.
 * Pingus Flipper is the new typeface for menus, level text and the
   in-game display. TrueType fonts support kerning, colored text and a
   black outline. Characters missing from the font use bitmap fallbacks.

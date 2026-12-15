@@ -53,8 +53,8 @@ TEST_F(FontTest, kerning_and_line_alignment)
 
   font.render(geom::origin::TOP_RIGHT, 100, 0, "To\no", fb);
   ASSERT_EQ(fb.glyphs.size(), 3u);
-  EXPECT_EQ(fb.glyphs[2].pos.y() - fb.glyphs[1].pos.y(), 28);
-  EXPECT_NEAR(fb.glyphs[2].pos.x(), fb.glyphs[1].pos.x(), 1);
+  EXPECT_EQ(fb.glyphs[2].dstrect.top() - fb.glyphs[1].dstrect.top(), 28);
+  EXPECT_NEAR(fb.glyphs[2].dstrect.left(), fb.glyphs[1].dstrect.left(), 1);
   EXPECT_EQ(fb.batches.size(), 2u);
   EXPECT_EQ(fb.surfaces.size(), 1u);
 }
@@ -92,6 +92,24 @@ TEST_F(FontTest, mixed_bitmap_and_truetype)
   EXPECT_FLOAT_EQ(editor.get_width("A"), 8);
   editor.render(0, 0, "A", fb);
   EXPECT_EQ(fb.surfaces.size(), 3u);
+}
+
+TEST_F(FontTest, scaling_rasterizes_truetype_and_enlarges_bitmap_fallbacks)
+{
+  Font font = Resource::load_font("fonts/chalk-20px");
+  auto const size = font.get_size("A處");
+  font.render(10, 10, "A處", fb);
+  fb.set_scale(UIScale(200, geom::isize(3840, 2160)));
+  font.render(10, 10, "A處", fb);
+  EXPECT_EQ(size, font.get_size("A處"));
+  ASSERT_EQ(fb.glyphs.size(), 4u);
+  auto const& letter = fb.glyphs[2];
+  EXPECT_GT(letter.srcrect.height(), fb.glyphs[0].srcrect.height());
+  EXPECT_EQ(letter.srcrect.size(), letter.dstrect.size());
+  EXPECT_NEAR(letter.dstrect.left(), 2 * fb.glyphs[0].dstrect.left(), 1);
+  auto const& fallback = fb.glyphs[3];
+  EXPECT_EQ(fallback.srcrect, fb.glyphs[1].srcrect);
+  EXPECT_EQ(fallback.dstrect.height(), 2 * fallback.srcrect.height());
 }
 
 TEST_F(FontTest, outlined_tabular_digits_share_the_atlas)

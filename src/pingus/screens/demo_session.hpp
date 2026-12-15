@@ -55,7 +55,6 @@ public:
   DemoSession(Pathname const& pathname);
   ~DemoSession() override;
 
-  void draw_background(DrawingContext& gc) override;
 
   /** Pass a delta to the screen */
   void update(float delta) override;

@@ -12,13 +12,18 @@
 #include <string>
 
 #include "engine/display/display.hpp"
+#include "engine/gui/gui_manager.hpp"
 #include "engine/sound/sound.hpp"
+#include "pingus/components/playfield.hpp"
 #include "pingus/ecs/components.hpp"
+#include "pingus/event_name.hpp"
+#include "pingus/globals.hpp"
 #include "pingus/path_manager.hpp"
 #include "pingus/pingu.hpp"
 #include "pingus/pingu_holder.hpp"
 #include "pingus/pingus_level.hpp"
 #include "pingus/resource.hpp"
+#include "pingus/server.hpp"
 #include "pingus/world.hpp"
 #include "util/pathname.hpp"
 
@@ -109,6 +114,37 @@ TEST_F(WorldTest, fake_exit_smashes_once_per_trigger)
   // and it went back to idle afterwards instead of smashing forever
   EXPECT_FALSE(fake_exit->smashing);
   EXPECT_EQ(fake_exit->clock.frame(), 0);
+}
+
+TEST_F(WorldTest, scaled_ui_keeps_native_viewport_and_drag_precision)
+{
+  Display::set_video_mode(Size(1600, 1200), false, false);
+  Display::set_ui_scale(200);
+  EXPECT_EQ(Display::get_size(), Size(800, 600));
+
+  PingusLevel level(Pathname("levels/tutorial/basher-tutorial-grumbel.pingus", Pathname::DATA_PATH));
+  Server server(level, false);
+  gui::GUIManager gui;
+  auto* view = gui.create<Playfield>(&server, nullptr, gui);
+  EXPECT_EQ(view->get_viewport().size(), Size(1600, 1200));
+  view->set_viewpoint(960, 600);
+
+  // The two pointer positions lie in the same logical UI unit.
+  bool const old_drag = globals::drag_drop_scrolling;
+  globals::drag_drop_scrolling = true;
+  gui.update(input::makePointerEvent(STANDARD_POINTER, 1200, 400));
+  gui.update(input::makeButtonEvent(SECONDARY_BUTTON, input::BUTTON_PRESSED));
+  gui.update(input::makePointerEvent(STANDARD_POINTER, 1201, 400));
+  gui.update(0.01f);
+  EXPECT_EQ(view->get_pos().x(), 959);
+  globals::drag_drop_scrolling = old_drag;
+
+  Display::resize(Size(1024, 768));
+  EXPECT_EQ(Display::get_ui_scale().percent(), 125);
+  Display::resize(Size(1600, 1200));
+  EXPECT_EQ(Display::get_ui_scale().percent(), 200);
+  Display::set_ui_scale(100);
+  Display::set_video_mode(Size(640, 480), false, false);
 }
 
 /* EOF */

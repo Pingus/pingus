@@ -43,6 +43,20 @@ mpg123 and libmodplug. CMake builds the small helper libraries under
     cmake --build build
 
 
+Interface size
+--------------
+
+Choose **Options → UI Scale** to enlarge the menus, editor and in-game
+controls. Try **200%** on a 4K display. Changes take effect immediately
+and are saved when you close Options. The level stays at its original
+zoom, so you can still see the same area.
+
+You can also start Pingus with `pingus --ui-scale 200`. The default is
+100%, with steps of 25% up to 300%. Pingus temporarily limits the scale
+to fit the original 800×600 layout. Smaller windows use 100%.
+Enlarging the window restores your preferred scale.
+
+
 Fonts
 -----
 

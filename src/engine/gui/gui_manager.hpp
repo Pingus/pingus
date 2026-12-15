@@ -37,12 +37,15 @@ namespace pingus::gui {
 class GUIManager : public GroupComponent
 {
 private:
-  Vector2i mouse_pos;
+  Vector2i pointer_pixels;
 
 public:
   GUIManager();
   GUIManager(Rect const&);
   ~GUIManager() override;
+
+  /** Native pointer position for views with pixel-precise picking. */
+  Vector2i get_pointer_pixels() const { return pointer_pixels; }
 
   void update(float delta) override;
   virtual void update(pingus::input::Event const& event);

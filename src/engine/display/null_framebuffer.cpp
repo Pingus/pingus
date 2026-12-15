@@ -85,7 +85,7 @@ NullFramebuffer::flip()
 }
 
 void
-NullFramebuffer::push_cliprect(geom::irect const&)
+NullFramebuffer::push_cliprect_pixels(geom::irect const&)
 {
 }
 
@@ -95,27 +95,22 @@ NullFramebuffer::pop_cliprect()
 }
 
 void
-NullFramebuffer::draw_surface(FramebufferSurface const& /* src */, geom::ipoint const& /* pos */)
+NullFramebuffer::draw_surface_blits(FramebufferSurface const&, SurfaceBlit const*, std::size_t)
 {
 }
 
 void
-NullFramebuffer::draw_surface(FramebufferSurface const& /* src */, geom::irect const& /* srcrect */, geom::ipoint const& /* pos */)
+NullFramebuffer::draw_line_pixels(geom::ipoint const& /* pos1 */, geom::ipoint const& /* pos2 */, Color const& /* color */)
 {
 }
 
 void
-NullFramebuffer::draw_line(geom::ipoint const& /* pos1 */, geom::ipoint const& /* pos2 */, Color const& /* color */)
+NullFramebuffer::draw_rect_pixels(geom::irect const& /* rect */, Color const& /* color */)
 {
 }
 
 void
-NullFramebuffer::draw_rect(geom::irect const& /* rect */, Color const& /* color */)
-{
-}
-
-void
-NullFramebuffer::fill_rect(geom::irect const& /* rect */, Color const& /* color */)
+NullFramebuffer::fill_rect_pixels(geom::irect const& /* rect */, Color const& /* color */)
 {
 }
 

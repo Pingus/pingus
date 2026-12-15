@@ -100,6 +100,19 @@ ConfigManager::get_music_volume() const
 }
 
 void
+ConfigManager::set_ui_scale(int percent)
+{
+  m_opts.ui_scale.set(percent);
+  Display::set_ui_scale(percent);
+}
+
+int
+ConfigManager::get_ui_scale() const
+{
+  return m_opts.ui_scale.is_set() ? m_opts.ui_scale.get() : UIScale::minimum;
+}
+
+void
 ConfigManager::set_fullscreen_resolution(Size const& size)
 {
   log_info("{}x{}", size.width(), size.height());
@@ -129,7 +142,7 @@ ConfigManager::set_fullscreen(bool v)
 
   if (v != get_fullscreen())
   {
-    Display::set_video_mode(Display::get_size(), v, false);
+    Display::set_video_mode(Display::get_pixel_size(), v, false);
     on_fullscreen_change(v);
   }
 
@@ -320,6 +333,9 @@ ConfigManager::apply(Options const& opts)
 
   if (opts.fullscreen.is_set())
     set_fullscreen(opts.fullscreen.get());
+
+  if (opts.ui_scale.is_set())
+    set_ui_scale(opts.ui_scale.get());
 
   if (opts.resizable.is_set())
     set_resizable(opts.resizable.get());

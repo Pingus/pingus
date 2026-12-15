@@ -61,15 +61,7 @@ GameSession::GameSession(PingusLevel const& arg_plf, bool arg_show_result_screen
 
   log_debug("GameSession");
 
-  int world_width  = server->get_world()->get_width();
-  int world_height = server->get_world()->get_height();
-
-  playfield = gui_manager->create<Playfield>(
-    get_server(), this,
-    Rect(geom::ipoint(std::max((Display::get_width()  - world_width)/2,  0),
-                  std::max((Display::get_height() - world_height)/2, 0)),
-         Size(std::min(Display::get_width(),  world_width),
-              std::min(Display::get_height(), world_height))));
+  playfield = gui_manager->create<Playfield>(get_server(), this, *gui_manager);
 
   pcounter = gui_manager->create<PingusCounter>(get_server());
   small_map = gui_manager->create<SmallMap>(get_server(), playfield, Rect(geom::ipoint(5, size.height() - 105), Size(175, 100)));
@@ -155,29 +147,6 @@ GameSession::update_server(float delta)
     // save how far behind is the world compared to the actual time
     // so that we can account for that while updating in the next frame
     world_delay = time_passed - (world_updates*update_time);
-  }
-}
-
-void
-GameSession::draw_background (DrawingContext& gc)
-{
-  Rect rect = playfield->get_rect();
-
-  if (rect != Rect(geom::ipoint(0,0), Size(Display::get_width(), Display::get_height())))
-  { // Draw a black border around the playfield when the playfield is smaller then the screen
-    Color border_color(0, 0, 0);
-    // top
-    gc.draw_fillrect(Rect(0, 0, Display::get_width(), rect.top()),
-                     border_color);
-    // bottom
-    gc.draw_fillrect(Rect(0, rect.bottom(), Display::get_width(), Display::get_height()),
-                     border_color);
-    // left
-    gc.draw_fillrect(Rect(0, rect.top(), rect.left(), rect.bottom()),
-                     border_color);
-    // right
-    gc.draw_fillrect(Rect(rect.right(), rect.top(), Display::get_width(), rect.bottom()),
-                     border_color);
   }
 }
 
@@ -371,13 +340,7 @@ GameSession::resize(Size const& size_)
 {
   GUIScreen::resize(size_);
 
-  int world_width  = server->get_world()->get_width();
-  int world_height = server->get_world()->get_height();
-
-  playfield->set_rect(Rect(geom::ipoint(std::max((size.width()  - world_width)/2,  0),
-                                        std::max((size.height() - world_height)/2, 0)),
-                           Size(std::min(size.width(),  world_width),
-                                std::min(size.height(), world_height))));
+  playfield->resize();
 
   armageddon_button->set_rect(Rect(geom::ipoint(size.width() - 40, size.height() - 62),
                                    Size(38, 60)));

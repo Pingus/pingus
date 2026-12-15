@@ -17,6 +17,8 @@
 #include "pingus/components/playfield.hpp"
 
 #include "engine/display/display.hpp"
+#include "engine/display/framebuffer.hpp"
+#include "engine/gui/gui_manager.hpp"
 #include "pingus/globals.hpp"
 #include "pingus/pingu.hpp"
 #include "pingus/pingu_holder.hpp"
@@ -26,8 +28,39 @@
 
 namespace pingus {
 
-Playfield::Playfield(Server* server_, GameSession* session_, Rect const& rect_) :
-  RectComponent(rect_),
+namespace {
+
+// The level and the selection rectangle share a native-pixel viewport.
+// Keep the surrounding UI clip stack (including screen transitions) intact.
+class PlayfieldDrawingRequest final : public DrawingRequest
+{
+public:
+  explicit PlayfieldDrawingRequest(SceneContext& scene) :
+    DrawingRequest(Vector2i(0, 0), -10000), m_scene(scene)
+  {}
+
+  void render(Framebuffer& fb, Rect const&) override
+  {
+    struct RestoreScale
+    {
+      Framebuffer& target;
+      UIScale scale;
+      ~RestoreScale() { target.set_scale(scale); }
+    } restore{fb, fb.scale()};
+
+    fb.set_scale(UIScale());
+    m_scene.render(fb, Rect(fb.get_size()));
+  }
+
+private:
+  SceneContext& m_scene;
+};
+
+} // namespace
+
+Playfield::Playfield(Server* server_, GameSession* session_, gui::GUIManager const& gui_manager_) :
+  gui_manager(gui_manager_),
+  viewport(),
   server(server_),
   session(session_),
   current_pingu(nullptr),
@@ -36,8 +69,8 @@ Playfield::Playfield(Server* server_, GameSession* session_, Rect const& rect_) 
   mouse_pos_valid(false),
   scroll_speed(),
   scroll_center(),
-  scene_context(new SceneContext(rect_)),
-  state(rect_.width(), rect_.height()),
+  scene_context(new SceneContext(viewport)),
+  state(0, 0),
   capture_rectangle(session),
   clipping_rectangles(),
   mouse_pos(),
@@ -46,6 +79,8 @@ Playfield::Playfield(Server* server_, GameSession* session_, Rect const& rect_) 
   state.set_limit(Rect(geom::ipoint(0, 0),
                        Size(server->get_world()->get_width(),
                             server->get_world()->get_height())));
+
+  resize();
 
   // FIXME: Temporary workaround till start-pos is integrated a bit more properly
   state.set_pos(server->get_world()->get_start_pos(0));
@@ -69,29 +104,20 @@ Playfield::draw(DrawingContext& gc)
 
   state.pop(*scene_context);
 
-  gc.draw(new SceneContextDrawingRequest(scene_context.get(), Vector2i(0,0), -10000));
+  if (viewport.size() != Display::get_pixel_size())
+    gc.draw_fillrect(Rect(gc.get_rect().size()), Color(0, 0, 0), -10001);
+  gc.draw(new PlayfieldDrawingRequest(*scene_context));
 
-  gc.push_modelview();
-  gc.translate(rect.left(), rect.top());
   // Draw the scrolling band
   if (mouse_scrolling && !globals::drag_drop_scrolling && !primary_scroll_drag)
   {
-    gc.draw_line(mouse_pos, scroll_center - geom::ioffset(0, 15),
-                 Color(0, 255, 0));
-
-    gc.draw_line(mouse_pos, scroll_center + geom::ioffset(0, 15),
-                 Color(0, 0, 255));
-
-    gc.draw_line(mouse_pos, scroll_center + geom::ioffset(15, 0),
-                 Color(0, 255, 255));
-
-    gc.draw_line(mouse_pos, scroll_center - geom::ioffset(15, 0),
-                 Color(255, 255, 0));
-
-    gc.draw_line(mouse_pos, scroll_center,
-                 Color(255, 0, 0));
+    auto& overlay = scene_context->highlight();
+    overlay.draw_line(mouse_pos, scroll_center - geom::ioffset(0, 15), Color(0, 255, 0));
+    overlay.draw_line(mouse_pos, scroll_center + geom::ioffset(0, 15), Color(0, 0, 255));
+    overlay.draw_line(mouse_pos, scroll_center + geom::ioffset(15, 0), Color(0, 255, 255));
+    overlay.draw_line(mouse_pos, scroll_center - geom::ioffset(15, 0), Color(255, 255, 0));
+    overlay.draw_line(mouse_pos, scroll_center, Color(255, 0, 0));
   }
-  gc.pop_modelview();
 }
 
 Pingu*
@@ -150,7 +176,7 @@ Playfield::update(float delta)
     {
       state.set_pos(state.get_pos() - geom::ioffset(scroll_speed, 0));
     }
-    else if (mouse_pos.x() > Display::get_width() - 10)
+    else if (mouse_pos.x() > viewport.width() - 10)
     {
       state.set_pos(state.get_pos() + geom::ioffset(scroll_speed, 0));
     }
@@ -159,7 +185,7 @@ Playfield::update(float delta)
     {
       state.set_pos(state.get_pos() - geom::ioffset(0, scroll_speed));
     }
-    else if (mouse_pos.y() > Display::get_height() - 10)
+    else if (mouse_pos.y() > viewport.height() - 10)
     {
       state.set_pos(state.get_pos() + geom::ioffset(0, scroll_speed));
     }
@@ -188,14 +214,13 @@ Playfield::on_key_pressed(pingus::input::KeyboardEvent const& ev)
 }
 
 void
-Playfield::on_primary_button_press(int x, int y)
+Playfield::on_primary_button_press(int, int)
 {
-  x -= rect.left();
-  y -= rect.top();
+  auto const pointer = pointer_position();
 
   if (session)
   {
-    current_pingu = current_pingu_find(Vector2f(state.screen2world(Vector2i(x,y))));
+    current_pingu = current_pingu_find(Vector2f(state.screen2world(pointer)));
 
     if (current_pingu)
     {
@@ -206,9 +231,9 @@ Playfield::on_primary_button_press(int x, int y)
       // Empty area: drag to scroll (touch / no right-button platforms).
       mouse_scrolling = true;
       primary_scroll_drag = true;
-      scroll_center = Vector2i(x, y);
+      scroll_center = pointer;
       old_state_pos = state.get_pos();
-      mouse_pos = Vector2i(x, y);
+      mouse_pos = pointer;
       mouse_pos_valid = true;
     }
   }
@@ -227,38 +252,28 @@ Playfield::on_primary_button_release(int x, int y)
 }
 
 void
-Playfield::on_secondary_button_press(int x, int y)
+Playfield::on_secondary_button_press(int, int)
 {
-  x -= rect.left();
-  y -= rect.top();
-
   mouse_scrolling = true;
   primary_scroll_drag = false;
-  scroll_center = Vector2i(x, y);
+  scroll_center = pointer_position();
 
   old_state_pos = state.get_pos();
-  mouse_pos = Vector2i(x, y);
+  mouse_pos = scroll_center;
   mouse_pos_valid = true;
 }
 
 void
 Playfield::on_secondary_button_release (int /* x */, int /* y */)
 {
-  // x -= rect.left();
-  // y -= rect.top();
-
   mouse_scrolling = false;
   primary_scroll_drag = false;
 }
 
 void
-Playfield::on_pointer_move (int x, int y)
+Playfield::on_pointer_move(int, int)
 {
-  x -= rect.left();
-  y -= rect.top();
-
-  // FIXME: useless stuff, but currently the controller doesn't have a state
-  mouse_pos = Vector2i(x, y);
+  mouse_pos = pointer_position();
   mouse_pos_valid = true;
 
   if (globals::developer_mode)
@@ -312,11 +327,30 @@ Playfield::scroll (int x, int y)
   state.set_pos(state.get_pos() + geom::ioffset(x, y));
 }
 
-void
-Playfield::update_layout()
+bool
+Playfield::is_at(int, int)
 {
-  state.set_size(rect.width(), rect.height());
-  scene_context->set_rect(rect);
+  return geom::contains(viewport, gui_manager.get_pointer_pixels());
+}
+
+Vector2i
+Playfield::pointer_position() const
+{
+  return gui_manager.get_pointer_pixels() - geom::ioffset(viewport.topleft().as_vec());
+}
+
+void
+Playfield::resize()
+{
+  Size const pixels = Display::get_pixel_size();
+  int const width = std::min(pixels.width(), server->get_world()->get_width());
+  int const height = std::min(pixels.height(), server->get_world()->get_height());
+  viewport = Rect(Vector2i((pixels.width() - width)/2, (pixels.height() - height)/2),
+                  Size(width, height));
+  auto const center = state.get_pos();
+  state.set_size(width, height);
+  state.set_pos(center);
+  scene_context->set_rect(viewport);
 }
 
 } // namespace pingus

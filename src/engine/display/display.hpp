@@ -25,6 +25,7 @@
 #include <geom/size.hpp>
 
 #include "engine/display/framebuffer_type.hpp"
+#include "engine/display/ui_scale.hpp"
 
 namespace pingus {
 
@@ -35,6 +36,8 @@ class Display
 {
 private:
   static std::unique_ptr<Framebuffer> s_framebuffer;
+  static int s_requested_scale;
+  static void update_layout();
 
 public:
   static void flip_display();
@@ -42,6 +45,9 @@ public:
   static int  get_width();
   static int  get_height();
   static geom::isize get_size();
+  static geom::isize get_pixel_size();
+  static UIScale get_ui_scale();
+  static void set_ui_scale(int percent);
 
   /** @return true on success (does not throw on video-mode failure). */
   static bool create_window(FramebufferType framebuffer_type, geom::isize const& size, bool fullscreen, bool resizable);

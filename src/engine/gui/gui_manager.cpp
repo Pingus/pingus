@@ -28,13 +28,13 @@ namespace pingus::gui {
 
 GUIManager::GUIManager()
   : GroupComponent(Rect(0, 0, Display::get_width(), Display::get_height()), false),
-    mouse_pos(400,300)
+    pointer_pixels(400,300)
 {
 }
 
 GUIManager::GUIManager(Rect const& rect_)
   : GroupComponent(rect_),
-    mouse_pos(400,300)
+    pointer_pixels(400,300)
 {
 }
 
@@ -51,11 +51,14 @@ GUIManager::update(float delta)
 void
 GUIManager::update(pingus::input::Event const& event)
 {
+  if (event.type == pingus::input::POINTER_EVENT_TYPE)
+    pointer_pixels = Vector2i(int(event.pointer.x), int(event.pointer.y));
+
+  // A scale change can move a control even with the mouse stationary.
+  auto const mouse_pos = Display::get_ui_scale().to_logical(pointer_pixels);
   switch (event.type)
   {
     case pingus::input::POINTER_EVENT_TYPE:
-      mouse_pos = Vector2i(int(event.pointer.x),
-                           int(event.pointer.y));
       on_pointer_move(mouse_pos.x(), mouse_pos.y());
       break;
 

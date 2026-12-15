@@ -16,6 +16,7 @@
 
 #include "pingus/pingus_main.hpp"
 
+#include <charconv>
 #include <filesystem>
 #include <iostream>
 #include <signal.h>
@@ -278,6 +279,8 @@ PingusMain::parse_args(int argc, char** argv)
                 _("Set the window resolution for pingus (default: 800x600)"))
     .add_option('R', "fullscreen-resolution", "WIDTHxHEIGHT",
                 _("Set the resolution used in fullscreen mode (default: 800x600)"))
+    .add_option(371, {}, "ui-scale", "PERCENT",
+                _("Scale the interface from 100 to 300 in steps of 25 (default: 100)"))
     .add_option(346, {}, "software-cursor", "",
                 _("Enable software cursor"));
 
@@ -375,6 +378,20 @@ PingusMain::parse_args(int argc, char** argv)
 
       case 'm': // -m, --disable-music
         cmd_options.disable_music.set(true);
+        break;
+
+      case 371: // --ui-scale
+        {
+          int percent;
+          auto const end = opt.argument.data() + opt.argument.size();
+          auto const [ptr, err] = std::from_chars(opt.argument.data(), end, percent);
+          if (err != std::errc{} || ptr != end || !UIScale::valid(percent))
+          {
+            print_err("Invalid --ui-scale. Use 100 to 300 in steps of 25.");
+            exit(EXIT_FAILURE);
+          }
+          cmd_options.ui_scale.set(percent);
+        }
         break;
 
       case 'g':

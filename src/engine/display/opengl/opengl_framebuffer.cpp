@@ -512,7 +512,7 @@ OpenGLFramebuffer::flip()
 }
 
 void
-OpenGLFramebuffer::push_cliprect(geom::irect const& rect)
+OpenGLFramebuffer::push_cliprect_pixels(geom::irect const& rect)
 {
   if (cliprect_stack.empty())
     glEnable(GL_SCISSOR_TEST);
@@ -554,19 +554,6 @@ OpenGLFramebuffer::pop_cliprect()
 }
 
 void
-OpenGLFramebuffer::draw_surface(FramebufferSurface const& src, geom::ipoint const& pos)
-{
-  draw_surface(src, geom::irect(geom::ipoint(0, 0), src.get_size()), pos);
-}
-
-void
-OpenGLFramebuffer::draw_surface(FramebufferSurface const& src, geom::irect const& srcrect, geom::ipoint const& pos)
-{
-  SurfaceBlit blit{srcrect, pos};
-  draw_surface_blits(src, &blit, 1);
-}
-
-void
 OpenGLFramebuffer::draw_surface_blits(FramebufferSurface const& src,
                                       SurfaceBlit const* blits, std::size_t count)
 {
@@ -592,15 +579,15 @@ OpenGLFramebuffer::draw_surface_blits(FramebufferSurface const& src,
   for (std::size_t i = 0; i < count; ++i)
   {
     geom::irect const& srcrect = blits[i].srcrect;
-    geom::ipoint const& pos = blits[i].pos;
+    geom::irect const& dstrect = blits[i].dstrect;
     float u0 = static_cast<float>(srcrect.left()) / tw;
     float v0 = static_cast<float>(srcrect.top()) / th;
     float u1 = static_cast<float>(srcrect.right()) / tw;
     float v1 = static_cast<float>(srcrect.bottom()) / th;
-    float x0 = static_cast<float>(pos.x());
-    float y0 = static_cast<float>(pos.y());
-    float x1 = static_cast<float>(pos.x() + srcrect.width());
-    float y1 = static_cast<float>(pos.y() + srcrect.height());
+    float x0 = static_cast<float>(dstrect.left());
+    float y0 = static_cast<float>(dstrect.top());
+    float x1 = static_cast<float>(dstrect.right());
+    float y1 = static_cast<float>(dstrect.bottom());
 
     // tri 1: (0,0)-(1,0)-(1,1)  tri 2: (0,0)-(1,1)-(0,1)
     push_vert(x0, y0, u0, v0);
@@ -618,7 +605,7 @@ OpenGLFramebuffer::draw_surface_blits(FramebufferSurface const& src,
 }
 
 void
-OpenGLFramebuffer::draw_line(geom::ipoint const& pos1, geom::ipoint const& pos2, Color const& color)
+OpenGLFramebuffer::draw_line_pixels(geom::ipoint const& pos1, geom::ipoint const& pos2, Color const& color)
 {
   float verts[] = {
     static_cast<float>(pos1.x()), static_cast<float>(pos1.y()),
@@ -646,7 +633,7 @@ OpenGLFramebuffer::draw_line(geom::ipoint const& pos1, geom::ipoint const& pos2,
 }
 
 void
-OpenGLFramebuffer::draw_rect(geom::irect const& rect, Color const& color)
+OpenGLFramebuffer::draw_rect_pixels(geom::irect const& rect, Color const& color)
 {
   float verts[] = {
     static_cast<float>(rect.left()),  static_cast<float>(rect.top()),
@@ -676,7 +663,7 @@ OpenGLFramebuffer::draw_rect(geom::irect const& rect, Color const& color)
 }
 
 void
-OpenGLFramebuffer::fill_rect(geom::irect const& rect, Color const& color)
+OpenGLFramebuffer::fill_rect_pixels(geom::irect const& rect, Color const& color)
 {
   float x0 = static_cast<float>(rect.left());
   float y0 = static_cast<float>(rect.top());

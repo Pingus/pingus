@@ -51,6 +51,9 @@ public:
   int  get_music_volume() const;
   Signal<void(int)> on_music_volume_change;
 
+  void set_ui_scale(int percent);
+  int get_ui_scale() const;
+
   void set_fullscreen_resolution(Size const& size);
   Size get_fullscreen_resolution() const;
   Signal<void(Size)> on_fullscreen_resolution_change;

@@ -30,7 +30,7 @@ public:
   float kerning(int left, int right) const;
 
   FramebufferSurface const& get_blit(Framebuffer& fb, uint32_t codepoint,
-                                     SurfaceBlit& blit);
+                                     geom::ipoint const& pen, SurfaceBlit& blit);
 
 private:
   static constexpr int page_size = 128;
@@ -48,6 +48,7 @@ private:
   Color const m_color;
   bool const m_outline;
   float m_scale;
+  UIScale m_raster_scale;
   std::unordered_map<int, Page> m_pages;
 };
 

@@ -54,6 +54,8 @@ land or scope changes.
 
 ### SDL3
 
+- [x] Add live UI scaling to the SDL and OpenGL renderers with native
+      TrueType rasterization and pixel-precise level input
 - [x] Port the C++ code from SDL2 / SDL2_image to SDL3 / SDL3_image
 - [x] CMake: `find_package(SDL3)` / `find_package(SDL3_image)` (CONFIG)
 - [x] tinygettext: `TINYGETTEXT_WITH_SDL3` (SDL_iconv)

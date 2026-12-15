@@ -25,6 +25,9 @@ SDLFramebufferSurfaceImpl::SDLFramebufferSurfaceImpl(SDL_Renderer* renderer, SDL
 {
   if (m_texture)
   {
+    // Match OpenGL and avoid sampling neighboring frames in sprite sheets.
+    SDL_SetTextureScaleMode(m_texture, SDL_SCALEMODE_NEAREST);
+
     // Indexed menu layers can carry transparency in their palette even
     // when the scaled SDL surface defaults to SDL_BLENDMODE_NONE.
     if (SDL_ISPIXELFORMAT_INDEXED(src->format))

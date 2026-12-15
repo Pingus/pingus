@@ -20,6 +20,7 @@
 
 #include <logmich/log.hpp>
 
+#include "engine/display/ui_scale.hpp"
 #include "util/writer.hpp"
 #include "util/reader.hpp"
 #include "tinygettext/language.hpp"
@@ -73,6 +74,14 @@ Options::from_file_reader(ReaderMapping const& reader)
   if (reader.read("music-volume", int_value))
   {
     opts.music_volume.set(int_value);
+  }
+
+  if (reader.read("ui-scale", int_value))
+  {
+    if (UIScale::valid(int_value))
+      opts.ui_scale.set(int_value);
+    else
+      log_warn("Ignoring invalid UI scale: {}", int_value);
   }
 
   if (reader.read("geometry", size_value))
@@ -153,6 +162,9 @@ Options::save(Pathname const& filename) const
   if (music_volume.is_set())
     writer.write("music-volume", music_volume.get());
 
+  if (ui_scale.is_set())
+    writer.write("ui-scale", ui_scale.get());
+
   if (geometry.is_set())
     writer.write("geometry", geometry.get());
 
@@ -202,6 +214,7 @@ Options::merge(Options const& rhs)
   resizable.merge(rhs.resizable);
   software_cursor.merge(rhs.software_cursor);
   mouse_grab.merge(rhs.mouse_grab);
+  ui_scale.merge(rhs.ui_scale);
   geometry.merge(rhs.geometry);
   fullscreen_resolution.merge(rhs.fullscreen_resolution);
 

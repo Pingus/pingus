@@ -95,49 +95,26 @@ SDLFramebuffer::make_screenshot() const
 }
 
 void
-SDLFramebuffer::draw_surface(FramebufferSurface const& surface, geom::ipoint const& pos)
+SDLFramebuffer::draw_surface_blits(FramebufferSurface const& surface,
+                                   SurfaceBlit const* blits, std::size_t count)
 {
-  SDLFramebufferSurfaceImpl* impl = dynamic_cast<SDLFramebufferSurfaceImpl*>(surface.get_impl());
-  SDL_Texture* texture = impl->get_texture();
+  auto* impl = static_cast<SDLFramebufferSurfaceImpl*>(surface.get_impl());
+  auto to_rect = [](geom::irect const& rect) -> SDL_FRect {
+    return {static_cast<float>(rect.left()), static_cast<float>(rect.top()),
+            static_cast<float>(rect.width()), static_cast<float>(rect.height())};
+  };
 
-  SDL_FRect dstrect;
-  dstrect.x = static_cast<float>(pos.x());
-  dstrect.y = static_cast<float>(pos.y());
-  dstrect.w = static_cast<float>(surface.get_width());
-  dstrect.h = static_cast<float>(surface.get_height());
-
-  // FIXME: push render state
   SDL_SetRenderDrawBlendMode(m_renderer, SDL_BLENDMODE_BLEND);
-  SDL_RenderTexture(m_renderer, texture, nullptr, &dstrect);
-  // FIXME: pop render state
+  for (std::size_t i = 0; i < count; ++i)
+  {
+    SDL_FRect const src = to_rect(blits[i].srcrect);
+    SDL_FRect const dst = to_rect(blits[i].dstrect);
+    SDL_RenderTexture(m_renderer, impl->get_texture(), &src, &dst);
+  }
 }
 
 void
-SDLFramebuffer::draw_surface(FramebufferSurface const& surface, geom::irect const& srcrect, geom::ipoint const& pos)
-{
-  SDLFramebufferSurfaceImpl* impl = dynamic_cast<SDLFramebufferSurfaceImpl*>(surface.get_impl());
-  SDL_Texture* texture = impl->get_texture();
-
-  SDL_FRect dstrect;
-  dstrect.x = static_cast<float>(pos.x());
-  dstrect.y = static_cast<float>(pos.y());
-  dstrect.w = static_cast<float>(srcrect.width());
-  dstrect.h = static_cast<float>(srcrect.height());
-
-  SDL_FRect sdlsrcrect;
-  sdlsrcrect.x = static_cast<float>(srcrect.left());
-  sdlsrcrect.y = static_cast<float>(srcrect.top());
-  sdlsrcrect.w = static_cast<float>(srcrect.width());
-  sdlsrcrect.h = static_cast<float>(srcrect.height());
-
-  // FIXME: push render state
-  SDL_SetRenderDrawBlendMode(m_renderer, SDL_BLENDMODE_BLEND);
-  SDL_RenderTexture(m_renderer, texture, &sdlsrcrect, &dstrect);
-  // FIXME: pop render state
-}
-
-void
-SDLFramebuffer::draw_line(geom::ipoint const& pos1, geom::ipoint const& pos2, Color const& color)
+SDLFramebuffer::draw_line_pixels(geom::ipoint const& pos1, geom::ipoint const& pos2, Color const& color)
 {
   // FIXME: push render state
   SDL_SetRenderDrawBlendMode(m_renderer, SDL_BLENDMODE_BLEND);
@@ -149,7 +126,7 @@ SDLFramebuffer::draw_line(geom::ipoint const& pos1, geom::ipoint const& pos2, Co
 }
 
 void
-SDLFramebuffer::draw_rect(geom::irect const& rect_, Color const& color)
+SDLFramebuffer::draw_rect_pixels(geom::irect const& rect_, Color const& color)
 {
   geom::irect rect = geom::normalize(rect_);
 
@@ -167,7 +144,7 @@ SDLFramebuffer::draw_rect(geom::irect const& rect_, Color const& color)
 }
 
 void
-SDLFramebuffer::fill_rect(geom::irect const& rect_, Color const& color)
+SDLFramebuffer::fill_rect_pixels(geom::irect const& rect_, Color const& color)
 {
   geom::irect rect = geom::normalize(rect_);
 
@@ -199,7 +176,7 @@ SDLFramebuffer::get_size() const
 {
   int w;
   int h;
-  SDL_GetWindowSize(m_window, &w, &h);
+  SDL_GetWindowSizeInPixels(m_window, &w, &h);
   return geom::isize(w, h);
 }
 
@@ -402,7 +379,7 @@ SDLFramebuffer::has_grab() const
 }
 
 void
-SDLFramebuffer::push_cliprect(geom::irect const& rect)
+SDLFramebuffer::push_cliprect_pixels(geom::irect const& rect)
 {
   SDL_Rect sdl_rect;
   sdl_rect.x = rect.left();

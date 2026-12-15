@@ -55,7 +55,9 @@ TrueTypeFont::make_page(Framebuffer& fb, int first) const
 {
   Page page;
   // Leave one transparent pixel between glyphs, plus room for both outlines.
-  int const padding = m_outline ? 3 : 1;
+  int const border = m_outline ? m_raster_scale.pixels(1) : 0;
+  int const padding = 2 * border + 1;
+  float const em = static_cast<float>(m_size) * m_raster_scale.factor();
   std::vector<uint8_t> mask;
   int side = 128;
   for (;; side *= 2)
@@ -69,7 +71,7 @@ TrueTypeFont::make_page(Framebuffer& fb, int first) const
       throw std::runtime_error("Cannot allocate TrueType atlas");
 
     // Negative size selects pixels per em, matching the layout metrics.
-    int const packed = stbtt_PackFontRange(&pack, m_info.data, 0, STBTT_POINT_SIZE(m_size),
+    int const packed = stbtt_PackFontRange(&pack, m_info.data, 0, STBTT_POINT_SIZE(em),
                                            first, page_size, page.glyphs.data());
     stbtt_PackEnd(&pack);
     if (packed)
@@ -87,12 +89,13 @@ TrueTypeFont::make_page(Framebuffer& fb, int first) const
     {
       int const coverage = mask[y * side + x];
       int alpha = coverage;
-      if (m_outline && x > 0 && y > 0 && x + 1 < side && y + 1 < side)
+      if (border && coverage < 255 && x >= border && y >= border &&
+          x + border < side && y + border < side)
       {
-        // Dilate the coverage by one pixel for a black border. Store
+        // Dilate the coverage by one logical pixel for a black border. Store
         // straight alpha so the antialiased fill blends into the border.
-        for (int dy = -1; dy <= 1; ++dy)
-          for (int dx = -1; dx <= 1; ++dx)
+        for (int dy = -border; dy <= border; ++dy)
+          for (int dx = -border; dx <= border; ++dx)
             alpha = std::max<int>(alpha, mask[(y + dy) * side + x + dx]);
       }
       pixel[0] = alpha ? m_color.r * coverage / alpha : m_color.r;
@@ -106,19 +109,27 @@ TrueTypeFont::make_page(Framebuffer& fb, int first) const
 }
 
 FramebufferSurface const&
-TrueTypeFont::get_blit(Framebuffer& fb, uint32_t codepoint, SurfaceBlit& blit)
+TrueTypeFont::get_blit(Framebuffer& fb, uint32_t codepoint,
+                       geom::ipoint const& pen, SurfaceBlit& blit)
 {
+  if (m_raster_scale.percent() != fb.scale().percent())
+  {
+    m_pages.clear();
+    m_raster_scale = fb.scale();
+  }
+
   int const first = static_cast<int>(codepoint / page_size) * page_size;
   auto it = m_pages.find(first);
   if (it == m_pages.end())
     it = m_pages.emplace(first, make_page(fb, first)).first;
 
   auto const& glyph = it->second.glyphs[codepoint % page_size];
-  int const border = m_outline && glyph.x1 > glyph.x0 ? 1 : 0;
+  int const border = m_outline && glyph.x1 > glyph.x0 ? m_raster_scale.pixels(1) : 0;
   blit.srcrect = geom::irect(glyph.x0 - border, glyph.y0 - border,
                              glyph.x1 + border, glyph.y1 + border);
-  blit.pos += geom::ioffset(static_cast<int>(glyph.xoff) - border,
-                            static_cast<int>(glyph.yoff) - border);
+  auto const pos = pen + geom::ioffset(static_cast<int>(glyph.xoff) - border,
+                                      static_cast<int>(glyph.yoff) - border);
+  blit.dstrect = geom::irect(pos, blit.srcrect.size());
   return it->second.texture;
 }
 

@@ -79,6 +79,7 @@ struct Options
   Value<bool> resizable;
   Value<bool> software_cursor;
   Value<bool> mouse_grab;
+  Value<int> ui_scale;
   Value<Size> geometry;
   Value<Size> fullscreen_resolution;
 
@@ -111,6 +112,7 @@ struct Options
     resizable(),
     software_cursor(),
     mouse_grab(),
+    ui_scale(),
     geometry(),
     fullscreen_resolution(),
     master_volume(),

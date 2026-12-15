@@ -132,6 +132,14 @@ OptionMenu::OptionMenu() :
     resolution_box->set_current_choice(choice);
   }
 
+  auto scale_box = std::make_unique<ChoiceBox>(Rect());
+  for (int percent = UIScale::minimum; percent <= UIScale::maximum; percent += UIScale::step)
+    scale_box->add_choice(std::to_string(percent) + "%");
+  scale_box->set_current_choice((config_manager.get_ui_scale() - UIScale::minimum) / UIScale::step);
+  C(scale_box->on_change.connect([box = scale_box.get()](std::string const&) {
+    config_manager.set_ui_scale(UIScale::minimum + box->get_current_choice() * UIScale::step);
+  }));
+
   auto renderer_box = std::make_unique<ChoiceBox>(Rect());
   renderer_box->add_choice("sdl");
   renderer_box->add_choice("opengl");
@@ -217,7 +225,7 @@ OptionMenu::OptionMenu() :
   y_pos = 0;
   add_item(_("Resolution:"), std::move(resolution_box));
   add_item(_("Renderer:"), std::move(renderer_box));
-  y_pos += 1;
+  add_item(_("UI Scale:"), std::move(scale_box));
   add_item(_("Language:"), std::move(language_box));
   y_pos += 1;
   add_item(_("Master Volume:"), std::unique_ptr<pingus::gui::RectComponent>(master_volume_box));
@@ -334,6 +342,14 @@ OptionMenu::draw_background(DrawingContext& gc)
 
   gc.print_center(pingus::fonts::chalk_normal, Vector2i(gc.get_width()/2 + 245 + 30, gc.get_height()/2 + 150 - 20), _("Close"));
 
+  int const scale = Display::get_ui_scale().percent();
+  if (scale < config_manager.get_ui_scale())
+  {
+    gc.print_left(pingus::fonts::chalk_normal,
+                  Vector2i(gc.get_width()/2 - 320, gc.get_height()/2 + 120),
+                  _("UI scale limited by window size: ") + std::to_string(scale) + "%");
+  }
+
   gc.print_left(pingus::fonts::chalk_normal,
                 Vector2i(gc.get_width()/2 - 320, gc.get_height()/2 + 200),
                 _("Some options require a restart of the game to take effect."));
@@ -369,9 +385,8 @@ OptionMenu::resize(Size const& size_)
   if (options.empty())
     return;
 
-  // FIXME: this drifts due to rounding errors
-  int x_diff = (size.width()  - old_size.width()) / 2;
-  int y_diff = (size.height() - old_size.height()) / 2;
+  int x_diff = size.width()/2 - old_size.width()/2;
+  int y_diff = size.height()/2 - old_size.height()/2;
 
   Rect rect;
   for(std::vector<Option>::iterator i = options.begin(); i != options.end(); ++i)

@@ -34,6 +34,7 @@
 namespace pingus {
 
 std::unique_ptr<Framebuffer> Display::s_framebuffer;
+int Display::s_requested_scale = UIScale::minimum;
 
 void
 Display::flip_display()
@@ -44,17 +45,45 @@ Display::flip_display()
 int
 Display::get_width()
 {
-  return s_framebuffer ? s_framebuffer->get_size().width() : 0;
+  return get_size().width();
 }
 
 int
 Display::get_height()
 {
-  return s_framebuffer ? s_framebuffer->get_size().height() : 0;
+  return get_size().height();
 }
 
 geom::isize
 Display::get_size()
+{
+  return get_ui_scale().logical_size(get_pixel_size());
+}
+
+UIScale
+Display::get_ui_scale()
+{
+  return s_framebuffer ? s_framebuffer->scale() : UIScale();
+}
+
+void
+Display::set_ui_scale(int percent)
+{
+  s_requested_scale = percent;
+  if (s_framebuffer)
+    update_layout();
+}
+
+void
+Display::update_layout()
+{
+  s_framebuffer->set_scale(UIScale(s_requested_scale, get_pixel_size()));
+  if (ScreenManager::instance())
+    ScreenManager::instance()->resize(get_size());
+}
+
+geom::isize
+Display::get_pixel_size()
 {
   return s_framebuffer ? s_framebuffer->get_size() : geom::isize(0, 0);
 }
@@ -67,9 +96,6 @@ Display::resize(geom::isize const& size_)
             size_.height() < 480 ? 480 : size_.height());
 
   Display::set_video_mode(size, is_fullscreen(), true);
-
-  if (ScreenManager::instance())
-    ScreenManager::instance()->resize(size);
 }
 
 bool
@@ -134,6 +160,7 @@ Display::create_window(FramebufferType framebuffer_type, geom::isize const& size
     return false;
   }
   s_framebuffer = std::move(fb);
+  update_layout();
   print_err("Display::create_window: ok");
   return true;
 }
@@ -151,10 +178,7 @@ Display::set_video_mode(geom::isize const& size, bool fullscreen, bool resizable
     s_framebuffer->set_video_mode(size, fullscreen, resizable);
   }
 
-  if (ScreenManager::instance())
-  {
-    ScreenManager::instance()->resize(s_framebuffer->get_size());
-  }
+  update_layout();
 }
 
 Framebuffer*

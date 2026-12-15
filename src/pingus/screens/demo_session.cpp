@@ -108,17 +108,9 @@ DemoSession::DemoSession(Pathname const& pathname_) :
   pcounter = gui_manager->create<PingusCounter>(server.get());
   gui_manager->create<ButtonPanel>(server.get(), Vector2i(0, (size.height() - 100)/2));
 
-  int world_width  = server->get_world()->get_width();
-  int world_height = server->get_world()->get_height();
+  playfield = gui_manager->create<Playfield>(server.get(), nullptr, *gui_manager);
 
-  playfield = gui_manager->create<Playfield>(
-    server.get(), nullptr,
-    Rect(geom::ipoint(std::max((size.width()  - world_width)/2,  0),
-                  std::max((size.height() - world_height)/2, 0)),
-         Size(std::min(size.width(),  world_width),
-              std::min(size.height(), world_height))));
-
-  gui_manager->create<SmallMap>(server.get(), playfield, Rect(geom::ipoint(5, size.height() - 105), Size(175, 100)));
+  small_map = gui_manager->create<SmallMap>(server.get(), playfield, Rect(geom::ipoint(5, size.height() - 105), Size(175, 100)));
 
   fastforward_button = gui_manager->create<BButton>(32+50, 32, "core/demo/fastforward",
                                                     std::bind(&DemoSession::on_fast_forward_press, this),
@@ -132,29 +124,6 @@ DemoSession::DemoSession(Pathname const& pathname_) :
 
 DemoSession::~DemoSession()
 {
-}
-
-void
-DemoSession::draw_background(DrawingContext& gc)
-{
-  Rect rect = playfield->get_rect();
-
-  if (rect != Rect(geom::ipoint(0,0), Size(gc.get_width(), gc.get_height())))
-  { // Draw a black border around the playfield when the playfield is smaller then the screen
-    Color border_color(0, 0, 0);
-    // top
-    gc.draw_fillrect(Rect(0, 0, gc.get_width(), rect.top()),
-                     border_color);
-    // bottom
-    gc.draw_fillrect(Rect(0, rect.bottom(), gc.get_width(), gc.get_height()),
-                     border_color);
-    // left
-    gc.draw_fillrect(Rect(0, rect.top(), rect.left(), rect.bottom()),
-                     border_color);
-    // right
-    gc.draw_fillrect(Rect(rect.right(), rect.top(), gc.get_width(), rect.bottom()),
-                     border_color);
-  }
 }
 
 /** Pass a delta to the screen */
@@ -266,13 +235,7 @@ DemoSession::resize(Size const& size_)
 {
   GUIScreen::resize(size_);
 
-  int world_width  = server->get_world()->get_width();
-  int world_height = server->get_world()->get_height();
-
-  playfield->set_rect(Rect(geom::ipoint(std::max((size.width()  - world_width)/2,  0),
-                                        std::max((size.height() - world_height)/2, 0)),
-                           Size(std::min(size.width(),  world_width),
-                                std::min(size.height(), world_height))));
+  playfield->resize();
 
   fastforward_button->set_pos(32+50, 32);
   pause_button->set_pos(32,  32);

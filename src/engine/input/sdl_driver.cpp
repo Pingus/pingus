@@ -242,18 +242,18 @@ SDLDriver::dispatch_event(SDL_Event const& event)
   switch(event.type)
   {
     case SDL_EVENT_MOUSE_MOTION:
-      for(auto i = pointer_bindings.begin();
-          i != pointer_bindings.end(); ++i)
-      {
-        i->binding->set_pos(geom::fpoint(event.motion.x, event.motion.y));
-      }
+    {
+      float const density = SDL_GetWindowPixelDensity(SDL_GetWindowFromID(event.motion.windowID));
+      for (auto const& pointer : pointer_bindings)
+        pointer.binding->set_pos(geom::fpoint(event.motion.x * density, event.motion.y * density));
 
       for(auto i = scroller_bindings.begin();
           i != scroller_bindings.end(); ++i)
       {
-        i->binding->set_delta(geom::fpoint(event.motion.xrel, event.motion.yrel));
+        i->binding->set_delta(geom::fpoint(event.motion.xrel * density, event.motion.yrel * density));
       }
       break;
+    }
 
     case SDL_EVENT_MOUSE_WHEEL:
       log_error("mousewheel not implemented: {} {} {}", event.wheel.which, event.wheel.x, event.wheel.y);

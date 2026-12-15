@@ -52,18 +52,16 @@ public:
   bool is_resizable() const override;
   void flip() override;
 
-  void push_cliprect(geom::irect const&) override;
+  void push_cliprect_pixels(geom::irect const&) override;
   void pop_cliprect() override;
 
-  void draw_surface(FramebufferSurface const& src, geom::ipoint const& pos)  override;
-  void draw_surface(FramebufferSurface const& src, geom::irect const& srcrect, geom::ipoint const& pos) override;
   void draw_surface_blits(FramebufferSurface const& src,
                           SurfaceBlit const* blits, std::size_t count) override;
 
-  void draw_line(geom::ipoint const& pos1, geom::ipoint const& pos2, Color const& color) override;
+  void draw_line_pixels(geom::ipoint const& pos1, geom::ipoint const& pos2, Color const& color) override;
 
-  void draw_rect(geom::irect const& rect, Color const& color) override;
-  void fill_rect(geom::irect const& rect, Color const& color) override;
+  void draw_rect_pixels(geom::irect const& rect, Color const& color) override;
+  void fill_rect_pixels(geom::irect const& rect, Color const& color) override;
 
   geom::isize get_size() const override;
 
