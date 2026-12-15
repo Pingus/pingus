@@ -17,6 +17,7 @@
 #ifndef HEADER_PINGUS_ENGINE_DISPLAY_SURFACE_HPP
 #define HEADER_PINGUS_ENGINE_DISPLAY_SURFACE_HPP
 
+#include <array>
 #include <memory>
 
 #include <geom/size.hpp>
@@ -67,6 +68,8 @@ public:
 
   bool is_indexed() const;
   bool has_colorkey() const;
+  /** Alpha for each INDEX8 pixel value, including any color key. */
+  std::array<uint8_t, 256> get_palette_alpha() const;
 
   Surface scale(int w, int h);
   Surface mod(ResourceModifier::Enum mod);

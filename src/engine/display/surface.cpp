@@ -69,6 +69,16 @@ Surface::Surface(Pathname const& pathname) :
   impl()
 {
   SDL_Surface* surface = IMG_Load(pathname.get_sys_path().c_str());
+  // SDL3_image can leave 1-, 2- and 4-bit PNGs packed. Expand them before
+  // cropping, rotating or reading masks, all of which address whole bytes.
+  if (surface && SDL_ISPIXELFORMAT_INDEXED(surface->format) &&
+      SDL_BITSPERPIXEL(surface->format) < 8)
+  {
+    SDL_Surface* unpacked = SDL_ConvertSurface(surface, SDL_PIXELFORMAT_RGBA32);
+    SDL_DestroySurface(surface);
+    surface = unpacked;
+  }
+
   if (!surface)
   {
     throw std::runtime_error(std::format("couldn't load {}\n  SDL_GetError: {}",
@@ -175,7 +185,7 @@ Surface::blit(Surface src, int x_pos, int y_pos)
           tptr[2] = blue;
           tptr[3] = alpha;
         }
-        else if (sptr[3] == 0)
+        else if (alpha == 0)
         {
           // do nothing
         }
@@ -313,7 +323,7 @@ Surface::get_pixel(int x, int y) const
           else if (static_cast<int>(pixel) < palette->ncolors)
           {
             SDL_Color c = palette->colors[pixel];
-            return Color(c.r, c.g, c.b, 255);
+            return Color(c.r, c.g, c.b, c.a);
           }
           else
           {
@@ -509,6 +519,24 @@ bool
 Surface::is_indexed() const
 {
   return SDL_GetSurfacePalette(impl->surface) != nullptr;
+}
+
+std::array<uint8_t, 256>
+Surface::get_palette_alpha() const
+{
+  std::array<uint8_t, 256> alpha{};
+  SDL_Palette const* palette = SDL_GetSurfacePalette(impl->surface);
+  if (palette)
+  {
+    int const count = std::min(palette->ncolors, static_cast<int>(alpha.size()));
+    for (int i = 0; i < count; ++i)
+      alpha[i] = palette->colors[i].a;
+
+    Uint32 key;
+    if (SDL_GetSurfaceColorKey(impl->surface, &key) && key < alpha.size())
+      alpha[key] = 0;
+  }
+  return alpha;
 }
 
 void

@@ -14,10 +14,13 @@
 #include "engine/display/display.hpp"
 #include "engine/gui/gui_manager.hpp"
 #include "engine/sound/sound.hpp"
+#include "pingus/collision_map.hpp"
+#include "pingus/collision_mask.hpp"
 #include "pingus/components/playfield.hpp"
 #include "pingus/ecs/components.hpp"
 #include "pingus/event_name.hpp"
 #include "pingus/globals.hpp"
+#include "pingus/ground_map.hpp"
 #include "pingus/path_manager.hpp"
 #include "pingus/pingu.hpp"
 #include "pingus/pingu_holder.hpp"
@@ -95,6 +98,61 @@ TEST_F(WorldTest, pingus_walk_on_floor)
   EXPECT_EQ(pingu->get_action(), ActionName::WALKER);
   EXPECT_EQ(pingu->get_pos().y(), 149.0f);
   EXPECT_GT(pingu->get_pos().x(), 100.0f);
+}
+
+TEST_F(WorldTest, indexed_ground_preserves_transparent_pixels)
+{
+  auto world = make_world(
+    "(groundpiece (type \"ground\") (position 30 20 0)"
+    " (surface (image \"groundpieces/ground/crystal/column\") (modifier \"ROT0\")))");
+  CollisionMap const& map = *world->get_colmap();
+  // The column narrows by four pixels below its eight-pixel cap.
+  EXPECT_EQ(map.getpixel(30, 27), Groundtype::GP_GROUND);
+  EXPECT_EQ(map.getpixel(30, 28), Groundtype::GP_NOTHING);
+  EXPECT_EQ(map.getpixel(34, 28), Groundtype::GP_GROUND);
+}
+
+TEST_F(WorldTest, indexed_removal_preserves_transparent_corners)
+{
+  GroundMap ground(64, 64);
+  Surface tile(64, 64);
+
+  // The basher uses an 8-bit PNG and the digger uses a packed 1-bit PNG.
+  for (auto const* name : {"pingus/common/bash_radius", "pingus/common/digger_radius"})
+  {
+    SCOPED_TRACE(name);
+    CollisionMask mask(name);
+    Surface const src = mask.get_surface();
+    ASSERT_TRUE(SDL_FillSurfaceRect(tile.get_surface(), nullptr, 0xffffffff));
+    ground.put_alpha_surface(tile, src, 0, 0, 0, 0);
+    EXPECT_EQ(src.get_pixel(0, 0).a, 0);
+    EXPECT_EQ(mask.get_data()[0], 0);
+    EXPECT_EQ(tile.get_pixel(0, 0).a, 255);
+    EXPECT_EQ(mask.get_data()[9], 1);
+    EXPECT_EQ(tile.get_pixel(9, 0).a, 0);
+  }
+}
+
+TEST_F(WorldTest, indexed_removal_respects_palette_alpha_and_color_key)
+{
+  Surface src(SDL_CreateSurface(4, 1, SDL_PIXELFORMAT_INDEX8));
+  ASSERT_TRUE(src);
+  SDL_Palette* palette = SDL_CreateSurfacePalette(src.get_surface());
+  ASSERT_NE(palette, nullptr);
+  SDL_Color const colors[] = {{0, 0, 0, 255}, {0, 0, 0, 0}, {0, 0, 0, 128}, {0, 0, 0, 255}};
+  ASSERT_TRUE(SDL_SetPaletteColors(palette, colors, 0, 4));
+  ASSERT_TRUE(SDL_SetSurfaceColorKey(src.get_surface(), true, 3));
+  for (uint8_t i = 0; i < 4; ++i)
+    src.get_data()[i] = i;
+
+  GroundMap ground(4, 1);
+  Surface tile(4, 1);
+  ASSERT_TRUE(SDL_FillSurfaceRect(tile.get_surface(), nullptr, 0xffffffff));
+  ground.put_alpha_surface(tile, src, 0, 0, 0, 0);
+  EXPECT_EQ(tile.get_pixel(0, 0).a, 0);
+  EXPECT_EQ(tile.get_pixel(1, 0).a, 255);
+  EXPECT_EQ(tile.get_pixel(2, 0).a, 255);
+  EXPECT_EQ(tile.get_pixel(3, 0).a, 255);
 }
 
 TEST_F(WorldTest, fake_exit_smashes_once_per_trigger)

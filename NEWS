@@ -1,5 +1,7 @@
 Pingus 0.8.0 (unreleased)
 =========================
+* Fixed an SDL3 regression that made transparent parts of terrain solid
+  and caused digging tools to cut rectangular holes.
 * Options → UI Scale enlarges menus, editor and in-game controls up to
   300% while keeping the level at its original zoom. Try --ui-scale 200
   on a 4K display.

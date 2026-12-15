@@ -54,6 +54,8 @@ land or scope changes.
 
 ### SDL3
 
+- [x] Respect palette transparency and packed PNG pixels in terrain
+      collision and removal masks
 - [x] Add live UI scaling to the SDL and OpenGL renderers with native
       TrueType rasterization and pixel-precise level input
 - [x] Port the C++ code from SDL2 / SDL2_image to SDL3 / SDL3_image

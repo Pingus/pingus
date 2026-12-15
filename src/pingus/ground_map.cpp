@@ -234,7 +234,6 @@ GroundMap::put_alpha_surface(Surface provider, Surface sprovider,
 
   Uint8* target_buf = provider.get_data();
   Uint8* source_buf = sprovider.get_data();
-  Uint32 colorkey;
   if (sbpp == 32)
   {
     for (int y = start_y; y < end_y; ++y)
@@ -255,8 +254,9 @@ GroundMap::put_alpha_surface(Surface provider, Surface sprovider,
       }
     }
   }
-  else if (SDL_GetSurfaceColorKey(sprovider.get_surface(), &colorkey))
+  else if (sbpp == 8)
   {
+    auto const alpha = sprovider.get_palette_alpha();
     for (int y = start_y; y < end_y; ++y)
     {
       Uint8* tptr = target_buf + tpitch*(y+y_pos) + 4*(x_pos + start_x);
@@ -264,7 +264,8 @@ GroundMap::put_alpha_surface(Surface provider, Surface sprovider,
 
       for (int x = start_x; x < end_x; ++x)
       {
-        if (*sptr != colorkey && colmap->getpixel(real_x_arg+x, real_y_arg+y) != Groundtype::GP_SOLID)
+        if (alpha[*sptr] == 255 &&
+            colmap->getpixel(real_x_arg+x, real_y_arg+y) != Groundtype::GP_SOLID)
         {
           tptr[3] = 0;
         }
@@ -276,7 +277,7 @@ GroundMap::put_alpha_surface(Surface provider, Surface sprovider,
   }
   else
   {
-    // opaque source surface, so we can use the same code for 24bpp and indexed
+    // Opaque 24-bit surface.
     for (int y = start_y; y < end_y; ++y)
     {
       Uint8* tptr = target_buf + tpitch*(y+y_pos) + 4*(x_pos + start_x);

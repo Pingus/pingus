@@ -72,25 +72,13 @@ CollisionMask::init_colmap(Surface const& surf, std::string const& surface_res)
   SDL_Surface* sdl_surface = surf.get_surface();
   SDL_LockSurface(sdl_surface);
 
-  if (SDL_GetSurfacePalette(sdl_surface))
+  if (sdl_surface->format == SDL_PIXELFORMAT_INDEX8)
   {
-    uint8_t* source = static_cast<uint8_t*>(sdl_surface->pixels);
-    Uint32 colorkey;
-    if (SDL_GetSurfaceColorKey(sdl_surface, &colorkey))
-    { // surface with transparent areas
-      for(int y = 0; y < height; ++y)
-        for(int x = 0; x < width; ++x)
-        {
-          if (source[y*pitch + x] == colorkey)
-            buffer[y*width + x] = 0;
-          else
-            buffer[y*width + x] = 1;
-        }
-    }
-    else
-    { // completly opaque surface
-      memset(buffer.get(), 1, width * height);
-    }
+    auto const alpha = surf.get_palette_alpha();
+    uint8_t const* source = surf.get_data();
+    for (int y = 0; y < height; ++y)
+      for (int x = 0; x < width; ++x)
+        buffer[y * width + x] = (alpha[source[y * pitch + x]] == 255);
   }
   else if (SDL_BITSPERPIXEL(sdl_surface->format) == 24)
   {
