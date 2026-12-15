@@ -130,7 +130,7 @@ public:
   {
     marker      = Sprite("core/menu/marker");
 
-    auto directory = Pathname("levelsets", Pathname::DATA_PATH).opendir("*.levelset");
+    auto directory = Pathname("levelsets", Pathname::DATA_PATH).opendir(".levelset");
     for(auto i = directory.begin(); i != directory.end(); ++i)
     {
       try

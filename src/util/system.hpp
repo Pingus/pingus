@@ -50,8 +50,7 @@ public:
   typedef std::vector<DirectoryEntry> Directory;
   typedef Directory::iterator DirectoryIter;
 
-  /** Returns the content of the given directory, filtered by applying
-      pattern. "." and ".." are removed from the output. */
+  /** List directory entries except "." and "..". */
   static Directory opendir(std::string const& pathname);
   static std::vector<std::string> opendir_recursive(std::string const& pathname);
 

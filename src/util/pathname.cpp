@@ -142,7 +142,7 @@ Pathname::absolute() const
 }
 
 std::vector<Pathname>
-Pathname::opendir(std::string const& /* pattern */) const
+Pathname::opendir(std::string_view suffix) const
 {
   switch(get_type())
   {
@@ -167,7 +167,10 @@ Pathname::opendir(std::string const& /* pattern */) const
           System::Directory lst = System::opendir(path);
           for(auto it = lst.begin(); it != lst.end(); ++it)
           {
-            result.insert(Pathname(Pathname::join(pathname, it->name), Pathname::DATA_PATH));
+            if (it->name.ends_with(suffix))
+            {
+              result.emplace(Pathname::join(pathname, it->name), Pathname::DATA_PATH);
+            }
           }
         }
         catch(std::exception const& err)
@@ -185,7 +188,10 @@ Pathname::opendir(std::string const& /* pattern */) const
         auto lst = System::opendir(pathname);
         for(auto it = lst.begin(); it != lst.end(); ++it)
         {
-          result.push_back(Pathname(it->name, Pathname::SYSTEM_PATH));
+          if (it->name.ends_with(suffix))
+          {
+            result.emplace_back(it->name, Pathname::SYSTEM_PATH);
+          }
         }
       }
       catch(std::exception const& err)

@@ -20,6 +20,7 @@
 #include <cstdint>
 #include <format>
 #include <string>
+#include <string_view>
 #include <vector>
 #include <sstream>
 
@@ -56,7 +57,8 @@ public:
   Pathname();
   explicit Pathname(std::string const& pathname, Type type = DATA_PATH);
 
-  std::vector<Pathname> opendir(std::string const& pattern = "*") const;
+  /** List entries whose names end with the literal suffix, or all entries by default. */
+  std::vector<Pathname> opendir(std::string_view suffix = {}) const;
   std::vector<Pathname> opendir_recursive() const;
 
   /** Check if the pathname has the extension \a ext (i.e. ".png") */

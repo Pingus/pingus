@@ -16,6 +16,8 @@
 
 #include <gtest/gtest.h>
 
+#include "pingus/path_manager.hpp"
+#include "util/pathname.hpp"
 #include "util/system.hpp"
 
 using namespace pingus;
@@ -34,6 +36,27 @@ TEST(SystemTest, normalize_path)
   EXPECT_EQ("/c", System::normalize_path("/a//..///c"));
   EXPECT_EQ("/b/c", System::normalize_path("/a/../../b/c"));
   EXPECT_EQ("../foo/bar", System::normalize_path("../foo/bar/"));
+}
+
+TEST(PathnameTest, opendir_filters_by_literal_suffix)
+{
+  g_path_manager.set_path("data/");
+
+  // The directory also contains playable.levelset.JoshDye.
+  for (auto const& dir : {Pathname("levelsets"),
+                          Pathname("data/levelsets", Pathname::SYSTEM_PATH)})
+  {
+    auto const levelsets = dir.opendir(".levelset");
+    ASSERT_FALSE(levelsets.empty());
+    for (auto const& entry : levelsets)
+    {
+      EXPECT_TRUE(entry.has_extension(".levelset")) << entry;
+    }
+    EXPECT_TRUE(dir.opendir("*.levelset").empty());
+    EXPECT_FALSE(dir.opendir().empty());
+  }
+
+  EXPECT_FALSE(Pathname("prefabs/liquids").opendir(".prefab").empty());
 }
 
 /* EOF */

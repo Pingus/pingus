@@ -299,7 +299,7 @@ ObjectSelector::create_entrance()
   set->add(std::make_unique<Entrance>());
 
   // prefab entrances
-  auto directory = Pathname("prefabs/entrances", Pathname::DATA_PATH).opendir("*.prefab");
+  auto directory = Pathname("prefabs/entrances", Pathname::DATA_PATH).opendir(".prefab");
   for(auto i = directory.begin(); i != directory.end(); ++i)
   {
     set->add(std::make_unique<Prefab>(System::cut_file_extension(i->get_raw_path())));
@@ -345,7 +345,7 @@ ObjectSelector::create_liquid()
   }
 
   // prefab liquids
-  auto directory = Pathname("prefabs/liquids", Pathname::DATA_PATH).opendir("*.prefab");
+  auto directory = Pathname("prefabs/liquids", Pathname::DATA_PATH).opendir(".prefab");
   for(auto i = directory.begin(); i != directory.end(); ++i)
   {
     set->add(std::make_unique<Prefab>(System::cut_file_extension(i->get_raw_path())));
@@ -395,7 +395,7 @@ ObjectSelector::create_prefab()
   auto set = std::make_unique<ObjectSelectorSet>(object_list, 48, 48);
 
   // FIXME: doesn't recurse down the prefabs/ directory
-  auto directory = Pathname("prefabs/misc", Pathname::DATA_PATH).opendir("*.prefab");
+  auto directory = Pathname("prefabs/misc", Pathname::DATA_PATH).opendir(".prefab");
   for(auto i = directory.begin(); i != directory.end(); ++i)
   {
     set->add(std::make_unique<Prefab>(System::cut_file_extension(i->get_raw_path())));
