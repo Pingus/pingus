@@ -310,8 +310,12 @@ ScreenManager::process_events()
         Display::resize(Size(event.window.data1, event.window.data2));
         break;
 
-      case SDL_EVENT_MOUSE_MOTION:
       case SDL_EVENT_MOUSE_WHEEL:
+        // Wheel ticks are independent of the configured playfield scroller.
+        input_controller->add_mouse_wheel_event(event.wheel);
+        break;
+
+      case SDL_EVENT_MOUSE_MOTION:
       case SDL_EVENT_TEXT_INPUT:
       case SDL_EVENT_TEXT_EDITING:
       case SDL_EVENT_MOUSE_BUTTON_DOWN:

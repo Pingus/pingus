@@ -219,6 +219,12 @@ Controller::add_scroller_event(int id, float xrel, float yrel)
 }
 
 void
+Controller::add_mouse_wheel_event(SDL_MouseWheelEvent const& ev)
+{
+  events.push_back(makeMouseWheelEvent(ev));
+}
+
+void
 Controller::add_keyboard_event(SDL_KeyboardEvent const& ev)
 {
   events.push_back(makeKeyboardEvent(ev));

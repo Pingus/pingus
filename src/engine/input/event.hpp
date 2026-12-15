@@ -31,7 +31,8 @@ enum EventType { BUTTON_EVENT_TYPE,
                  AXIS_EVENT_TYPE,
                  SCROLLER_EVENT_TYPE,
                  KEYBOARD_EVENT_TYPE,
-                 TEXT_INPUT_EVENT_TYPE };
+                 TEXT_INPUT_EVENT_TYPE,
+                 MOUSE_WHEEL_EVENT_TYPE };
 
 enum ButtonState { BUTTON_RELEASED, BUTTON_PRESSED };
 
@@ -61,6 +62,12 @@ struct ScrollEvent
   EventName name;
   float x_delta;
   float y_delta;
+};
+
+struct MouseWheelEvent
+{
+  float x;
+  float y;
 };
 
 /** The key fields of an SDL_KeyboardEvent (SDL3 has no SDL_Keysym). */
@@ -94,6 +101,7 @@ struct Event
     PointerEvent pointer;
     AxisEvent axis;
     ScrollEvent scroll;
+    MouseWheelEvent wheel;
     KeyboardEvent keyboard;
     TextInputEvent text;
   };
@@ -144,6 +152,15 @@ inline Event makeScrollerEvent(EventName name, float x_delta, float y_delta)
   event.scroll.x_delta = x_delta;
   event.scroll.y_delta = y_delta;
 
+  return event;
+}
+
+inline Event makeMouseWheelEvent(SDL_MouseWheelEvent const& ev)
+{
+  float const sign = ev.direction == SDL_MOUSEWHEEL_FLIPPED ? -1.0f : 1.0f;
+  Event event;
+  event.type = MOUSE_WHEEL_EVENT_TYPE;
+  event.wheel = {sign * ev.x, sign * ev.y};
   return event;
 }
 

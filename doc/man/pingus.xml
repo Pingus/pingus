@@ -347,7 +347,15 @@
 
 
   <refsect1>
-    <title>Keyboard Shortcuts</title>
+    <title>Controls</title>
+    <refsect2>
+      <title>Levelsets</title>
+      <para>
+        Use the mouse wheel or the arrows to scroll through levelsets
+        and levels. Drag the scrollbar thumb to move through the list,
+        or click above or below it to move a page.
+      </para>
+    </refsect2>
     <refsect2>
       <title>Gameplay</title>
       <para>

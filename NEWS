@@ -1,5 +1,7 @@
 Pingus 0.8.0 (unreleased)
 =========================
+* Scroll through levelsets and levels with the mouse wheel or drag the
+  new scrollbar. Its size shows how much of the list is visible.
 * Fast-forward now sounds like a VCR winding tape in levels and demos.
   Pause, resume and single-step controls also give audible feedback.
 * Changing actions now makes a click. Successful and rejected assignments

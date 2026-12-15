@@ -1,29 +1,18 @@
-// Pingus - A free Lemmings clone
-// Copyright (C) 2007 Ingo Ruhnke <grumbel@gmail.com>
-//
-// This program is free software: you can redistribute it and/or modify
-// it under the terms of the GNU General Public License as published by
-// the Free Software Foundation, either version 3 of the License, or
-// (at your option) any later version.
-//
-// This program is distributed in the hope that it will be useful,
-// but WITHOUT ANY WARRANTY; without even the implied warranty of
-// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-// GNU General Public License for more details.
-//
-// You should have received a copy of the GNU General Public License
-// along with this program.  If not, see <http://www.gnu.org/licenses/>.
+// SPDX-FileCopyrightText: 2007–2026 Ingo Ruhnke <grumbel@gmail.com>
+// SPDX-License-Identifier: GPL-3.0-or-later
 
 #include "pingus/screens/level_menu.hpp"
 
+#include <algorithm>
+#include <format>
 #include <functional>
 #include <utility>
 
-#include <format>
 #include <logmich/log.hpp>
 
 #include "engine/display/display.hpp"
 #include "engine/gui/gui_manager.hpp"
+#include "engine/gui/list_scroll.hpp"
 #include "engine/gui/surface_button.hpp"
 #include "engine/screen/screen_manager.hpp"
 #include "engine/sound/sound.hpp"
@@ -100,36 +89,123 @@ private:
   LevelScrollButton & operator=(LevelScrollButton const&);
 };
 
-class LevelsetSelector : public pingus::gui::RectComponent
+class LevelList : public gui::RectComponent
+{
+private:
+  static constexpr int arrow_height = 48;
+  static constexpr int track_margin = arrow_height + 8;
+  geom::ipoint pointer{-1, -1};
+
+protected:
+  int const item_height;
+  Rect const list_rect;
+  Rect const track;
+  gui::ListScroll scroll;
+
+  LevelList(int left, int top, int height, int visible) :
+    item_height(height),
+    list_rect(left, top, 590, top + visible * height),
+    track(620, top + track_margin, 656, list_rect.bottom() - track_margin),
+    scroll(visible, track.height())
+  {}
+
+  virtual void draw_list(DrawingContext& gc) = 0;
+  virtual void select(int index) = 0;
+
+  int hovered_index() const
+  {
+    if (scroll.dragging() || !geom::contains(list_rect, pointer)) return -1;
+    int const index = scroll.first() + (pointer.y() - list_rect.top()) / item_height;
+    return index < scroll.end() ? index : -1;
+  }
+
+public:
+  void scroll_by(int rows) { scroll.scroll(rows); }
+  void wheel(float delta) { scroll.wheel(delta); }
+
+  void position_arrows(gui::SurfaceButton& up, gui::SurfaceButton& down) const
+  {
+    if (scroll.scrollable())
+    {
+      up.set_pos(rect.left() + track.left(), rect.top() + list_rect.top());
+      down.set_pos(rect.left() + track.left(), rect.top() + list_rect.bottom() - arrow_height);
+      up.show();
+      down.show();
+    }
+    else
+    {
+      up.hide();
+      down.hide();
+    }
+  }
+
+  void draw(DrawingContext& gc) override
+  {
+    gc.push_modelview();
+    gc.translate(rect.left(), rect.top());
+    draw_list(gc);
+
+    if (scroll.scrollable())
+    {
+      int const x = track.left() + track.width() / 2;
+      int const top = track.top() + scroll.thumb_top();
+      int const bottom = top + scroll.thumb_height();
+      int const center = (top + bottom) / 2;
+      bool const hovered = geom::contains(track, pointer) && pointer.y() >= top && pointer.y() < bottom;
+      Color const chalk = hovered || scroll.dragging() ? Color(255, 255, 60) : Color(245, 245, 235);
+      Rect const rail(x - 8, track.top(), x + 8, track.bottom());
+      gc.draw_fillrect(rail, Color(0, 0, 0, 75));
+      gc.draw_rect(rail, Color(255, 255, 255, 130));
+      gc.draw_fillrect(Rect(x - 11, top, x + 11, bottom), chalk);
+      gc.draw_fillrect(Rect(x - 8, top + 3, x + 8, bottom - 3), Color(20, 75, 38, 210));
+      for (int y = center - 4; y <= center + 4; y += 4)
+        gc.draw_fillrect(Rect(x - 5, y, x + 5, y + 2), chalk);
+    }
+    gc.pop_modelview();
+  }
+
+  void on_pointer_leave() override
+  {
+    pointer = geom::ipoint(-1, -1);
+  }
+
+  void on_pointer_move(int x, int y) override
+  {
+    pointer = geom::ipoint(x - rect.left(), y - rect.top());
+    if (scroll.dragging())
+      scroll.drag(pointer.y() - track.top());
+  }
+
+  void on_primary_button_press(int x, int y) override
+  {
+    on_pointer_move(x, y);
+    if (geom::contains(track, pointer))
+      scroll.press(pointer.y() - track.top());
+    else if (int const index = hovered_index(); index >= 0)
+      select(index);
+  }
+
+  void on_primary_button_release(int x, int y) override
+  {
+    scroll.release();
+    on_pointer_move(x, y);
+  }
+};
+
+class LevelsetSelector : public LevelList
 {
 private:
   LevelMenu* level_menu;
-  typedef std::vector<std::unique_ptr<Levelset> > Levelsets;
-  Levelsets levelsets;
-  Levelset* current_levelset;
+  std::vector<std::unique_ptr<Levelset>> levelsets;
   Sprite marker;
-  int page;
-
-  int  item_height;
-  int  items_per_page;
-  Rect list_rect;
 
 public:
-  LevelsetSelector(LevelMenu* level_menu_, Rect const& rect_) :
-    RectComponent(rect_),
-    level_menu(level_menu_),
+  explicit LevelsetSelector(LevelMenu* menu) :
+    LevelList(30, 70, 95, 4),
+    level_menu(menu),
     levelsets(),
-    current_levelset(),
-    marker(),
-    page(0),
-    item_height(95),
-    items_per_page(4),
-    list_rect(30, 70,
-              680 - 90,
-              70 + items_per_page * item_height)
+    marker("core/menu/marker")
   {
-    marker      = Sprite("core/menu/marker");
-
     auto directory = Pathname("levelsets", Pathname::DATA_PATH).opendir(".levelset");
     for(auto i = directory.begin(); i != directory.end(); ++i)
     {
@@ -159,25 +235,20 @@ public:
               [](auto const& lhs, auto const& rhs) {
                 return lhs->get_priority() > rhs->get_priority();
               });
+    scroll.reset(static_cast<int>(levelsets.size()));
   }
 
-  ~LevelsetSelector() override
+  void draw_list(DrawingContext& gc) override
   {
-  }
-
-  void draw(DrawingContext& gc) override
-  {
-    gc.push_modelview();
-    gc.translate(rect.left(), rect.top());
-
     gc.print_center(pingus::fonts::chalk_large, Vector2i(rect.width()/2, 10), _("Levelsets"));
 
+    int const hovered = hovered_index();
     int y = list_rect.top();
-    for(int i = page; (i < (page+items_per_page)) && (i < int(levelsets.size())); ++i)
+    for (int i = scroll.first(); i < scroll.end(); ++i)
     {
       Levelset* levelset = levelsets[static_cast<size_t>(i)].get();
 
-      if (levelset == current_levelset)
+      if (i == hovered)
         gc.draw(marker, Vector2i(15, y - 5));
 
       gc.draw(levelset->get_image(), Vector2i(list_rect.left() + 10, y));
@@ -190,123 +261,35 @@ public:
 
       y += item_height;
     }
-
-    //int total_pages = static_cast<int>(levelsets.size());;
-    //gc.print_center(pingus::fonts::chalk_normal, Vector2i(rect.width()/2, 360),
-    //                (boost::format("{} {}/{}") % _("Page") % (page+1) % total_pages).str());
-
-    gc.pop_modelview();
   }
 
-  void next_page()
+  void select(int index) override
   {
-    page += 1;
-    if (page >= (static_cast<int>(levelsets.size()) - items_per_page))
-    {
-      page = std::max(0, (static_cast<int>(levelsets.size())) - items_per_page);
-    }
+    level_menu->set_levelset(levelsets[static_cast<size_t>(index)].get());
   }
-
-  void prev_page()
-  {
-    page -= 1;
-    if (page < 0)
-      page = 0;
-  }
-
-  void on_pointer_leave() override
-  {
-    current_levelset = nullptr;
-  }
-
-  void on_pointer_move(int x, int y) override
-  {
-    x -= rect.left();
-    y -= rect.top();
-
-    if (!geom::contains(list_rect, geom::ipoint(x, y)))
-    {
-      current_levelset = nullptr;
-    }
-    else
-    {
-      // x -= list_rect.left();
-      y -= list_rect.top();
-
-      if (!levelsets.empty())
-      {
-        int i = y / item_height + page;
-
-        if (i >= 0 && i < static_cast<int>(levelsets.size()))
-          current_levelset = levelsets[static_cast<size_t>(i)].get();
-        else
-          current_levelset = nullptr;
-      }
-    }
-  }
-
-  void on_primary_button_press (int x, int y) override
-  {
-    on_pointer_move(x, y);
-
-    if (current_levelset)
-    {
-      level_menu->set_levelset(current_levelset);
-    }
-  }
-
-  void update_layout() override {}
-
-private:
-  LevelsetSelector(LevelsetSelector const&);
-  LevelsetSelector & operator=(LevelsetSelector const&);
 };
 
-class LevelSelector : public pingus::gui::RectComponent
+class LevelSelector : public LevelList
 {
 private:
-  LevelMenu* level_menu;
   Sprite marker;
-
   Sprite m_checkbox_marked;
   Sprite m_checkbox_locked;
   Sprite m_checkbox;
 
-  Levelset* levelset;
-  int current_level;
-  int page;
-
-  int  item_height;
-  int  items_per_page;
-  Rect list_rect;
+  Levelset* levelset = nullptr;
 
 public:
-  LevelSelector(LevelMenu* level_menu_, Rect const& rect_) :
-    RectComponent(rect_),
-    level_menu(level_menu_),
-    marker(),
-    m_checkbox_marked(),
-    m_checkbox_locked(),
-    m_checkbox(),
-    levelset(nullptr),
-    current_level(-1),
-    page(0),
-    item_height(32),
-    items_per_page(10),
-    list_rect(50, 112, 680 - 90, 112 + items_per_page * item_height)
+  LevelSelector() :
+    LevelList(50, 112, 32, 10),
+    marker("core/menu/marker2"),
+    m_checkbox_marked("core/menu/checkbox_marked_small"),
+    m_checkbox_locked("core/menu/locked_small"),
+    m_checkbox("core/menu/checkbox_small")
+  {}
+
+  void draw_list(DrawingContext& gc) override
   {
-    marker        = Sprite("core/menu/marker2");
-
-    m_checkbox_marked = Sprite("core/menu/checkbox_marked_small");
-    m_checkbox_locked = Sprite("core/menu/locked_small");
-    m_checkbox = Sprite("core/menu/checkbox_small");
-  }
-
-  void draw(DrawingContext& gc) override
-  {
-    gc.push_modelview();
-    gc.translate(rect.left(), rect.top());
-
     Sprite sprite = levelset->get_image();
     gc.draw(sprite, Vector2i(rect.width()/2 - sprite.get_width()/2 - 275, 15));
     gc.draw(sprite, Vector2i(rect.width()/2 - sprite.get_width()/2 + 275, 15));
@@ -314,156 +297,58 @@ public:
     gc.print_center(pingus::fonts::chalk_large, Vector2i(rect.width()/2, 10), _(levelset->get_title()));
     gc.print_center(pingus::fonts::chalk_normal,  Vector2i(rect.width()/2, 62), _(levelset->get_description()));
 
-    if (levelset)
+    levelset->refresh();
+    int const hovered = hovered_index();
+    int y = list_rect.top();
+    for (int i = scroll.first(); i < scroll.end(); ++i)
     {
-      levelset->refresh(); // should be better placed in on_startup() or so
-
-      //gc.draw_fillrect(Rect(geom::ipoint(0,0), Size(rect.width(), rect.height())),
-      //                 Color(255, 255, 0, 100));
-
-      //gc.print_left(pingus::fonts::chalk_normal,  Vector2i(30, -32), _("Title"));
-      //gc.print_right(pingus::fonts::chalk_normal, Vector2i(rect.width() - 30, -32), _("Status"));
-
-      int y = list_rect.top();
-      for(int i = page; i < (page + items_per_page) && i < levelset->get_level_count(); ++i)
+      auto const* level = levelset->get_level(i);
+      if (level->accessible && i == hovered)
       {
-        // draw background highlight mark
-        if (levelset->get_level(i)->accessible && i == current_level)
-        {
-          gc.draw(marker, Vector2i(20, y));
-        }
-
-        // draw levelname
-        if (globals::developer_mode)
-        {
-          gc.print_left(pingus::fonts::chalk_normal, Vector2i(list_rect.left() + 40, y+4), levelset->get_level(i)->plf.get_resname());
-        }
-        else
-        {
-          gc.print_left(pingus::fonts::chalk_normal, Vector2i(list_rect.left() + 40, y+4), _(levelset->get_level(i)->plf.get_levelname()));
-        }
-
-        // draw icon
-        if (!levelset->get_level(i)->accessible)
-        {
-          gc.draw(m_checkbox_locked, Vector2i(list_rect.left() + 0, y));
-        }
-        else if (levelset->get_level(i)->finished)
-        {
-          gc.draw(m_checkbox_marked, Vector2i(list_rect.left() + 0, y));
-        }
-        else
-        {
-          gc.draw(m_checkbox, Vector2i(list_rect.left() + 0, y));
-        }
-
-        y += item_height;
+        gc.draw(marker, Vector2i(20, y));
       }
-    }
 
-    gc.pop_modelview();
-  }
+      gc.print_left(pingus::fonts::chalk_normal, Vector2i(list_rect.left() + 40, y + 4),
+                    globals::developer_mode ? level->plf.get_resname() : _(level->plf.get_levelname()));
 
-  void prev_page()
-  {
-    page -= 1;
-    if (page < 0)
-      page = 0;
-  }
-
-  void next_page()
-  {
-    page += 1;
-    if (page >= (levelset->get_level_count() - items_per_page))
-    {
-      page = std::max(0, (levelset->get_level_count()) - items_per_page);
+      Sprite const& icon = !level->accessible ? m_checkbox_locked :
+                           level->finished ? m_checkbox_marked : m_checkbox;
+      gc.draw(icon, Vector2i(list_rect.left(), y));
+      y += item_height;
     }
   }
 
   void set_levelset(Levelset* levelset_)
   {
-    page = 0;
     levelset = levelset_;
+    scroll.reset(levelset->get_level_count());
   }
 
-  void on_pointer_leave() override
+  void select(int index) override
   {
-    current_level = -1;
+    auto const* level = levelset->get_level(index);
+    if (level->accessible)
+      ScreenManager::instance()->push_screen(std::make_shared<StartScreen>(level->plf));
   }
-
-  void on_pointer_move(int x, int y) override
-  {
-    x -= rect.left();
-    y -= rect.top();
-
-    if (!geom::contains(list_rect, geom::ipoint(x, y)))
-    {
-      current_level = -1;
-    }
-    else
-    {
-      // x -= list_rect.left();
-      y -= list_rect.top();
-
-      current_level = y / item_height + page;
-
-      if (current_level < 0 ||
-          current_level >= levelset->get_level_count())
-      {
-        current_level = -1;
-      }
-    }
-  }
-
-  void on_primary_button_press (int x, int y) override
-  {
-    on_pointer_move(x, y);
-    if (current_level != -1)
-    {
-      if (levelset->get_level(current_level)->accessible)
-      {
-        ScreenManager::instance()->push_screen(std::make_shared<StartScreen>(levelset->get_level(current_level)->plf));
-      }
-    }
-  }
-
-  void update_layout() override {}
-
-private:
-  LevelSelector(LevelSelector const&);
-  LevelSelector & operator=(LevelSelector const&);
 };
 
 LevelMenu::LevelMenu() :
-  x_pos((Display::get_width()  - 800)/2),
-  y_pos((Display::get_height() - 600)/2),
   background("core/menu/wood"),
   blackboard("core/menu/blackboard"),
-  ok_button(),
   level_selector(),
   levelset_selector(),
   abort_button(),
   next_button(),
   prev_button()
 {
-  ok_button  = Sprite("core/start/ok");
+  levelset_selector = gui_manager->create<LevelsetSelector>(this);
+  level_selector = gui_manager->create<LevelSelector>();
 
-  levelset_selector = gui_manager->create<LevelsetSelector>(this, Rect());
-  level_selector = gui_manager->create<LevelSelector>(this, Rect());
-
-  prev_button = gui_manager->create<LevelScrollButton>(Display::get_width()/2  + 280,
-                                                       Display::get_height()/2 - 150,
-                                                       "core/menu/arrow_up",
-                                                       std::bind(&LevelMenu::prev_page, this));
-
-  next_button = gui_manager->create<LevelScrollButton>(Display::get_width()/2  + 280,
-                                                       Display::get_height()/2 + 70,
-                                                       "core/menu/arrow_down",
-                                                       std::bind(&LevelMenu::next_page, this));
-
-  abort_button = gui_manager->create<LevelMenuAbortButton>(this,
-                                                           Display::get_width()/2 - 300,
-                                                           Display::get_height()/2 + 144);
+  prev_button = gui_manager->create<LevelScrollButton>(0, 0, "core/menu/arrow_up",
+                                                       [this] { on_action_up_press(); });
+  next_button = gui_manager->create<LevelScrollButton>(0, 0, "core/menu/arrow_down",
+                                                       [this] { on_action_down_press(); });
+  abort_button = gui_manager->create<LevelMenuAbortButton>(this, 0, 0);
 
   level_selector->hide();
   resize(Display::get_size());
@@ -489,50 +374,38 @@ LevelMenu::on_escape_press()
 {
   if (level_selector->is_visible())
   {
-    levelset_selector->show();
-    level_selector->hide();
+    set_levelset(nullptr);
   }
   else
   {
-    //log_debug("OptionMenu: poping screen");
     ScreenManager::instance()->pop_screen();
   }
+}
+
+LevelList&
+LevelMenu::active_list() const
+{
+  if (level_selector->is_visible())
+    return *level_selector;
+  return *levelset_selector;
 }
 
 void
 LevelMenu::on_action_up_press()
 {
-  if (level_selector->is_visible())
-    level_selector->prev_page();
-  else
-    levelset_selector->prev_page();
+  active_list().scroll_by(-1);
 }
 
 void
 LevelMenu::on_action_down_press()
 {
-  if (level_selector->is_visible())
-    level_selector->next_page();
-  else
-    levelset_selector->next_page();
+  active_list().scroll_by(1);
 }
 
 void
-LevelMenu::next_page()
+LevelMenu::on_mouse_wheel(float, float y)
 {
-  if (level_selector->is_visible())
-    level_selector->next_page();
-  else
-    levelset_selector->next_page();
-}
-
-void
-LevelMenu::prev_page()
-{
-  if (level_selector->is_visible())
-    level_selector->prev_page();
-  else
-    levelset_selector->prev_page();
+  active_list().wheel(y);
 }
 
 void
@@ -549,6 +422,7 @@ LevelMenu::set_levelset(Levelset* levelset)
     levelset_selector->show();
     level_selector->hide();
   }
+  update_list_layout();
 }
 
 void
@@ -556,17 +430,21 @@ LevelMenu::resize(Size const& size_)
 {
   GUIScreen::resize(size_);
 
-  x_pos = (size.width()  - 800)/2;
-  y_pos = (size.height() - 600)/2;
-
-  levelset_selector->set_rect(Rect(geom::ipoint(x_pos + 60, y_pos + 50), Size(680, 500)));
-  level_selector   ->set_rect(Rect(geom::ipoint(x_pos + 60, y_pos + 50), Size(680, 500)));
-
-  prev_button->set_pos(size.width()/2  + 280, size.height()/2 - 48 - 12);
-  next_button->set_pos(size.width()/2  + 280, size.height()/2 + 12);
-
+  Rect const panel(geom::ipoint(size.width()/2 - 340, size.height()/2 - 250), Size(680, 500));
+  levelset_selector->set_rect(panel);
+  level_selector->set_rect(panel);
   abort_button->set_pos(size.width() /2 - 300,
                         size.height()/2 + 200);
+  update_list_layout();
+}
+
+void
+LevelMenu::update_list_layout()
+{
+  auto& list = active_list();
+  list.position_arrows(*prev_button, *next_button);
+  auto const pointer = Display::get_ui_scale().to_logical(gui_manager->get_pointer_pixels());
+  list.on_pointer_move(pointer.x(), pointer.y());
 }
 
 } // namespace pingus

@@ -43,6 +43,15 @@ mpg123 and libmodplug. CMake builds the small helper libraries under
     cmake --build build
 
 
+Browsing levelsets
+------------------
+
+In **Levelsets**, use the mouse wheel or the arrows to scroll one row
+at a time. Drag the scrollbar thumb to move through a longer list, or
+click above or below it to move a page. The same controls work inside
+a levelset. **Back** returns to your place in the levelset list.
+
+
 Interface size
 --------------
 

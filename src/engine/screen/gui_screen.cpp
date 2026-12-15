@@ -53,7 +53,12 @@ GUIScreen::update(float delta)
 void
 GUIScreen::update_input(pingus::input::Event const& event)
 {
-  // Dispatch the recieved input events
+  if (event.type == input::MOUSE_WHEEL_EVENT_TYPE)
+  {
+    on_mouse_wheel(event.wheel.x, event.wheel.y);
+    return;
+  }
+
   gui_manager->update(event);
 
   switch (event.type)

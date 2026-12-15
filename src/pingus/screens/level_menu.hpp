@@ -24,15 +24,13 @@
 
 namespace pingus {
 
+class LevelList;
+
 class LevelMenu : public GUIScreen
 {
 private:
-  int x_pos;
-  int y_pos;
-
   Sprite background;
   Sprite blackboard;
-  Sprite ok_button;
 
   LevelSelector*    level_selector;
   LevelsetSelector* levelset_selector;
@@ -49,15 +47,16 @@ public:
   void on_escape_press() override;
   void on_action_up_press() override;
   void on_action_down_press() override;
+  void on_mouse_wheel(float x, float y) override;
 
   void set_levelset(Levelset* levelset);
-
-  void next_page();
-  void prev_page();
 
   void resize(Size const& size) override;
 
 private:
+  LevelList& active_list() const;
+  void update_list_layout();
+
   LevelMenu (LevelMenu const&);
   LevelMenu& operator= (LevelMenu const&);
 };

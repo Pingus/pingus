@@ -255,10 +255,6 @@ SDLDriver::dispatch_event(SDL_Event const& event)
       break;
     }
 
-    case SDL_EVENT_MOUSE_WHEEL:
-      log_error("mousewheel not implemented: {} {} {}", event.wheel.which, event.wheel.x, event.wheel.y);
-      break;
-
     case SDL_EVENT_TEXT_INPUT:
       if (keyboard_binding)
       {

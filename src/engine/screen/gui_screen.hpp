@@ -58,6 +58,7 @@ public:
   virtual void on_action_down_release() {}
 
   virtual void on_action_axis_move (float) {}
+  virtual void on_mouse_wheel(float /* x */, float /* y */) {}
 
   void resize(Size const& size) override;
 
