@@ -20,6 +20,7 @@
 #include <memory>
 
 #include "engine/screen/gui_screen.hpp"
+#include "pingus/screens/playback.hpp"
 #include "pingus/action_name.hpp"
 #include "pingus/pingus_level.hpp"
 #include "fwd.hpp"
@@ -51,8 +52,7 @@ private:
   ForwardButton*    forward_button;
   PauseButton*      pause_button;
 
-  bool pause;
-  bool fast_forward;
+  Playback playback;
   bool single_step;
 
 public:

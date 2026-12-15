@@ -40,6 +40,7 @@ public:
   void update(float /* delta */) override {}
 
   void real_play_sound (const std::string & filename, float volume, float panning) override;
+  std::unique_ptr<SoundLoop> real_play_loop(std::string const&, float) override { return {}; }
   void real_play_music (const std::string & filename, float volume, bool loop) override;
   void real_stop_music() override;
 

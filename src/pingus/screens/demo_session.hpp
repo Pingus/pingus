@@ -21,6 +21,7 @@
 #include <vector>
 
 #include "engine/screen/gui_screen.hpp"
+#include "pingus/screens/playback.hpp"
 #include "pingus/server_event.hpp"
 #include "util/pathname.hpp"
 #include "fwd.hpp"
@@ -47,8 +48,8 @@ private:
   BButton* pause_button;
   BButton* restart_button;
 
-  bool pause;
-  bool fast_forward;
+  Playback playback;
+  bool fast_forward; // Demos remember their selected speed while paused.
 
 public:
   /** @param filename the complete filename of the demo file */
@@ -68,7 +69,7 @@ public:
 
   void on_scroller_move(float x, float y);
 
-  bool is_pause() const { return pause; }
+  bool is_pause() const { return playback.mode() == Playback::Paused; }
   bool is_fast_forward() const { return fast_forward; }
 
   void resize(Size const& size) override;

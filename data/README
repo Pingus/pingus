@@ -12,7 +12,9 @@ levels/
 	Contains all levels files and the data, they need.
 
 sounds/
+	Contains WAV sound effects. Run python3 tools/generate-vcr-sounds.py
+	from the project root to recreate the fast-forward sounds.
+
 music/
-	Are no longer pressent, they were moved to another tarball,
-        see the pingus homepage for details.
+	Contains the music modules.
 

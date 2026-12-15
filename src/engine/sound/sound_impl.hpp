@@ -17,9 +17,17 @@
 #ifndef HEADER_PINGUS_ENGINE_SOUND_SOUND_IMPL_HPP
 #define HEADER_PINGUS_ENGINE_SOUND_SOUND_IMPL_HPP
 
+#include <memory>
 #include <string>
 
 namespace pingus::sound {
+
+/** A looping effect stops when its owner releases the handle. */
+class SoundLoop
+{
+public:
+  virtual ~SoundLoop() = default;
+};
 
 class PingusSoundImpl
 {
@@ -43,6 +51,7 @@ public:
       @param panning  The panning to play the sound with */
   virtual void real_play_sound(const std::string & filename,
                                float volume, float panning) = 0;
+  virtual std::unique_ptr<SoundLoop> real_play_loop(std::string const& name, float volume) = 0;
 
   virtual void set_sound_volume(float volume) = 0;
   virtual void set_music_volume(float volume) = 0;

@@ -50,8 +50,7 @@ GameSession::GameSession(PingusLevel const& arg_plf, bool arg_show_result_screen
   armageddon_button(),
   forward_button(),
   pause_button(),
-  pause(false),
-  fast_forward(false),
+  playback(),
   single_step(false)
 {
   server = std::unique_ptr<Server>(new Server(plf, true));
@@ -83,6 +82,7 @@ GameSession::update_server(float delta)
 {
   if (server->is_finished())
   {
+    set_fast_forward(false);
     PinguHolder* pingu_holder = server->get_world()->get_pingus();
     Result result;
 
@@ -127,11 +127,11 @@ GameSession::update_server(float delta)
 
     while ((world_updates+1)*update_time <= time_passed)
     {
-      if (!pause || single_step)
+      if (!get_pause() || single_step)
       {
         single_step = false;
 
-        if (fast_forward)
+        if (get_fast_forward())
         {
           for (int i = 0; i < globals::fast_forward_time_scale; ++i)
             server->update();
@@ -242,7 +242,11 @@ GameSession:: on_pause_press()
 void
 GameSession::on_single_step_press()
 {
-  set_pause(true);
+  if (get_pause())
+    sound::PingusSound::play_sound("tick", 0.4f);
+  else
+    set_pause(true);
+
   single_step = true;
 }
 
@@ -306,33 +310,31 @@ GameSession::get_action_name() const
 void
 GameSession::set_fast_forward(bool value)
 {
-  fast_forward = value;
-  if (fast_forward)
-  {
-    pause = false;
-  }
+  if (value)
+    playback.set_mode(Playback::FastForward);
+  else if (get_fast_forward())
+    playback.set_mode(Playback::Normal);
 }
 
 bool
 GameSession::get_fast_forward() const
 {
-  return fast_forward;
+  return playback.mode() == Playback::FastForward;
 }
 
 void
 GameSession::set_pause(bool value)
 {
-  pause = value;
-  if (pause)
-  {
-    fast_forward = false;
-  }
+  if (value)
+    playback.set_mode(Playback::Paused);
+  else if (get_pause())
+    playback.set_mode(Playback::Normal);
 }
 
 bool
 GameSession::get_pause() const
 {
-  return pause;
+  return playback.mode() == Playback::Paused;
 }
 
 void

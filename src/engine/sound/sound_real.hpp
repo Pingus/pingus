@@ -47,6 +47,7 @@ public:
       @param volume   The volume to play the sound at
       @param panning  The panning to play the sound with */
   void real_play_sound(const std::string & filename, float volume, float panning) override;
+  std::unique_ptr<SoundLoop> real_play_loop(std::string const& name, float volume) override;
 
   void set_sound_volume(float volume) override;
   void set_music_volume(float volume) override;
@@ -57,6 +58,7 @@ public:
   float get_master_volume() const override;
 
 private:
+  wstsound::SoundSourcePtr prepare_sound(std::string const& name, float volume, float panning);
   void apply_volume_changes();
 
 private:

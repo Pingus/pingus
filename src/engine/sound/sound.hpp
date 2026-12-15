@@ -47,6 +47,9 @@ public:
       @param panning  panning */
   static void play_sound(const std::string & name, float volume = 1.0f, float panning = 0.0f);
 
+  /** Keep the returned handle alive for as long as the sound should play. */
+  [[nodiscard]] static std::unique_ptr<SoundLoop> play_loop(std::string const& name, float volume = 1.0f);
+
   static void play_music(const std::string & name, float volume = 1.0f, bool loop = true);
   static void stop_music();
 

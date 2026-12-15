@@ -79,6 +79,13 @@ PingusSound::play_sound(std::string const& name, float volume, float panning)
   sound->real_play_sound(name, volume, panning);
 }
 
+std::unique_ptr<SoundLoop>
+PingusSound::play_loop(std::string const& name, float volume)
+{
+  assert(sound);
+  return sound->real_play_loop(name, volume);
+}
+
 void
 PingusSound::update(float delta)
 {

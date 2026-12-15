@@ -83,7 +83,7 @@ DemoSession::DemoSession(Pathname const& pathname_) :
   fastforward_button(),
   pause_button(),
   restart_button(),
-  pause(false),
+  playback(),
   fast_forward(false)
 {
   // Load Demo file
@@ -140,7 +140,7 @@ DemoSession::update(float delta)
   {
     // FIXME: Duplicate all timing code here?!
 
-    if (!pause)
+    if (!is_pause())
     {
       if (fast_forward)
       {
@@ -186,26 +186,20 @@ DemoSession::update_demo()
 void
 DemoSession::on_pause_press()
 {
-  if ((false))
-  {
-    for(std::vector<ServerEvent>::iterator i = events.begin(); i != events.end(); ++i)
-    {
-      std::cout << "Event: ";
-      i->write(std::cout);
-    }
-  }
-
-  pause = !pause;
-
+  if (is_pause())
+    playback.set_mode(fast_forward ? Playback::FastForward : Playback::Normal);
+  else
+    playback.set_mode(Playback::Paused);
 }
 
 void
 DemoSession::on_fast_forward_press()
 {
-  if (0)
-    log_info("Fast Forward Pressed: {} {}", events.size(), server->get_time());
-
   fast_forward = !fast_forward;
+  if (is_pause())
+    sound::PingusSound::play_sound("tick", 0.4f);
+  else
+    playback.set_mode(fast_forward ? Playback::FastForward : Playback::Normal);
 }
 
 void
@@ -227,6 +221,11 @@ DemoSession::on_scroller_move(float x, float y)
 void
 DemoSession::restart()
 {
+  if (playback.mode() == Playback::FastForward)
+    playback.set_mode(Playback::Normal);
+  else
+    sound::PingusSound::play_sound("tick", 0.55f);
+
   ScreenManager::instance()->replace_screen(std::make_shared<DemoSession>(pathname));
 }
 

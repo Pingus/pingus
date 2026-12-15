@@ -1,5 +1,7 @@
 Pingus 0.8.0 (unreleased)
 =========================
+* Fast-forward now sounds like a VCR winding tape in levels and demos.
+  Pause, resume and single-step controls also give audible feedback.
 * Changing actions now makes a click. Successful and rejected assignments
   have distinct sounds. Unused number keys keep the current selection.
 * Small text in the level editor and sprite viewer now uses Source Sans 3

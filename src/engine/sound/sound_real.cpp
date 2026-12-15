@@ -78,30 +78,52 @@ PingusSoundReal::update(float delta)
   m_sound_manager->update(delta);
 }
 
+wstsound::SoundSourcePtr
+PingusSoundReal::prepare_sound(std::string const& name, float volume, float panning)
+{
+  if (!globals::sound_enabled || m_master_volume <= 0 || m_sound_volume <= 0)
+    return {};
+
+  auto const filename = g_path_manager.complete("sounds/" + name + ".wav");
+  auto source = m_sound_manager->sound().prepare(filename, wstsound::SoundSourceType::STATIC);
+
+#ifndef __EMSCRIPTEN__
+  // Listener-relative 2D panning. Mono + PannerNode has crashed on Emscripten.
+  source->set_relative(true);
+  source->set_position(panning, 0.0f, 0.0f);
+#else
+  (void)panning;
+#endif
+  source->set_gain(volume * m_sound_volume * m_master_volume);
+  return source;
+}
+
 void
 PingusSoundReal::real_play_sound(std::string const& name, float volume, float panning)
 {
-  if (globals::sound_enabled &&
-      m_master_volume > 0 &&
-      m_sound_volume > 0)
+  if (auto source = prepare_sound(name, volume, panning))
   {
-    std::filesystem::path filename = g_path_manager.complete("sounds/" + name + ".wav");
-    // Short one-shot WAVs: STATIC (single buffer).
-    wstsound::SoundSourcePtr source = m_sound_manager->sound().prepare(
-      filename, wstsound::SoundSourceType::STATIC);
-
-#ifndef __EMSCRIPTEN__
-    // 2D panning: listener-relative so (x,0,0) is left/right, not world units.
-    // Skipped on Emscripten — mono + PannerNode has crashed with null function.
-    source->set_relative(true);
-    source->set_position(panning, 0.0f, 0.0f);
-#else
-    (void)panning;
-#endif
-    source->set_gain(volume * m_sound_volume * m_master_volume);
     source->play();
     m_sound_manager->manage(std::move(source));
   }
+}
+
+std::unique_ptr<SoundLoop>
+PingusSoundReal::real_play_loop(std::string const& name, float volume)
+{
+  struct Loop final : SoundLoop
+  {
+    explicit Loop(wstsound::SoundSourcePtr source_) : source(std::move(source_)) {}
+    wstsound::SoundSourcePtr source;
+  };
+
+  auto source = prepare_sound(name, volume, 0.0f);
+  if (!source)
+    return {};
+
+  source->set_looping(true);
+  source->play();
+  return std::make_unique<Loop>(std::move(source));
 }
 
 void
