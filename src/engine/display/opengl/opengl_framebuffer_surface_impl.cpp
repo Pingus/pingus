@@ -31,7 +31,13 @@ OpenGLFramebufferSurfaceImpl::OpenGLFramebufferSurfaceImpl(SDL_Surface* src) :
 
   SDL_Surface* convert = SDL_CreateSurface(m_texture_size.width(), m_texture_size.height(),
                                            SDL_PIXELFORMAT_RGBA32);
+  // Copy straight alpha into the padded texture. Blending here would
+  // darken antialiased edges a second time when OpenGL draws them.
+  SDL_BlendMode blend_mode;
+  SDL_GetSurfaceBlendMode(src, &blend_mode);
+  SDL_SetSurfaceBlendMode(src, SDL_BLENDMODE_NONE);
   SDL_BlitSurface(src, nullptr, convert, nullptr);
+  SDL_SetSurfaceBlendMode(src, blend_mode);
 
   GLenum sdl_format = GL_RGBA;
   if (SDL_BYTESPERPIXEL(convert->format) == 3)
