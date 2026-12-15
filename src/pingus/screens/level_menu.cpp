@@ -4,18 +4,22 @@
 #include "pingus/screens/level_menu.hpp"
 
 #include <algorithm>
+#include <cmath>
 #include <format>
 #include <functional>
+#include <stdexcept>
 #include <utility>
 
 #include <logmich/log.hpp>
 
 #include "engine/display/display.hpp"
+#include "engine/display/surface.hpp"
 #include "engine/gui/gui_manager.hpp"
 #include "engine/gui/list_scroll.hpp"
 #include "engine/gui/surface_button.hpp"
 #include "engine/screen/screen_manager.hpp"
 #include "engine/sound/sound.hpp"
+#include "math/random.hpp"
 #include "pingus/fonts.hpp"
 #include "pingus/gettext.h"
 #include "pingus/globals.hpp"
@@ -89,12 +93,59 @@ private:
   LevelScrollButton & operator=(LevelScrollButton const&);
 };
 
+namespace {
+
+// Draw at the final logical height so the chalk grain and stroke width
+// stay the same for short and long lists. Both thumb colors use the same
+// seed so the outline doesn't shift on hover.
+Sprite make_chalk_frame(int height, Color chalk, bool grip)
+{
+  constexpr int width = 28;
+  Surface surface(width, height);
+  if (!surface)
+    throw std::runtime_error(std::format("Cannot create scrollbar surface: {}", SDL_GetError()));
+
+  Random random;
+  float drift = 0.0f;
+  for (int y = 0; y < height; ++y)
+  {
+    drift = 0.94f * drift + 0.45f * (random.next_float() - 0.5f);
+    auto* pixel = surface.get_data() + y * surface.get_pitch();
+    for (int x = 0; x < width; ++x, pixel += 4)
+    {
+      float const u = static_cast<float>(x) + 0.5f - width / 2 - drift;
+      float const v = static_cast<float>(y) + 0.5f - 0.08f * u;
+      float const edge = std::min({10.0f - std::abs(u), v - 2.0f, static_cast<float>(height) - 2.0f - v});
+      float stroke = (grip ? 2.5f : 1.6f) - std::abs(edge);
+      if (grip && height >= 24 && std::abs(u) < 5.5f)
+      {
+        float const mid = v - 0.5f * static_cast<float>(height);
+        for (float offset : {-5.0f, 0.0f, 5.0f})
+          stroke = std::max(stroke, 1.65f - std::abs(mid - offset));
+      }
+
+      float const grain = random.next_float();
+      float const coverage = std::clamp(stroke + grain * 1.4f - 0.65f, 0.0f, 1.0f);
+      pixel[0] = chalk.r;
+      pixel[1] = chalk.g;
+      pixel[2] = chalk.b;
+      pixel[3] = static_cast<uint8_t>(chalk.a * coverage * (0.75f + grain * 0.25f));
+    }
+  }
+  return Sprite(surface);
+}
+
+} // namespace
+
 class LevelList : public gui::RectComponent
 {
 private:
   static constexpr int arrow_height = 48;
   static constexpr int track_margin = arrow_height + 8;
   geom::ipoint pointer{-1, -1};
+  Sprite rail;
+  Sprite thumb;
+  Sprite thumb_hover;
 
 protected:
   int const item_height;
@@ -111,6 +162,20 @@ protected:
 
   virtual void draw_list(DrawingContext& gc) = 0;
   virtual void select(int index) = 0;
+
+  void reset_list(int count)
+  {
+    scroll.reset(count);
+    if (!scroll.scrollable()) return;
+
+    if (!rail)
+      rail = make_chalk_frame(track.height(), Color(255, 255, 255, 115), false);
+    if (!thumb || thumb.get_height() != scroll.thumb_height())
+    {
+      thumb = make_chalk_frame(scroll.thumb_height(), Color(255, 255, 255), true);
+      thumb_hover = make_chalk_frame(scroll.thumb_height(), Color(255, 255, 0), true);
+    }
+  }
 
   int hovered_index() const
   {
@@ -147,19 +212,12 @@ public:
 
     if (scroll.scrollable())
     {
-      int const x = track.left() + track.width() / 2;
+      int const x = track.left() + (track.width() - rail.get_width()) / 2;
       int const top = track.top() + scroll.thumb_top();
       int const bottom = top + scroll.thumb_height();
-      int const center = (top + bottom) / 2;
       bool const hovered = geom::contains(track, pointer) && pointer.y() >= top && pointer.y() < bottom;
-      Color const chalk = hovered || scroll.dragging() ? Color(255, 255, 60) : Color(245, 245, 235);
-      Rect const rail(x - 8, track.top(), x + 8, track.bottom());
-      gc.draw_fillrect(rail, Color(0, 0, 0, 75));
-      gc.draw_rect(rail, Color(255, 255, 255, 130));
-      gc.draw_fillrect(Rect(x - 11, top, x + 11, bottom), chalk);
-      gc.draw_fillrect(Rect(x - 8, top + 3, x + 8, bottom - 3), Color(20, 75, 38, 210));
-      for (int y = center - 4; y <= center + 4; y += 4)
-        gc.draw_fillrect(Rect(x - 5, y, x + 5, y + 2), chalk);
+      gc.draw(rail, Vector2i(x, track.top()));
+      gc.draw(hovered || scroll.dragging() ? thumb_hover : thumb, Vector2i(x, top));
     }
     gc.pop_modelview();
   }
@@ -235,7 +293,7 @@ public:
               [](auto const& lhs, auto const& rhs) {
                 return lhs->get_priority() > rhs->get_priority();
               });
-    scroll.reset(static_cast<int>(levelsets.size()));
+    reset_list(static_cast<int>(levelsets.size()));
   }
 
   void draw_list(DrawingContext& gc) override
@@ -321,7 +379,7 @@ public:
   void set_levelset(Levelset* levelset_)
   {
     levelset = levelset_;
-    scroll.reset(levelset->get_level_count());
+    reset_list(levelset->get_level_count());
   }
 
   void select(int index) override
