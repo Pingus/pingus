@@ -159,7 +159,8 @@ See [community levels](community-levels.md) for usage, protocol and limits.
   installer report concerns a different artifact.
 - [ ] Verify native Windows and device builds on hardware.
 - [x] [Review the Ubuntu Touch contribution](ubuntu-touch.md) against the current tree.
-- [ ] Recheck old reports against current binaries before closing them.
+- [x] [Recheck priority reports](issue-review.md) against current binaries.
+  Leave reports open where the original platform or claim still needs testing.
 - [ ] Tag a tested release after the remaining checks.
 [#197](https://github.com/Pingus/pingus/issues/197),
 [#198](https://github.com/Pingus/pingus/issues/198),
