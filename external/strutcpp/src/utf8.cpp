@@ -129,7 +129,8 @@ decode_utf8(std::string_view text)
 uint32_t
 decode_utf8(std::string_view text, size_t& p)
 {
-  unsigned char c1 = static_cast<unsigned char>(text[p+0]);
+  if (p >= text.size()) throw std::range_error("No UTF-8 character at end of string");
+  unsigned char c1 = static_cast<unsigned char>(text[p]);
 
   if (has_multibyte_mark(c1))
   {
@@ -170,7 +171,7 @@ decode_utf8(std::string_view text, size_t& p)
     if(p+3 >= text.size()) throw std::range_error("Malformed utf-8 sequence");
     unsigned char c2 = static_cast<unsigned char>(text[p+1]);
     unsigned char c3 = static_cast<unsigned char>(text[p+2]);
-    unsigned char c4 = static_cast<unsigned char>(text[p+4]);
+    unsigned char c4 = static_cast<unsigned char>(text[p+3]);
     if (!has_multibyte_mark(c2)) throw std::runtime_error("Malformed utf-8 sequence");
     if (!has_multibyte_mark(c3)) throw std::runtime_error("Malformed utf-8 sequence");
     if (!has_multibyte_mark(c4)) throw std::runtime_error("Malformed utf-8 sequence");
@@ -233,21 +234,19 @@ iterator::operator+(int n)
 bool
 iterator::next()
 {
+  idx = pos;
+  if (pos >= text.size()) return false;
   try
   {
-    idx = pos;
     chr = decode_utf8(text, pos);
   }
   catch (std::exception&)
   {
-    std::cerr << "Malformed utf-8 sequence beginning with {} found "
-              << *(reinterpret_cast<uint32_t const*>(text.data() + pos))
-              << std::endl;
     chr = INVALID_UTF8_SEQUENCE;
     ++pos;
   }
 
-  return pos <= text.size();
+  return true;
 }
 
 uint32_t
