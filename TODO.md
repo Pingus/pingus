@@ -11,6 +11,8 @@ land or scope changes.
 
 ### Process / repo hygiene
 
+- [x] Restore AppStream metadata and validate it offline in the dev shell.
+
 - [x] Add `AGENTS.md` (coding standards, git-bundle handoffs, AI attribution)
 - [x] Clarify handoffs: **only** `git bundle` + `git pull`; never `git fetch` /
       `git cherry-pick` as a substitute for stacking

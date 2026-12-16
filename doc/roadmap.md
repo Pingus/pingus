@@ -146,10 +146,13 @@ Pingus-operated service should be required.
 
 ## 7. Release and experiments
 
-Verify distro CMake instructions, AppStream metadata, Windows distribution
-and device builds. Review the Ubuntu Touch contribution. Recheck old
-tracker reports against current binaries before closing them and tag a
-tested release.
+- [x] Check CMake instructions with the vendored libraries and a staged
+  install. Validate desktop and AppStream metadata offline. Keep the
+  original component ID for software centers.
+- [ ] Verify Windows archives and device builds.
+- [ ] Review the Ubuntu Touch contribution.
+- [ ] Recheck old reports against current binaries before closing them.
+- [ ] Tag a tested release after the remaining checks.
 [#197](https://github.com/Pingus/pingus/issues/197),
 [#198](https://github.com/Pingus/pingus/issues/198),
 [#210](https://github.com/Pingus/pingus/issues/210),

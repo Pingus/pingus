@@ -1,5 +1,6 @@
 Pingus 0.8.0 (unreleased)
 =========================
+* Install AppStream metadata again for desktop software centers.
 * Fix the --speed 0 hang and keep the game clock, personal records and
   rewind independent of playback speed. Demos now follow game speed.
 * Use Ctrl+Z to undo an action, Backspace to rewind five seconds and

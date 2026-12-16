@@ -32,15 +32,28 @@ Zipped redistributables:
     nix build github:Pingus/pingus#pingus-win32-x64-zip
     nix build github:Pingus/pingus#pingus-win32-x86-zip
 
-Without Nix, configure with CMake (3.15 or newer) and a C++23 compiler.
-Install SDL3 and SDL3_image (3.2 or newer, with CMake package configs),
+For a distribution build using the bundled libraries, use CMake 3.21 or
+newer and a C++23 compiler.
+Install pkg-config, Ninja, SDL3 and SDL3_image (3.2 or newer, with CMake package configs),
 OpenGL, glm, jsoncpp and the stb headers `stb_truetype.h` and
-`stb_rect_pack.h`. Sound requires OpenAL Soft, libvorbis, opusfile,
-mpg123 and libmodplug. CMake builds the small helper libraries under
+`stb_rect_pack.h`. Sound requires OpenAL Soft, libogg, libvorbis,
+libopus, opusfile, mpg123 and libmodplug. CMake builds the small helper libraries under
 `external/` when available.
 
-    cmake -S . -B build -G Ninja
+    cmake -S . -B build -G Ninja -DCMAKE_INSTALL_PREFIX="$HOME/.local"
     cmake --build build
+    cmake --install build
+
+Choose the final prefix at configure time so the executable can find
+its data. For a staged package use `DESTDIR` at install time. CMake installs the desktop file, icons,
+AppStream metadata, game data and manual along with the executable.
+
+For tests, install GoogleTest and desktop-file-utils. CMake also registers
+an offline metadata check when `appstreamcli` is available.
+
+    cmake -S . -B build -DBUILD_TESTS=ON -DBUILD_EXTRA=ON
+    cmake --build build
+    ctest --test-dir build --output-on-failure
 
 
 User files

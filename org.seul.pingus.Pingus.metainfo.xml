@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SPDX-FileCopyrightText: 2018–2026 Ingo Ruhnke <grumbel@gmail.com> -->
+<!-- SPDX-License-Identifier: CC0-1.0 -->
+<component type="desktop-application">
+  <id>org.seul.pingus.Pingus</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-3.0-or-later</project_license>
+  <name>Pingus</name>
+  <summary>Guide a flock of penguins past traps and obstacles</summary>
+  <description>
+    <p>
+      The penguins walk on their own. Choose which ones will dig tunnels,
+      build bridges or turn the others around. Each level gives you a
+      limited number of actions to get enough penguins safely to the exit.
+    </p>
+    <p>
+      Learn the actions on the tutorial island, try puzzles contributed
+      by other players or build and play your own levels in the editor.
+    </p>
+  </description>
+  <developer id="io.github.pingus">
+    <name>Ingo Ruhnke</name>
+  </developer>
+  <launchable type="desktop-id">pingus.desktop</launchable>
+  <url type="homepage">https://pingus.github.io/</url>
+  <url type="bugtracker">https://github.com/Pingus/pingus/issues</url>
+  <url type="vcs-browser">https://github.com/Pingus/pingus</url>
+  <categories>
+    <category>Game</category>
+    <category>LogicGame</category>
+  </categories>
+  <screenshots>
+    <screenshot type="default">
+      <caption>The first level on the tutorial island</caption>
+      <image>https://pingus.github.io/images/screen_0.7.0-4.jpg</image>
+    </screenshot>
+    <screenshot>
+      <caption>Choose a level on the world map</caption>
+      <image>https://pingus.github.io/images/screen_0.7.0-3.jpg</image>
+    </screenshot>
+  </screenshots>
+  <content_rating type="oars-1.1">
+    <content_attribute id="violence-cartoon">mild</content_attribute>
+    <content_attribute id="violence-bloodshed">mild</content_attribute>
+    <content_attribute id="language-profanity">mild</content_attribute>
+    <content_attribute id="language-humor">mild</content_attribute>
+  </content_rating>
+  <releases>
+    <release version="0.7.6" date="2011-12-24"/>
+  </releases>
+</component>

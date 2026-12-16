@@ -405,6 +405,13 @@ if(BUILD_TESTS)
     WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}
     COMMAND desktop-file-validate pingus.desktop)
 
+  find_program(APPSTREAMCLI appstreamcli)
+  if(APPSTREAMCLI)
+    add_test(NAME test_pingus_metainfo
+      WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}
+      COMMAND ${APPSTREAMCLI} validate --no-net org.seul.pingus.Pingus.metainfo.xml)
+  endif()
+
   if(BUILD_EXTRA)
     # Smoke test: run the tutorial levels through the simulation without
     # a display, fails if a level does not load or the game crashes.
@@ -439,6 +446,9 @@ install(FILES
 install(FILES
   pingus.desktop
   DESTINATION ${CMAKE_INSTALL_DATADIR}/applications)
+
+install(FILES org.seul.pingus.Pingus.metainfo.xml
+  DESTINATION ${CMAKE_INSTALL_DATADIR}/metainfo)
 
 install(DIRECTORY data/icons/
   DESTINATION ${CMAKE_INSTALL_DATADIR}/icons)

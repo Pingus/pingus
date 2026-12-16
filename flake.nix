@@ -601,6 +601,7 @@ except Exception:
               cmake
               ninja
               desktop-file-utils
+              appstream
               gdb
               ccache
               pkg-config
