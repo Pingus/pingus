@@ -1,5 +1,7 @@
 Pingus 0.8.0 (unreleased)
 =========================
+* Reduce CPU usage on idle menus and paused levels. Input wakes the
+  native frame loop immediately.
 * Editor text fields require focus. Typing no longer triggers mapped
   actions, and Backspace removes a complete UTF-8 character.
 * New desktop profiles default to OpenGL 3.3 Core. Existing renderer

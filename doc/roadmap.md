@@ -57,7 +57,11 @@ to check against the current tree. Many predate SDL3 and the
   Resume the top screen after the last transition frame.
 - [x] Test keyboard focus in editor fields, including UTF-8 text, hidden
   panels and conflicts with mapped game actions. Cancel drags on suspension.
-- [ ] Test the browser build, translated text and idle CPU usage.
+- [x] Measure idle CPU usage. Over five seconds in an 800×600 Xvfb window
+  with Mesa llvmpipe, the native debug build went from 47% to 16% of one
+  core on the main menu and from 41% to 6% during paused play. These are
+  local measurements, not performance targets.
+- [ ] Test the browser build and translated text.
 
 [#52](https://github.com/Pingus/pingus/issues/52),
 [#82](https://github.com/Pingus/pingus/issues/82),

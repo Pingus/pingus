@@ -82,6 +82,7 @@ public:
   void on_fast_forward_press() override;
   void on_fast_forward_release() override;
   void on_armageddon_press() override;
+  int idle_interval_ms() const override { return get_pause() ? 200 : 0; }
   void on_escape_press() override;
   void on_action_axis_move (float) override;
 

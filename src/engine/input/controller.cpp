@@ -215,7 +215,10 @@ Controller::add_pointer_event(int id, float x, float y)
 void
 Controller::add_scroller_event(int id, float xrel, float yrel)
 {
-  events.push_back(makeScrollerEvent(static_cast<EventName>(id), xrel, yrel));
+  // Button and axis scrollers are sampled every frame. A zero delta
+  // has no effect and would keep an otherwise idle screen awake.
+  if (xrel != 0.f || yrel != 0.f)
+    events.push_back(makeScrollerEvent(static_cast<EventName>(id), xrel, yrel));
 }
 
 void

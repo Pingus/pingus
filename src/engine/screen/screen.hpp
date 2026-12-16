@@ -51,6 +51,10 @@ public:
   virtual void on_suspend() {}
   virtual bool wants_text_input() const { return false; }
 
+  /** Maximum interval between idle repaints, in milliseconds. Zero
+      keeps the normal simulation cadence. Input wakes the loop early. */
+  virtual int idle_interval_ms() const { return 0; }
+
   virtual void resize(Size const& s) { size = s; }
 
   virtual Size get_size() const { return size; }

@@ -37,6 +37,7 @@ public:
 
   void on_pause_press() override;
   void on_fast_forward_press() override;
+  int idle_interval_ms() const override { return 250; }
   void on_escape_press() override;
 
   void retry_level();

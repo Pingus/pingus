@@ -59,6 +59,7 @@ public:
   void set_hint(std::string const& str);
 
   /// Load all images and other stuff for the menu
+  int idle_interval_ms() const override { return 80; }
   void on_escape_press() override;
   void draw_background(DrawingContext& gc) override;
 

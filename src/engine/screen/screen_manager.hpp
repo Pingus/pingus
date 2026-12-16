@@ -56,6 +56,7 @@ private:
 
   /** SDL ticks at the start of the previous frame (used for delta timing). */
   Uint64 last_ticks;
+  Uint64 last_activity = 0;
 
 public:
   ScreenManager(pingus::input::Manager& input_manager,

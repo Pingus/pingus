@@ -16,6 +16,7 @@
 
 #include "engine/screen/screen_manager.hpp"
 
+#include <algorithm>
 #include <cstdio>
 #include <iostream>
 #include <utility>
@@ -114,6 +115,7 @@ ScreenManager::display()
 {
   show_software_cursor(globals::software_cursor);
   last_ticks = SDL_GetTicks();
+  last_activity = last_ticks;
 
 #ifdef __EMSCRIPTEN__
   std::fprintf(stderr,
@@ -152,6 +154,7 @@ ScreenManager::emscripten_main_loop(void* arg)
 void
 ScreenManager::run_one_frame()
 {
+  float const interval = 1.f / std::max(1.f, globals::desired_fps);
   float previous_frame_time;
   std::vector<pingus::input::Event> events;
 
@@ -169,15 +172,34 @@ ScreenManager::run_one_frame()
   }
   else
   {
-    // Get Time
-    Uint64 ticks = SDL_GetTicks();
-    previous_frame_time  = float(ticks - last_ticks)/1000.0f;
+    bool woke_on_input = false;
+#ifndef __EMSCRIPTEN__
+    if (presented && !transition.active() && !globals::print_fps &&
+        last_ticks - last_activity >= 750)
+    {
+      int const idle = presented->idle_interval_ms();
+      auto const elapsed = SDL_GetTicks() - last_ticks;
+      if (idle > 0 && elapsed < static_cast<Uint64>(idle))
+      {
+        // A null event leaves it queued for process_events(). Waiting
+        // here includes the time already spent drawing and pacing.
+        woke_on_input = SDL_WaitEventTimeout(nullptr, idle - static_cast<int>(elapsed));
+      }
+    }
+#endif
+    Uint64 const ticks = SDL_GetTicks();
+    previous_frame_time = static_cast<float>(ticks - last_ticks) / 1000.f;
     last_ticks = ticks;
+    // Unpausing must not run a backlog of ticks from the idle wait.
+    if (woke_on_input)
+      previous_frame_time = std::min(previous_frame_time, interval);
 
     // Update InputManager and get Events
     process_events();
     input_manager.update(previous_frame_time);
     input_controller->poll_events(events);
+    if (!events.empty() || transition.active() || woke_on_input)
+      last_activity = ticks;
   }
 
   if (record_input)
@@ -191,7 +213,6 @@ ScreenManager::run_one_frame()
 
   // Loading and app suspension can take seconds. Do not lose input or
   // advance the simulation by the entire stall on the first frame back.
-  float const interval = 1.0f / globals::desired_fps;
   update(previous_frame_time > 1.f ? interval : previous_frame_time, events);
 
 #ifndef __EMSCRIPTEN__
