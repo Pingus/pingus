@@ -26,6 +26,7 @@ class SceneContext;
 
 namespace pingus {
 class Random;
+class Snapshot;
 class SceneContext;
 class World;
 } // namespace pingus
@@ -44,6 +45,7 @@ private:
     Vector2f pos;
     glm::vec2 velocity;
 
+    SmokeParticle() = default;
     SmokeParticle(float x, float y, float vel_x, float vel_y, Random& rng);
   };
 
@@ -56,6 +58,7 @@ private:
 public:
   explicit SmokeParticleHolder(World& world);
 
+  void snapshot(Snapshot& archive);
   void add_particle (float x, float y, float vel_x, float vel_y);
 
 

@@ -26,6 +26,7 @@ class GraphicContext;
 
 namespace pingus {
 class Random;
+class Snapshot;
 class SceneContext;
 class World;
 } // namespace pingus
@@ -48,6 +49,7 @@ private:
     // a modificator for x and y pos
     float xy_mod;
 
+    RainParticle() = default;
     RainParticle(int x, int y, Random& rng);
   };
 
@@ -61,6 +63,7 @@ private:
 public:
   explicit RainParticleHolder(World& world);
 
+  void snapshot(Snapshot& archive);
   void add_particle(int x, int y);
 
 

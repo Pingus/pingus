@@ -10,6 +10,8 @@
 
 namespace pingus {
 
+class Snapshot;
+
 /** Seedable random number generator with output that is identical on
     all platforms. std::mt19937 itself is fully specified, the
     std::uniform_*_distribution classes are not, so the range mapping is
@@ -30,6 +32,8 @@ public:
 
 public:
   explicit Random(uint32_t seed = 0) : m_engine(seed) {}
+
+  void snapshot(Snapshot& archive);
 
   void seed(uint32_t seed) { m_engine.seed(seed); }
 

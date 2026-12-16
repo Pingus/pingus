@@ -21,6 +21,7 @@
 #include "pingus/pingus_level.hpp"
 #include "pingus/server_event.hpp"
 #include <memory>
+#include <string_view>
 
 namespace pingus {
 
@@ -47,6 +48,11 @@ public:
   ~Server();
 
   void update();
+
+  /** Restore into an independent server. Reject mismatched or damaged
+      snapshots before replacing a live simulation. */
+  std::string save_snapshot();
+  static std::unique_ptr<Server> load_snapshot(PingusLevel const& level, std::string_view data);
 
   PingusLevel get_plf() { return plf; }
 

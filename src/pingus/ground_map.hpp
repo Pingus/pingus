@@ -24,6 +24,8 @@
 
 namespace pingus {
 
+class Snapshot;
+
 class SceneContext;
 class CollisionMap;
 class GroundMap;
@@ -52,6 +54,9 @@ private:
 public:
   GroundMap(int width, int height);
   ~GroundMap();
+
+  void snapshot(Snapshot& archive);
+  void mark_initial_terrain();
 
   void draw(SceneContext& gc);
 

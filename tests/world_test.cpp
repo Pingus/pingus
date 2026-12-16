@@ -26,9 +26,11 @@
 #include "pingus/path_manager.hpp"
 #include "pingus/pingu.hpp"
 #include "pingus/pingu_holder.hpp"
+#include "pingus/pingus_demo.hpp"
 #include "pingus/pingus_level.hpp"
 #include "pingus/resource.hpp"
 #include "pingus/server.hpp"
+#include "pingus/state_hash.hpp"
 #include "pingus/world.hpp"
 #include "util/pathname.hpp"
 
@@ -93,6 +95,79 @@ protected:
 };
 
 } // namespace
+
+TEST_F(WorldTest, snapshot_replays_next_500_ticks)
+{
+  struct Trial { char const* demo; int tick; };
+  for (auto const& trial : {
+         Trial{"perfect/digger-tutorial2-grumbel", 455},
+         Trial{"perfect/basher-tutorial-grumbel", 1030},
+         Trial{"perfect/miner-tutorial2-grumbel", 1681},
+         Trial{"perfect/snow9-grumbel", 690},
+         Trial{"perfect/snow10-grumbel", 787},
+         Trial{"wins/halloween1-grumbel", 1082},
+         Trial{"wins/halloween1-grumbel", 4505},
+         Trial{"wins/halloween2-grumbel", 1470}})
+  {
+    SCOPED_TRACE(trial.demo);
+    SCOPED_TRACE(trial.tick);
+    PingusDemo demo(Pathname(std::string("tests/demos/") + trial.demo + ".pingus-demo", Pathname::SYSTEM_PATH));
+    PingusLevel level(demo.get_levelname(), Pathname("levels/" + demo.get_levelname() + ".pingus"));
+    auto const events = demo.get_events();
+    auto advance = [&](Server& server, int until) {
+      while (server.get_time() < until)
+      {
+        ASSERT_FALSE(server.is_finished());
+        server.update();
+        for (auto const& event : events)
+          if (event.time_stamp == server.get_time())
+          {
+            ASSERT_TRUE(event.send(&server));
+          }
+      }
+    };
+
+    Server original(level, false);
+    advance(original, trial.tick);
+    auto const saved = original.save_snapshot();
+    advance(original, trial.tick + 500);
+
+    auto restored = Server::load_snapshot(level, saved);
+    ASSERT_EQ(restored->get_time(), trial.tick);
+    EXPECT_TRUE(saved == restored->save_snapshot());
+    advance(*restored, trial.tick + 500);
+    EXPECT_EQ(hash_game_state(original), hash_game_state(*restored));
+    EXPECT_EQ(hash_terrain(*original.get_world()), hash_terrain(*restored->get_world()));
+    EXPECT_TRUE(original.save_snapshot() == restored->save_snapshot());
+  }
+}
+
+TEST_F(WorldTest, invalid_snapshots_leave_live_server_untouched)
+{
+  PingusLevel level(Pathname("levels/tutorial/snow10-grumbel.pingus"));
+  Server server(level, false);
+  for (int i = 0; i < 500; ++i) server.update();
+  server.send_armageddon_event();
+  for (int i = 0; i < 8; ++i) server.update();
+  std::string const data = server.save_snapshot();
+  EXPECT_THROW(Server::load_snapshot(level, data.substr(0, data.size()/2)), std::runtime_error);
+  auto damaged = data;
+  damaged[data.size()/2] ^= 1;
+  EXPECT_THROW(Server::load_snapshot(level, damaged), std::runtime_error);
+  PingusLevel other(Pathname("levels/tutorial/snow8-grumbel.pingus"));
+  EXPECT_THROW(Server::load_snapshot(other, data), std::runtime_error);
+  EXPECT_TRUE(server.save_snapshot() == data);
+
+  auto restored = Server::load_snapshot(level, data);
+  for (int i = 0; i < 500 && !server.is_finished(); ++i)
+  {
+    ASSERT_FALSE(restored->is_finished());
+    server.update();
+    restored->update();
+  }
+  EXPECT_TRUE(restored->is_finished());
+  EXPECT_TRUE(server.save_snapshot() == restored->save_snapshot());
+}
 
 TEST_F(WorldTest, pingus_walk_on_floor)
 {

@@ -23,6 +23,7 @@
 #include "engine/display/scene_context.hpp"
 #include "math/vector2i.hpp"
 #include "pingus/collision_map.hpp"
+#include "util/snapshot.hpp"
 
 namespace pingus {
 
@@ -32,8 +33,12 @@ private:
   Sprite   sprite;
   Surface  surface;
   bool sprite_needs_update;
+  bool modified = false;
 
 public:
+  void mark_initial() { modified = false; }
+  void snapshot(Snapshot& archive);
+
   MapTile();
   ~MapTile();
 
@@ -59,13 +64,31 @@ MapTile::~MapTile()
 }
 
 void
+MapTile::snapshot(Snapshot& archive)
+{
+  archive(modified);
+  if (!modified) return;
+
+  // A fresh world already has all the original tiles. Store RGBA rows
+  // only for tiles touched after startup, independent of texture uploads.
+  int const size = globals::tile_size;
+  if (archive.reading())
+  {
+    surface = Surface(size, size);
+    sprite_needs_update = true;
+  }
+  for (int y = 0; y < size; ++y)
+    archive.bytes(surface.get_data() + y * surface.get_pitch(), static_cast<size_t>(size) * 4);
+}
+
+void
 MapTile::remove(Surface const& src, int x, int y,
                 int real_x, int real_y, GroundMap* parent)
 {
   if (surface)
   {
     parent->put_alpha_surface(surface, src, x, y, real_x, real_y);
-    sprite_needs_update = true;
+    sprite_needs_update = modified = true;
   }
 }
 
@@ -76,7 +99,7 @@ MapTile::put(Surface const& src, int x, int y)
     surface = Surface(globals::tile_size, globals::tile_size);
 
   surface.blit(src, x, y);
-  sprite_needs_update = true;
+  sprite_needs_update = modified = true;
 }
 
 Sprite const&
@@ -125,6 +148,24 @@ GroundMap::GroundMap(int width_, int height_) :
 
 GroundMap::~GroundMap(void)
 {
+}
+
+void
+GroundMap::mark_initial_terrain()
+{
+  for (auto& tile : tiles)
+    tile->mark_initial();
+}
+
+void
+GroundMap::snapshot(Snapshot& archive)
+{
+  archive.expect(width);
+  archive.expect(height);
+  archive.expect(globals::tile_size);
+  colmap->snapshot(archive);
+  for (auto& tile : tiles)
+    tile->snapshot(archive);
 }
 
 void

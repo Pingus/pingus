@@ -19,6 +19,8 @@
 
 namespace pingus {
 
+class Snapshot;
+
 class Server;
 
 /** Class that looks at the server and searches for goal conditions,
@@ -40,6 +42,8 @@ private:
 
 public:
   GoalManager(Server* plf);
+
+  void snapshot(Snapshot& archive);
 
   /** @return true if a goal is reached and the server can shutdown */
   bool is_finished();

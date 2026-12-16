@@ -30,6 +30,8 @@
 
 namespace pingus {
 
+class Snapshot;
+
 namespace components {
 struct PinguBehavior;
 struct PinguState;
@@ -85,6 +87,8 @@ public:
   /** Give the pingu its initial action, needs to be called once the
       Pingu has its final address in the registry */
   void init();
+
+  void snapshot(Snapshot& archive);
 
   World* get_world() const { return m_world; }
   ecs::Entity get_entity() const { return m_entity; }

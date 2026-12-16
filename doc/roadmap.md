@@ -101,15 +101,16 @@ to check against the current tree. Many predate SDL3 and the
 
 ## 5. Resume, undo and rewind
 
-Build on ECS components and fixed simulation ticks. Make action-specific
-state serializable. Version snapshots and include level identity and
-checksum, RNG state, modified terrain, entities, goals, timers and action
-inventory. Restore camera, zoom and selection and resume paused.
-
-Test by saving mid-level, advancing 500 ticks, then reloading and replaying
-the same input. Compare gameplay and terrain hashes against uninterrupted
-play. Cover app suspension and interrupted saves. Reuse snapshots in a
-bounded history with timestamped inputs for undo, rewind and time controls.
+- [x] Version simulation snapshots and verify the level name and checksum.
+  Save ECS and action state, random generators, terrain, goals, timers,
+  particles and action inventory. See [simulation snapshots](ecs.md#simulation-snapshots).
+- [x] Save mid-level, advance 500 ticks, then reload and replay the same
+  inputs. Compare gameplay and terrain hashes and the entire snapshot.
+  Test damaged and truncated snapshots and level mismatches.
+- [ ] Save on close and suspension. Restore camera, zoom and selection and
+  resume paused. Check interrupted writes and the editor playtest path.
+- [ ] Reuse snapshots in a bounded history with timestamped inputs for
+  undo, rewind and time controls.
 [#99](https://github.com/Pingus/pingus/issues/99)
 
 ## 6. Community levels over Nostr

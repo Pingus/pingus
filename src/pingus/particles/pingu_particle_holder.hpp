@@ -26,6 +26,7 @@ class SceneContext;
 
 namespace pingus {
 class Random;
+class Snapshot;
 class SceneContext;
 class World;
 } // namespace pingus
@@ -46,6 +47,7 @@ private:
     /// The velocity of the particle
     glm::vec2 velocity;
 
+    PinguParticle() = default;
     PinguParticle (int x, int y, Random& rng);
   };
 
@@ -56,6 +58,7 @@ private:
 public:
   explicit PinguParticleHolder(World& world);
 
+  void snapshot(Snapshot& archive);
   void add_particle (int x, int y);
 
 

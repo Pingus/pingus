@@ -30,6 +30,8 @@
 
 namespace pingus {
 
+class Snapshot;
+
 /** The World holds all objects of the pingu enviroment.
 
     It holds the pingus, traps, exits, entrances, etc.. It keeps
@@ -100,6 +102,8 @@ private:
 public:
   World(PingusLevel const& level);
   virtual ~World();
+
+  void snapshot(Snapshot& archive);
 
   /** Draw the world onto the given SceneContext */
   void    draw (SceneContext& gc);

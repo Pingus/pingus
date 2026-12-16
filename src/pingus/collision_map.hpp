@@ -24,6 +24,8 @@
 
 namespace pingus {
 
+class Snapshot;
+
 class CollisionMask;
 
 class DrawingContext;
@@ -59,6 +61,8 @@ public:
 
   /** delete[] the uchar array used for the colmap */
   ~CollisionMap();
+
+  void snapshot(Snapshot& archive);
 
   /** Returns the raw uchar array used for the inner representation of
       the colmap. This is used by the smallmap to create the radar  */

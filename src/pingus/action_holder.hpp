@@ -24,6 +24,8 @@
 
 namespace pingus {
 
+class Snapshot;
+
 class PingusLevel;
 class PinguAction;
 
@@ -54,6 +56,8 @@ public:
       Pingus Level file */
   ActionHolder(PingusLevel const& plf);
   ~ActionHolder();
+
+  void snapshot(Snapshot& archive);
 
   /** @return a list of available actions in the current level */
   std::vector<ActionName::Enum> get_available_actions();

@@ -27,6 +27,7 @@ class SceneContext;
 
 namespace pingus {
 class Random;
+class Snapshot;
 class SceneContext;
 class World;
 } // namespace pingus
@@ -48,6 +49,7 @@ private:
     Vector2f     pos;
     glm::vec2    velocity;
 
+    SnowParticle() = default;
     SnowParticle(int x, int y, bool colliding_, Random& rng);
   };
 
@@ -66,6 +68,7 @@ private:
 public:
   explicit SnowParticleHolder(World& world);
 
+  void snapshot(Snapshot& archive);
   void add_particle (int x, int y, bool colliding = false);
 
 

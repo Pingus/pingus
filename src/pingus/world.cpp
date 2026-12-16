@@ -67,6 +67,7 @@ World::World(PingusLevel const& plf) :
   snow_particle_holder  = new pingus::particles::SnowParticleHolder(*this);
 
   init_worldobjs(plf);
+  gfx_map->mark_initial_terrain();
 }
 
 namespace {

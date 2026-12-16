@@ -62,6 +62,12 @@ void update_rain_generators(World& world, ecs::Registry& reg)
     }
 
     rain.waiter_count -= 20.0f * 0.025f;
+    if (rain.thunder_count < 0.0f)
+    {
+      rain.do_thunder = false;
+      rain.thunder_count = 0.0f;
+      rain.waiter_count = 1.0f;
+    }
 
     for (int i = 0; i < 16; ++i) {
       world.get_rain_particle_holder()->add_particle(rng.next_int(world.get_width() * 2), -32);
@@ -86,13 +92,6 @@ draw_weather(World& world, SceneContext& gc, ecs::Entity entity)
   {
     if (rain->do_thunder)
     {
-      if (rain->thunder_count < 0.0f)
-      {
-        rain->do_thunder = false;
-        rain->thunder_count = 0.0f;
-        rain->waiter_count = 1.0f;
-      }
-
       gc.color().fill_screen(Color(255, 255, 255, static_cast<uint8_t>(rain->thunder_count * 255)));
     }
   }

@@ -262,6 +262,22 @@ During the conversion, every step was checked by diffing simulation
 results for all 682 demos and levels, and renderings of 21 levels
 covering all object types, against the previous step.
 
+## Simulation snapshots
+
+`Server::save_snapshot()` writes versioned little-endian fields and an
+integrity checksum. `Server::load_snapshot()` builds a separate server
+from the same level, restores mutable state and verifies the entire
+stream before returning it. Static assets and object references come
+from level construction. Collision data is run-length encoded. Only
+graphics tiles changed since startup need to be stored.
+
+When adding simulation state, update `src/pingus/simulation_snapshot.cpp`
+or the action's `snapshot()` method. Keep one-time action effects in
+`on_start()` so constructing an action during restore has no side effects.
+Change the format version when changing field order or semantics.
+`WorldTest.snapshot_replays_next_500_ticks` checks both hashes and the
+full serialized state after replay, including the effects random stream.
+
 ## Possible next steps
 
 - Move the object type definitions from C++ into a data file.

@@ -16,6 +16,8 @@
 
 #include "pingus/collision_map.hpp"
 
+#include "util/snapshot.hpp"
+
 #include "engine/display/drawing_context.hpp"
 #include "engine/display/sprite.hpp"
 #include "pingus/collision_mask.hpp"
@@ -36,6 +38,36 @@ CollisionMap::CollisionMap(int w, int h) :
 
 CollisionMap::~CollisionMap()
 {
+}
+
+void
+CollisionMap::snapshot(Snapshot& archive)
+{
+  // Doors, liquids and triggers can change collision without drawing.
+  // Run-length encode the complete map separately from the visible tiles.
+  size_t const size = static_cast<size_t>(width) * static_cast<size_t>(height);
+  size_t offset = 0;
+  while (offset < size)
+  {
+    uint32_t run = 0;
+    if (!archive.reading())
+    {
+      uint8_t const type = colmap[offset];
+      uint32_t count = 1;
+      while (offset + count < size && count < (UINT32_MAX >> 4) && colmap[offset + count] == type)
+        ++count;
+      run = (count << 4) | type;
+    }
+    archive(run);
+    uint32_t const length = run >> 4;
+    uint8_t const type = run & 15;
+    if (length == 0 || length > size - offset || type >= Groundtype::GP_OUTOFSCREEN)
+      throw std::runtime_error("Invalid collision map in snapshot");
+    if (archive.reading())
+      std::fill_n(colmap.get() + offset, length, type);
+    offset += length;
+  }
+  if (archive.reading()) ++serial;
 }
 
 int

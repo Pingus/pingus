@@ -26,6 +26,8 @@
 
 namespace pingus {
 
+class Snapshot;
+
 class PingusLevel;
 class World;
 
@@ -51,6 +53,8 @@ private:
 
 public:
   PinguHolder(World& world, PingusLevel const& plf);
+
+  void snapshot(Snapshot& archive);
 
   PinguHolder(PinguHolder const&) = delete;
   PinguHolder& operator=(PinguHolder const&) = delete;
