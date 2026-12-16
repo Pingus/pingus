@@ -40,7 +40,8 @@ to check against the current tree. Many predate SDL3 and the
   R36S before retiring SDL_Renderer. Keep headless rendering available.
   Linux passed on Mesa. The Windows x64 package ran under Wine with
   tutorial zoom and fullscreen switching. Chromium ran the WebGL 1 build.
-  Native Windows and device checks remain open.
+  The dual-ABI Android APK and R36S PortMaster ZIP cross-built and passed
+  archive integrity checks. Native Windows and device checks remain open.
 - [x] Share a 2D camera between playfield and editor. Anchor wheel zoom at the
   pointer, support reset and fit, and keep HUD scaling independent. Check
   picking, dragging, camera limits and minimap alignment at different

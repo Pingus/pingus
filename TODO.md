@@ -157,9 +157,10 @@ future asset needs them.
 
 Runtime status (device / Fire tablet): menu, levels, levelsets, Options,
 translations, and editor groundpieces work after asset-index + empty-datadir
-fixes. Sound is still forced off (`PINGUS_NO_SOUND`).
+fixes. The SDL3 APK now builds with sound for armeabi-v7a and arm64-v8a.
+Audio and graphics still need a device check with this APK.
 
-- [x] Stage `external/*/include` into the NDK tree; exclude `sound_real.cpp` (until sound lands)
+- [x] Stage `external/*/include` into the NDK tree
 - [x] GLES context attributes in OpenGLFramebuffer when `PINGUS_USE_GLES`
 - [x] Writable userdir via `SDL_GetAndroidInternalStoragePath`
 - [x] Asset I/O: `System::read_file` / `exist` via `SDL_IOFromFile`
@@ -187,8 +188,7 @@ Parity with wasm: **wstsound → OpenAL**, codecs **modplug + wav**.
 - [x] Stage wstsound (wav+modplug only) + prebuilt `.a` in `build-apk.sh`
 - [x] `Android.mk`: when `ENABLE_ANDROID_SOUND=1`, link openal+modplug,
       compile `sound_real.cpp` + wstsound, `-lOpenSLES`; else keep dummy
-- [ ] First successful `nix build .#pingus-android` with audio libs (fix OpenAL
-      source hash if fetch fails)
+- [x] Build `nix build .#pingus-android` with audio libraries for both ABIs
 - [ ] Device test: menu music (`.it`) + SFX; pause on Activity lifecycle
 
 Non-goals for this track: SDL2_mixer as primary path; full codec set;
@@ -196,9 +196,9 @@ OpenAL EFX on mobile.
 
 ### R36S / ArkOS (`.#pingus-r36s`)
 
-- [ ] Successful CMake configure against `arkos-sysroot` (SDL2, GL/GLES,
-      fmt, glm, libpng, …)
-- [ ] Build `external/` for aarch64-sysroot or rely on sysroot packages
+- [x] Configure against `arkos-sysroot` with SDL3, GLESv2 and EGL
+- [x] Build `external/` and package the AArch64 executable and shared
+      libraries with `nix build .#pingus-r36s-portmaster-zip`
 - [ ] Binary runs under PortMaster with `SDL_GAMECONTROLLERCONFIG`
 - [ ] Real screenshot/cover assets for PortMaster metadata
 
