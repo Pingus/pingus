@@ -1,5 +1,6 @@
 Pingus 0.8.0 (unreleased)
 =========================
+* Fit long translated titles and descriptions to the level chalkboard.
 * Keep the browser canvas, menus and pointer aligned when loading,
   resizing and switching fullscreen.
 * Reduce CPU usage on idle menus and paused levels. Input wakes the

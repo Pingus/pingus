@@ -41,20 +41,27 @@ private:
   Font font;
   geom::origin origin;
   std::string text;
+  geom::isize bounds;
 
 public:
-  FontDrawingRequest(Font const& font_, geom::origin origin_, geom::ipoint const& pos_, std::string const& text_, float z_)
+  FontDrawingRequest(Font const& font_, geom::origin origin_, geom::ipoint const& pos_,
+                     std::string const& text_, float z_, geom::isize bounds_ = {})
     : DrawingRequest(pos_, z_),
       font(font_),
       origin(origin_),
-      text(text_)
+      text(text_),
+      bounds(bounds_)
   {
   }
 
   ~FontDrawingRequest() override {}
 
   void render(Framebuffer& fb, geom::irect const& rect) override {
-    font.render(origin, pos.x() + rect.left(), pos.y() + rect.top(), text, fb);
+    auto const anchor = pos + geom::ioffset(rect.left(), rect.top());
+    if (bounds.is_empty())
+      font.render(origin, anchor.x(), anchor.y(), text, fb);
+    else
+      font.render_fitted(origin, anchor, bounds, text, fb);
   }
 };
 
@@ -358,6 +365,14 @@ int
 DrawingContext::get_height() const
 {
   return rect.height();
+}
+
+void
+DrawingContext::print_fitted(Font const& font, geom::origin origin, geom::ipoint const& pos,
+                             geom::isize const& bounds, std::string const& str, float z)
+{
+  if (!bounds.is_empty())
+    draw(new FontDrawingRequest(font, origin, pos + translate_stack.back(), str, z, bounds));
 }
 
 void

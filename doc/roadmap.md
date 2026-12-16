@@ -67,7 +67,9 @@ to check against the current tree. Many predate SDL3 and the
 - [x] Test the browser build. Chromium loaded the preloaded data, played
   audio after a gesture and entered the editor. Checked the GL viewport
   at startup, on resize, below 800×600 and across fullscreen changes.
-- [ ] Test translated text.
+- [x] Test translated text. Checked German, Turkish and Lithuanian tutorial
+  introductions at 800×600. Exercise UTF-8 wrapping and title fitting at
+  200% UI scale in the font tests.
 
 [#52](https://github.com/Pingus/pingus/issues/52),
 [#82](https://github.com/Pingus/pingus/issues/82),

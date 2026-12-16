@@ -16,6 +16,8 @@
 
 #include "pingus/screens/start_screen.hpp"
 
+#include <algorithm>
+
 #include <strut/to_string.hpp>
 
 #include "engine/display/display.hpp"
@@ -151,33 +153,31 @@ StartScreenComponent::draw(DrawingContext& gc)
 
   int left_x  = gc.get_width()/2 - 150;
   int right_x = gc.get_width()/2 + 150;
-  int y = gc.get_height()/2 + 40;
+  int y = gc.get_height()/2 + 117;
 
-  gc.print_center(pingus::fonts::chalk_large,
-                  Vector2i(gc.get_width() /2,
-                           gc.get_height()/2 - 230),
+  gc.print_fitted(fonts::chalk_large, geom::origin::TOP_CENTER,
+                  {gc.get_width()/2, gc.get_height()/2 - 230}, {620, 48},
                   _(plf.get_levelname()));
 
-  gc.print_left(pingus::fonts::chalk_normal,
-                Vector2i(gc.get_width() /2 - 300,
-                         gc.get_height()/2 - 170),
-                format_description(800 - 200));
+  gc.print_fitted(fonts::chalk_normal, geom::origin::TOP_LEFT,
+                  {gc.get_width()/2 - 300, gc.get_height()/2 - 170}, {600, 270},
+                  format_description(600));
 
-  y += 32;
-  y += 45;
+  auto const row = [&](std::string const& label, std::string const& value) {
+    int const space = right_x - left_x - 12;
+    int const value_width = std::min(space / 2, fonts::chalk_normal.get_size(value).width());
+    gc.print_fitted(fonts::chalk_normal, geom::origin::TOP_LEFT, {left_x, y},
+                    {space - value_width, 26}, label);
+    gc.print_fitted(fonts::chalk_normal, geom::origin::TOP_RIGHT, {right_x, y},
+                    {value_width, 26}, value);
+    y += 30;
+  };
+  row(_("Number of Pingus: "), strut::to_string(plf.get_number_of_pingus()));
+  row(_("Number to Save: "), strut::to_string(plf.get_number_to_save()));
+  row(_("Time: "), time_str);
 
-  gc.print_left (pingus::fonts::chalk_normal, Vector2i(left_x,  y), _("Number of Pingus: "));
-  gc.print_right(pingus::fonts::chalk_normal, Vector2i(right_x, y), strut::to_string(plf.get_number_of_pingus()));
-
-  gc.print_left (pingus::fonts::chalk_normal, Vector2i(left_x,  (y += 30)), _("Number to Save: "));
-  gc.print_right(pingus::fonts::chalk_normal, Vector2i(right_x, y), strut::to_string(plf.get_number_to_save()));
-
-  gc.print_left (pingus::fonts::chalk_normal, Vector2i(left_x,  (y += 30)), _("Time: "));
-  gc.print_right(pingus::fonts::chalk_normal, Vector2i(right_x, y), time_str);
-
-  gc.print_center(pingus::fonts::chalk_small,
-                  Vector2i(gc.get_width()/2,
-                           gc.get_height()/2 + 215),
+  gc.print_fitted(fonts::chalk_small, geom::origin::TOP_CENTER,
+                  {gc.get_width()/2, gc.get_height()/2 + 215}, {360, 24},
                   _("Author: ") + plf.get_author());
 
   if (globals::developer_mode)

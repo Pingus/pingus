@@ -26,10 +26,8 @@ class Font;
 class StringFormat
 {
 public:
-  /** Takes a string \a text and wraps it into multiple lines, each
-      less then \a width long. Line wrappings happens TeX style, i.e.
-      a double newline marks a newline, while other whitespace is
-      joined to a single space. */
+  /** Wrap to the measured width, preserving explicit line breaks.
+      Split oversized words only at UTF-8 character boundaries. */
   static std::string break_line(std::string const& text, int width, Font const& font);
 };
 

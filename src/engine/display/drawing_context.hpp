@@ -99,6 +99,10 @@ public:
   int get_width() const;
   int get_height() const;
 
+  /** Shrink oversized text uniformly around the given anchor. */
+  void print_fitted(Font const& font, geom::origin origin, geom::ipoint const& pos,
+                    geom::isize const& bounds, std::string const& str, float z = 0.0f);
+
   /** Print a text left aligned */
   void print_left(Font const& font, geom::ipoint const& pos, std::string const& str, float z = 0.0f);
 

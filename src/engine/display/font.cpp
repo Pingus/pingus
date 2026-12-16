@@ -202,6 +202,33 @@ Font::render(geom::origin origin, int x, int y, std::string const& text, Framebu
   }
 }
 
+void
+Font::render_fitted(geom::origin origin, geom::ipoint const& pos, geom::isize const& bounds,
+                    std::string const& text, Framebuffer& fb)
+{
+  if (!impl || text.empty() || bounds.width() <= 0 || bounds.height() <= 0) return;
+
+  auto const size = get_size(text);
+  if (size.width() <= bounds.width() && size.height() <= bounds.height())
+  {
+    render(origin, pos.x(), pos.y(), text, fb);
+    return;
+  }
+
+  double const scale = std::min(static_cast<double>(bounds.width()) / std::max(1, size.width()),
+                                static_cast<double>(bounds.height()) / std::max(1, size.height()));
+  struct Restore
+  {
+    Framebuffer& target;
+    PixelTransform transform;
+    ~Restore() { target.set_transform(transform); }
+  } restore{fb, fb.transform()};
+
+  auto const& parent = restore.transform;
+  fb.set_transform(PixelTransform(parent.factor() * scale, parent.to_pixels(pos)));
+  render(origin, 0, 0, text, fb);
+}
+
 int
 Font::get_height() const
 {
@@ -229,7 +256,10 @@ Font::get_width(std::string const& text) const
 geom::isize
 Font::get_size(std::string const& str) const
 {
-  return geom::isize(static_cast<int>(get_width(str)), get_height());
+  if (!impl) return {};
+  auto const breaks = std::count(str.begin(), str.end(), '\n');
+  return geom::isize(static_cast<int>(std::ceil(get_width(str))),
+                     get_height() + static_cast<int>(std::ceil(static_cast<float>(breaks) * impl->vertical_spacing)));
 }
 
 geom::irect

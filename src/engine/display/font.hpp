@@ -38,6 +38,9 @@ public:
   void render(int x, int y, std::string const& text, Framebuffer& fb);
   void render(geom::origin origin, int x, int y, std::string const& text, Framebuffer& fb);
 
+  void render_fitted(geom::origin origin, geom::ipoint const& pos, geom::isize const& bounds,
+                     std::string const& text, Framebuffer& fb);
+
   int  get_height() const;
   float get_width(uint32_t unicode) const;
   float get_width(std::string const& text) const;

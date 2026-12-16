@@ -28,6 +28,7 @@
 #include "pingus/savegame_manager.hpp"
 #include "pingus/gettext.h"
 #include "pingus/screens/game_session.hpp"
+#include "pingus/string_format.hpp"
 
 namespace pingus {
 
@@ -190,28 +191,13 @@ ResultScreenComponent::draw(DrawingContext& gc)
 
   gc.draw(blackboard, Vector2i(gc.get_width()/2, gc.get_height()/2));
 
-  gc.print_center(pingus::fonts::chalk_large,
-                  Vector2i(gc.get_width()/2,
-                           Display::get_height()/2 - 200),
+  gc.print_fitted(fonts::chalk_large, geom::origin::TOP_CENTER,
+                  {gc.get_width()/2, gc.get_height()/2 - 200}, {620, 48},
                   _(result.plf.get_levelname()));
 
-  if (result.success())
-  {
-    gc.print_center(pingus::fonts::chalk_large,
-                    Vector2i(gc.get_width()/2,
-                             Display::get_height()/2 - 140),
-                    _("Success!"));
-    /*gc.print_center(pingus::fonts::pingus_small, gc.get_width()/2, gc.get_height()-30,
-      "..:: Press Space to continue ::..");*/
-  }
-  else
-  {
-    gc.print_center(pingus::fonts::chalk_large,
-                    Vector2i(gc.get_width()/2, Display::get_height()/2 - 140),
-                    _("Failure!"));
-    /*gc.print_center(pingus::fonts::pingus_normal, gc.get_width()/2, gc.get_height()-30,
-      "..:: Press Space to retry the level ::..");*/
-  }
+  gc.print_fitted(fonts::chalk_large, geom::origin::TOP_CENTER,
+                  {gc.get_width()/2, gc.get_height()/2 - 140}, {620, 48},
+                  result.success() ? _("Success!") : _("Failure!"));
 
   std::string message;
   if (result.success())
@@ -244,7 +230,9 @@ ResultScreenComponent::draw(DrawingContext& gc)
     else
       message = _("Better luck next time!");
   }
-  gc.print_center(pingus::fonts::chalk_normal, Vector2i(gc.get_width()/2, gc.get_height()/2 - 70), message);
+  gc.print_fitted(fonts::chalk_normal, geom::origin::TOP_CENTER,
+                  {gc.get_width()/2, gc.get_height()/2 - 70}, {600, 70},
+                  StringFormat::break_line(message, 600, fonts::chalk_normal));
 
   int left_x  = gc.get_width()/2 - 130;
   int right_x = gc.get_width()/2 + 130;

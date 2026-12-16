@@ -16,8 +16,6 @@
 
 #include "pingus/string_format.hpp"
 
-#include <sstream>
-
 #include <strut/utf8.hpp>
 
 #include "engine/display/font.hpp"
@@ -27,49 +25,68 @@ namespace pingus {
 std::string
 StringFormat::break_line(std::string const& text, int width, Font const& font)
 {
-  strut::utf8::iterator beg(text);
-  float line_width = 0;
-  std::ostringstream out;
+  std::string result;
+  std::string line;
+  bool space = false;
+  auto const flush = [&] {
+    space = false;
+    result += line;
+    result += '\n';
+    line.clear();
+  };
 
+  // Measure whole candidate lines so kerning across tokens is included.
+  // Only split a word when it cannot fit on an empty line.
+  auto const append = [&](std::string const& word) {
+    if (word.empty()) return;
+    if (!line.empty())
+    {
+      std::string const candidate = line + (space ? " " : "") + word;
+      if (font.get_width(candidate) <= static_cast<float>(width))
+      {
+        line = candidate;
+        space = false;
+        return;
+      }
+      flush();
+    }
+    if (font.get_width(word) <= static_cast<float>(width))
+    {
+      line += word;
+      return;
+    }
+
+    strut::utf8::iterator c(word);
+    while (c.next())
+    {
+      auto const glyph = strut::utf8::substr(c, c + 1);
+      if (!line.empty() && font.get_width(line + glyph) > static_cast<float>(width))
+        flush();
+      line += glyph;
+    }
+  };
+
+  size_t start = 0;
   strut::utf8::iterator it(text);
-  while(it.next())
+  while (it.next())
   {
-    std::string word = strut::utf8::substr(beg, it+1);
-    float word_width = font.get_width(word);
-
-    if (strut::utf8::is_linebreak_character(*it))
+    if (*it == '\n' || *it == ' ')
     {
-      if ((line_width + word_width) > static_cast<float>(width))
-      {
-        out << "\n" << word;
-        line_width = word_width;
-      }
-      else
-      {
-        out << word;
-        line_width += word_width;
-      }
-
-      beg = it+1;
+      append(text.substr(start, it.get_index() - start));
+      if (*it == '\n') flush();
+      else if (!line.empty()) space = true;
+      start = it.get_index() + 1;
     }
-    else if (*it == '\n')
+    else if (strut::utf8::is_linebreak_character(*it))
     {
-      line_width = 0;
+      auto const end = (it + 1).get_index();
+      append(text.substr(start, end - start));
+      start = end;
     }
   }
-
-  std::string word = text.substr(beg.get_index());
-  float word_width = font.get_width(word);
-  if ((line_width + word_width) > static_cast<float>(width))
-  {
-    out << "\n" << word;
-  }
-  else
-  {
-    out << word;
-  }
-
-  return out.str();
+  append(text.substr(start));
+  result += line;
+  return result;
 }
 
 } // namespace pingus

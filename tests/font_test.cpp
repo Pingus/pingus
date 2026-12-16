@@ -7,6 +7,7 @@
 #include "engine/display/null_framebuffer.hpp"
 #include "pingus/path_manager.hpp"
 #include "pingus/resource.hpp"
+#include "pingus/string_format.hpp"
 
 using namespace pingus;
 
@@ -57,6 +58,40 @@ TEST_F(FontTest, kerning_and_line_alignment)
   EXPECT_NEAR(fb.glyphs[2].dstrect.left(), fb.glyphs[1].dstrect.left(), 1);
   EXPECT_EQ(fb.batches.size(), 2u);
   EXPECT_EQ(fb.surfaces.size(), 1u);
+}
+
+TEST_F(FontTest, fit_text_inside_scaled_anchor)
+{
+  Font font = Resource::load_font("fonts/chalk-40px");
+  std::string const title = "Graben und schweben, bloss nicht fallen und zerquetschen";
+  ASSERT_GT(font.get_width(title), 800);
+  fb.set_scale(UIScale(200, {1600, 1200}));
+  font.render_fitted(geom::origin::TOP_CENTER, {400, 70}, {620, 48}, title, fb);
+  ASSERT_FALSE(fb.glyphs.empty());
+  for (auto const& glyph : fb.glyphs)
+  {
+    EXPECT_GE(glyph.dstrect.left(), 180);
+    EXPECT_LE(glyph.dstrect.right(), 1420);
+    EXPECT_GE(glyph.dstrect.top(), 140);
+    EXPECT_LE(glyph.dstrect.bottom(), 236);
+  }
+  EXPECT_DOUBLE_EQ(fb.transform().factor(), 2.0);
+  EXPECT_EQ(fb.transform().to_pixels(geom::ipoint(5, 6)), geom::ipoint(10, 12));
+}
+
+TEST_F(FontTest, multiline_wrapping)
+{
+  Font font = Resource::load_font("fonts/chalk-20px");
+  EXPECT_EQ(font.get_size("A\nB\nC").height(), 76);
+  int const width = font.get_size("Hallo").width();
+  EXPECT_EQ(StringFormat::break_line("Hallo Hallo\n\nHallo", width, font),
+            "Hallo\nHallo\n\nHallo");
+  EXPECT_EQ(StringFormat::break_line(" Hallo   \nHallo  ", width, font), "Hallo\nHallo");
+  EXPECT_EQ(StringFormat::break_line("處處處", 40, font), "處處\n處");
+  EXPECT_EQ(StringFormat::break_line("ääää", font.get_size("ää").width(), font),
+            "ää\nää");
+  EXPECT_EQ(StringFormat::break_line("A", 1, font), "A");
+  EXPECT_EQ(StringFormat::break_line("", 100, font), "");
 }
 
 TEST_F(FontTest, standalone_truetype_scales_with_size)
