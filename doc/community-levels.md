@@ -113,7 +113,22 @@ The package build runs the tutorial corpus and two independent local TLS
 test servers with temporary keys. Tests cover authentication, rejection,
 size and membership limits, changed identities, forks, migration hints,
 invalid signatures, damaged levels and offline installation. No external
-relay is needed. Tests against publicly operated relays remain open.
+relay is needed.
+
+### Public discovery checks
+
+On 2026-12-16 the packaged client verified 12 public groups on
+`wss://pyramid.fiatjaf.com` and 13 on `wss://spatia-arcana.com`. Their
+NIP-11 documents identified [Pyramid](https://github.com/fiatjaf/pyramid)
+versions 1.5.0 and 1.4.5 respectively. These counts can change. Neither
+relay is a default or a designated destination for Pingus posts.
+
+A read-only `browse` on Pyramid verified the group metadata and saved
+the relay identity in a temporary profile. The level filter returned
+zero results. This checks discovery and filtering on two deployments
+of one implementation. The [groups-relay](https://github.com/max21dev/groups-relay)
+public endpoint failed its TLS handshake. Testing another implementation
+and exchanging levels with a consenting public group remain open.
 
 Curated lists should refer to signed event IDs and retain relay context.
 Ratings and comments need group moderation and filtering before display.

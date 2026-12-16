@@ -145,7 +145,8 @@ See [community levels](community-levels.md) for usage, protocol and limits.
 - [x] Consider curated lists, ratings, comments and solution demos.
   Keep them separate until the basic format has interoperability data.
 - [ ] Verify interoperability with independent public relay implementations
-  before treating the format as stable.
+  before treating the format as stable. [Public discovery](community-levels.md#public-discovery-checks)
+  passed on two versions of Pyramid. Publishing tests used local relays.
 
 ## 7. Release and experiments
 
