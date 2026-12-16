@@ -67,7 +67,7 @@ in editor fields, and idle CPU usage.
   [#28](https://github.com/Pingus/pingus/issues/28),
   [#118](https://github.com/Pingus/pingus/issues/118),
   [#123](https://github.com/Pingus/pingus/issues/123)
-- Track fastest win and most rescued independently. Replaying a level
+- [x] Track fastest win and most rescued independently. Replaying a level
   should never erase a better record.
   [#190](https://github.com/Pingus/pingus/issues/190)
 

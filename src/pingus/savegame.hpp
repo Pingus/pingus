@@ -41,7 +41,7 @@ private:
   /** Time needed to finish the level, only valid if status == FINISHED */
   int needed_time;
 
-  /** Number of Pingus that where saved while playing the level */
+  /** Highest rescue count across attempts, independent of needed_time. */
   int saved_pingus;
 
 public:
@@ -54,7 +54,8 @@ public:
            S_Status arg_status, int arg_time, int arg_saved_pingus);
   ~Savegame();
 
-  void read_sexpr(ReaderMapping const& node);
+  /** Combine progress for this level, keeping both personal records. */
+  void merge(Savegame const& attempt);
   void write_sexpr(prio::Writer& xml);
 
   std::string get_filename() const { return filename; }

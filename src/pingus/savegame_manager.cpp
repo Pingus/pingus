@@ -65,9 +65,7 @@ SavegameManager::SavegameManager(std::string const& arg_filename) :
         SavegameTable::iterator it = find(savegame->get_filename());
         if (it != savegames.end())
         {
-          // overwrite duplicates, shouldn't happen, but harmless
-          log_info("name collision: {}", savegame->get_filename());
-          *it = std::move(savegame);
+          (*it)->merge(*savegame);
         }
         else
         {
@@ -97,27 +95,10 @@ SavegameManager::get(std::string const& filename_)
 void
 SavegameManager::store(Savegame const& arg_savegame)
 {
-  auto savegame = std::make_unique<Savegame>(arg_savegame);
-  SavegameTable::iterator i = find(savegame->get_filename());
-  if (i == savegames.end())
-  {
-    // don't know anything about the savegame
-    savegames.push_back(std::move(savegame));
-  }
+  if (auto* progress = get(arg_savegame.get_filename()))
+    progress->merge(arg_savegame);
   else
-  {
-    // already have such a savegame
-    if ((*i)->get_status() == Savegame::FINISHED &&
-        savegame->get_status() == Savegame::ACCESSIBLE)
-    {
-      // saved savegame is better then new game
-    }
-    else
-    {
-      // new game is better or equal, save it
-      *i = std::move(savegame);
-    }
-  }
+    savegames.push_back(std::make_unique<Savegame>(arg_savegame));
 
   flush();
 }

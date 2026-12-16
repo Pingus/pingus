@@ -16,6 +16,9 @@
 
 #include "pingus/savegame.hpp"
 
+#include <algorithm>
+#include <cassert>
+
 #include <strut/case.hpp>
 
 #include "util/writer.hpp"
@@ -86,6 +89,25 @@ Savegame::Savegame(std::string const& filename_,
 
 Savegame::~Savegame()
 {
+}
+
+void
+Savegame::merge(Savegame const& attempt)
+{
+  assert(filename == attempt.filename);
+  if (attempt.status == NONE) return;
+
+  if (attempt.status == FINISHED)
+  {
+    if (status != FINISHED || attempt.needed_time < needed_time)
+      needed_time = attempt.needed_time;
+    status = FINISHED;
+  }
+  else if (status == NONE)
+  {
+    status = ACCESSIBLE;
+  }
+  saved_pingus = std::max(saved_pingus, attempt.saved_pingus);
 }
 
 void

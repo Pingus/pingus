@@ -96,6 +96,14 @@ or pass `-R WIDTHxHEIGHT` to request an exclusive mode. The window size
 (`-g WIDTHxHEIGHT`, initially 1024×768) is independent.
 
 
+Personal records
+----------------
+
+The result screen shows your highest rescue count and, once you have won,
+your fastest winning time for the level. These can come from different
+attempts. Replaying a level keeps both records and any progress you unlocked.
+
+
 Level zoom
 ----------
 

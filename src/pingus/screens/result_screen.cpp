@@ -25,6 +25,7 @@
 #include "engine/sound/sound.hpp"
 #include "pingus/fonts.hpp"
 #include "pingus/game_time.hpp"
+#include "pingus/savegame_manager.hpp"
 #include "pingus/gettext.h"
 #include "pingus/screens/game_session.hpp"
 
@@ -37,6 +38,8 @@ public:
   Sprite background;
   Sprite blackboard;
   std::string time_str;
+  std::string most_saved;
+  std::string fastest_win;
 
   ResultScreenComponent(Result const& arg_result);
   ~ResultScreenComponent() override {}
@@ -160,8 +163,17 @@ ResultScreenComponent::ResultScreenComponent(Result const& arg_result) :
   result(arg_result),
   background("core/menu/wood"),
   blackboard("core/menu/blackboard"),
-  time_str()
+  time_str(),
+  most_saved(),
+  fastest_win()
 {
+  if (auto const* progress = SavegameManager::instance()->get(result.plf.get_resname()))
+  {
+    most_saved = strut::to_string(progress->get_saved_pingus());
+    if (progress->get_status() == Savegame::FINISHED)
+      fastest_win = GameTime::ticks_to_realtime_string(progress->get_needed_time());
+  }
+
   if (result.max_time == -1)
     time_str = "-";
   else
@@ -234,8 +246,8 @@ ResultScreenComponent::draw(DrawingContext& gc)
   }
   gc.print_center(pingus::fonts::chalk_normal, Vector2i(gc.get_width()/2, gc.get_height()/2 - 70), message);
 
-  int left_x  = gc.get_width()/2 - 100;
-  int right_x = gc.get_width()/2 + 100;
+  int left_x  = gc.get_width()/2 - 130;
+  int right_x = gc.get_width()/2 + 130;
   int y = Display::get_height()/2 + 10;
 
   gc.print_left(pingus::fonts::chalk_normal,  Vector2i(left_x,  y), _("Saved: "));
@@ -247,6 +259,19 @@ ResultScreenComponent::draw(DrawingContext& gc)
 
   gc.print_left(pingus::fonts::chalk_normal,  Vector2i(left_x, (y+=30)), _("Time left: "));
   gc.print_right(pingus::fonts::chalk_normal, Vector2i(right_x, y), time_str);
+
+  if (!most_saved.empty())
+  {
+    y += 45;
+    gc.print_left(fonts::chalk_normal, Vector2i(left_x, y), _("Most saved"));
+    gc.print_right(fonts::chalk_normal, Vector2i(right_x, y), most_saved);
+  }
+  if (!fastest_win.empty())
+  {
+    y += 30;
+    gc.print_left(fonts::chalk_normal, Vector2i(left_x, y), _("Fastest win"));
+    gc.print_right(fonts::chalk_normal, Vector2i(right_x, y), fastest_win);
+  }
 }
 
 ResultScreen::ResultScreen(Result const& arg_result) :
