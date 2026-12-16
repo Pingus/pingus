@@ -35,6 +35,7 @@ public:
 
   void draw(DrawingContext& gc) override;
 
+  bool wants_text_input() const override { return true; }
   void set_text(std::string const& text);
   std::string get_text() const { return m_text; }
   void on_key_pressed(input::KeyboardEvent const& ev) override;

@@ -55,8 +55,9 @@ to check against the current tree. Many predate SDL3 and the
   transition is active, pause both simulations and discard gameplay input.
   Keep polling window events, updating audio and drawing the pointer.
   Resume the top screen after the last transition frame.
-- [ ] Test the browser build, translated text, keyboard focus in editor
-  fields and idle CPU usage.
+- [x] Test keyboard focus in editor fields, including UTF-8 text, hidden
+  panels and conflicts with mapped game actions. Cancel drags on suspension.
+- [ ] Test the browser build, translated text and idle CPU usage.
 
 [#52](https://github.com/Pingus/pingus/issues/52),
 [#82](https://github.com/Pingus/pingus/issues/82),

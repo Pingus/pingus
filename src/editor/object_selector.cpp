@@ -96,6 +96,7 @@ public:
     mouse_over = false;
   }
 
+  void cancel_drag() override { mouse_down = false; }
   void on_primary_button_press (int /* x */, int /* y */) override
   {
     mouse_down = true;

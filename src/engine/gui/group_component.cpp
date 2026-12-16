@@ -78,20 +78,15 @@ GroupComponent::on_primary_button_press (int x, int y)
   else
   {
     Component* comp = component_at(mouse_pos);
+    if (focused_comp != comp && focused_comp)
+      focused_comp->set_focus(false);
+    focused_comp = comp;
+    primary_pressed_comp = comp;
     if (comp)
     {
+      comp->set_focus(true);
       comp->on_primary_button_press(mouse_pos.x(), mouse_pos.y());
-
-      if (focused_comp)
-        focused_comp->set_focus(false);
-
-      focused_comp = comp;
-
-      if (focused_comp)
-        focused_comp->set_focus(true);
     }
-
-    primary_pressed_comp = comp;
   }
 }
 
@@ -112,7 +107,7 @@ GroupComponent::on_primary_button_release (int x, int y)
     {
       primary_pressed_comp->on_primary_button_release(mouse_pos.x(), mouse_pos.y());
 
-      if (comp == primary_pressed_comp)
+      if (primary_pressed_comp && comp == primary_pressed_comp)
         primary_pressed_comp->on_primary_button_click(mouse_pos.x(), mouse_pos.y());
 
       primary_pressed_comp = nullptr;
@@ -160,7 +155,7 @@ GroupComponent::on_secondary_button_release(int x, int y)
   {
     secondary_pressed_comp->on_secondary_button_release(mouse_pos.x(), mouse_pos.y());
 
-    if (comp == secondary_pressed_comp)
+    if (secondary_pressed_comp && comp == secondary_pressed_comp)
       secondary_pressed_comp->on_secondary_button_click(mouse_pos.x(), mouse_pos.y());
 
     secondary_pressed_comp = nullptr;
@@ -173,25 +168,56 @@ GroupComponent::on_secondary_button_release(int x, int y)
 }
 
 void
+GroupComponent::cancel_drag()
+{
+  primary_pressed_comp = nullptr;
+  secondary_pressed_comp = nullptr;
+  for (auto& child : children)
+    child->cancel_drag();
+}
+
+void
+GroupComponent::set_focus(bool value)
+{
+  Component::set_focus(value);
+  if (!value && focused_comp)
+  {
+    focused_comp->set_focus(false);
+    focused_comp = nullptr;
+  }
+}
+
+Component*
+GroupComponent::keyboard_target() const
+{
+  if (grabbed_comp && grabbed_comp->is_visible())
+    return grabbed_comp;
+  if (focused_comp && focused_comp->has_focus() && focused_comp->is_visible())
+    return focused_comp;
+  return nullptr;
+}
+
+bool
+GroupComponent::wants_text_input() const
+{
+  auto const* target = keyboard_target();
+  return target && target->wants_text_input();
+}
+
+void
 GroupComponent::on_key_pressed(pingus::input::KeyboardEvent const& ev)
 {
-  if (grabbed_comp)
-    grabbed_comp->on_key_pressed(ev);
-  else if (focused_comp)
-    focused_comp->on_key_pressed(ev);
-  else if (mouse_over_comp)
+  if (auto* target = keyboard_target())
+    target->on_key_pressed(ev);
+  else if (mouse_over_comp && mouse_over_comp->is_visible() && !mouse_over_comp->wants_text_input())
     mouse_over_comp->on_key_pressed(ev);
 }
 
 void
 GroupComponent::on_text_input(pingus::input::TextInputEvent const& ev)
 {
-  if (grabbed_comp)
-    grabbed_comp->on_text_input(ev);
-  else if (focused_comp)
-    focused_comp->on_text_input(ev);
-  else if (mouse_over_comp)
-    mouse_over_comp->on_text_input(ev);
+  if (auto* target = keyboard_target(); target && target->wants_text_input())
+    target->on_text_input(ev);
 }
 
 void

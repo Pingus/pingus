@@ -39,6 +39,7 @@ public:
   void draw (DrawingContext& gc) override;
   void update (float delta) override;
 
+  void cancel_drag() override { dragging = false; }
   void on_primary_button_press (int x, int y) override;
   void on_primary_button_release (int x, int y) override;
   void on_pointer_move(int x, int y) override;

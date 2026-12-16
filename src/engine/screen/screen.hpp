@@ -49,6 +49,7 @@ public:
 
   /** Cancel held controls before another screen takes input. */
   virtual void on_suspend() {}
+  virtual bool wants_text_input() const { return false; }
 
   virtual void resize(Size const& s) { size = s; }
 

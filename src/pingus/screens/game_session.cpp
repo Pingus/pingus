@@ -293,8 +293,7 @@ GameSession::on_suspend()
   // Key and button releases may go to the overlay while we are hidden.
   set_fast_forward(false);
   single_step = false;
-  playfield->cancel_drag();
-  small_map->cancel_drag();
+  GUIScreen::on_suspend();
 }
 
 void

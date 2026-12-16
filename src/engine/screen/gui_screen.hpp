@@ -38,6 +38,8 @@ public:
   virtual void draw_background (DrawingContext&) {}
   void draw(DrawingContext& gc) override;
 
+  void on_suspend() override;
+  bool wants_text_input() const override;
   void update_input (pingus::input::Event const& event) override;
   void update(float delta) override;
 

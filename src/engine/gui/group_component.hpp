@@ -62,6 +62,9 @@ public:
   void on_primary_button_click(int /* x */, int /* y */) override {}
   void on_secondary_button_click(int /* x */, int /* y */) override {}
 
+  void set_focus(bool value) override;
+  bool wants_text_input() const override;
+  void cancel_drag() override;
   void on_key_pressed(pingus::input::KeyboardEvent const& ev) override;
 
   void on_text_input(pingus::input::TextInputEvent const& ev) override;
@@ -93,6 +96,7 @@ public:
 
   Component* component_at (Vector2i const& pos);
 private:
+  Component* keyboard_target() const;
   GroupComponent(GroupComponent const&);
   GroupComponent& operator=(GroupComponent const&);
 };

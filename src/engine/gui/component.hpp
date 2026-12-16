@@ -44,8 +44,10 @@ public:
 
   virtual bool has_mouse_over() const { return mouse_over; }
   virtual bool has_focus() const { return focus; }
+  virtual bool wants_text_input() const { return false; }
+  virtual void cancel_drag() {}
 
-  virtual void hide() { visible = false; }
+  virtual void hide() { set_focus(false); visible = false; }
   virtual void show() { visible = true; }
 
   virtual bool is_visible() const { return visible; }

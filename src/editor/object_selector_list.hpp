@@ -69,6 +69,7 @@ public:
   ObjectSelectorList(EditorScreen* editor_, ObjectSelector* object_selector_, Rect const& rect);
   ~ObjectSelectorList() override;
 
+  void cancel_drag() override { mode = NOTHING; }
   void on_primary_button_press (int x, int y) override;
   void on_primary_button_release (int x, int y) override;
 

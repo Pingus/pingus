@@ -67,7 +67,11 @@ Inputbox::on_key_pressed(input::KeyboardEvent const& ev)
   {
     if (!m_text.empty())
     {
-      m_text = m_text.substr(0, m_text.size()-1);
+      // SDL delivers UTF-8. Remove the entire last code point.
+      auto pos = m_text.size() - 1;
+      while (pos > 0 && (static_cast<unsigned char>(m_text[pos]) & 0xc0) == 0x80)
+        --pos;
+      m_text.erase(pos);
       try {
         on_change(m_text);
         m_faulty_input = false;

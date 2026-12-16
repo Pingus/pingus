@@ -49,6 +49,7 @@ public:
   void draw (DrawingContext& gc) override;
   bool is_at (int x, int y) override;
 
+  void cancel_drag() override { pressed = false; }
   void on_primary_button_press (int x, int y) override;
   void on_primary_button_release (int x, int y) override;
   void on_primary_button_click (int x, int y) override;

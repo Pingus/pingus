@@ -109,6 +109,7 @@ public:
   void     set_scroll_pos(Vector2i const& pos);
 
   /// Mouse actions
+  void cancel_drag() override { current_action = NOTHING; }
   void on_primary_button_press(int x, int y) override;
   void on_primary_button_release(int x, int y) override;
 

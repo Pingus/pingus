@@ -306,7 +306,16 @@ ScreenManager::process_events()
       case SDL_EVENT_JOYSTICK_BUTTON_DOWN:
       case SDL_EVENT_JOYSTICK_BUTTON_UP:
         if (event.type == SDL_EVENT_KEY_UP || event.type == SDL_EVENT_KEY_DOWN) {
-          // global event hacks
+          // Preserve raw editing keys without also activating a mapped
+          // game control. Always deliver releases to clear held controls.
+          auto const screen = screens.current();
+          if (event.key.down && screen && screen->wants_text_input() &&
+              event.key.key != SDLK_ESCAPE && event.key.key != SDLK_AC_BACK &&
+              !(event.key.key >= SDLK_F1 && event.key.key <= SDLK_F12))
+          {
+            input_controller->add_keyboard_event(event.key);
+            break;
+          }
           if (event.key.down) {
             global_event.on_button_press(event.key);
           } else {

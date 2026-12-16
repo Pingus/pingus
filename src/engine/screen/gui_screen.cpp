@@ -51,6 +51,18 @@ GUIScreen::update(float delta)
 }
 
 void
+GUIScreen::on_suspend()
+{
+  gui_manager->cancel_drag();
+}
+
+bool
+GUIScreen::wants_text_input() const
+{
+  return gui_manager->wants_text_input();
+}
+
+void
 GUIScreen::on_mouse_wheel(float x, float y)
 {
   gui_manager->on_mouse_wheel(x, y);
@@ -64,6 +76,13 @@ GUIScreen::update_input(pingus::input::Event const& event)
     on_mouse_wheel(event.wheel.x, event.wheel.y);
     return;
   }
+
+  // Focus can change earlier in this same input batch. Suppress mapped
+  // commands while editing, but let pointer clicks and Escape leave a field.
+  if (wants_text_input() && event.type == input::BUTTON_EVENT_TYPE &&
+      event.button.name != PRIMARY_BUTTON && event.button.name != SECONDARY_BUTTON &&
+      event.button.name != ESCAPE_BUTTON)
+    return;
 
   gui_manager->update(event);
 

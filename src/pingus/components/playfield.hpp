@@ -93,7 +93,7 @@ public:
   Rect get_viewport() const { return camera.viewport(); }
   Camera2D const& get_camera() const { return camera; }
   void reset_zoom(bool fit);
-  void cancel_drag();
+  void cancel_drag() override;
 
 private:
   Vector2i pointer_position() const;

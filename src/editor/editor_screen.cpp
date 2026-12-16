@@ -391,6 +391,7 @@ EditorScreen::update_input(input::Event const& event)
   switch (event.type)
   {
     case input::SCROLLER_EVENT_TYPE:
+      if (wants_text_input()) break;
       viewport->pan({static_cast<int>(event.scroll.x_delta),
                      static_cast<int>(event.scroll.y_delta)});
       break;

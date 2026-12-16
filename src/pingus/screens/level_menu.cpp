@@ -234,6 +234,7 @@ public:
       scroll.drag(pointer.y() - track.top());
   }
 
+  void cancel_drag() override { scroll.release(); }
   void on_primary_button_press(int x, int y) override
   {
     on_pointer_move(x, y);
