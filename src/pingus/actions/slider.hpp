@@ -30,6 +30,7 @@ private:
 public:
   Slider (Pingu* p);
 
+  void snapshot(Snapshot& archive) override { archive(clock, speed); }
   ActionName::Enum get_type() const override { return ActionName::SLIDER; }
 
   void update() override;

@@ -24,6 +24,7 @@
 #include "pingus/animation_clock.hpp"
 #include "pingus/animation_set.hpp"
 #include "pingus/action_name.hpp"
+#include "util/snapshot.hpp"
 #include "fwd.hpp"
 
 namespace pingus {
@@ -97,6 +98,12 @@ public:
 
   /** Checks if this action allows to be overwritten with the given new action */
   virtual bool change_allowed (ActionName::Enum /* action */) { return true; }
+
+  /** Perform one-time effects only when starting a new action. */
+  virtual void on_start() {}
+
+  /** Mutable action state. Recreate masks and other resources from the level. */
+  virtual void snapshot(Snapshot& archive) = 0;
 
   /// The "AI" of the pingu.
   virtual void update() = 0;

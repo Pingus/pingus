@@ -29,6 +29,7 @@ private:
 public:
   Jumper(Pingu*);
 
+  void snapshot(Snapshot&) override {}
   ActionName::Enum get_type() const override { return ActionName::JUMPER; }
 
   void  update() override;

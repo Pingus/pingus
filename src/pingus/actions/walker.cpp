@@ -31,6 +31,11 @@ Walker::Walker (Pingu* p) :
   walker_clock(look_animation("walker").make_directional_clock()),
   floaterlayer_clock(look_animation("floater-layer").make_directional_clock())
 {
+}
+
+void
+Walker::on_start()
+{
   // Reset the velocity
   pingu->set_velocity(glm::vec2(0, 0));
 }

@@ -32,6 +32,7 @@ private:
 public:
   Superman (Pingu*);
 
+  void snapshot(Snapshot& archive) override { archive(counter, x_pos, clock); }
   ActionName::Enum get_type() const override { return ActionName::SUPERMAN; }
 
   void update() override;

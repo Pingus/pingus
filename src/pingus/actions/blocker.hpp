@@ -30,6 +30,8 @@ private:
 public:
   Blocker (Pingu* p);
 
+  void on_start() override;
+  void snapshot(Snapshot& archive) override { archive(clock); }
   ActionName::Enum get_type() const override { return ActionName::BLOCKER; }
 
   void  update() override;

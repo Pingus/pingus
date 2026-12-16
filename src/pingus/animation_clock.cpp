@@ -3,6 +3,8 @@
 
 #include "pingus/animation_clock.hpp"
 
+#include "util/snapshot.hpp"
+
 #include <logmich/log.hpp>
 
 #include "engine/display/sprite.hpp"
@@ -73,6 +75,23 @@ AnimationClock::update()
   {
     m_frame = m_tick_count / m_frame_delay;
   }
+}
+
+void
+AnimationClock::snapshot(Snapshot& archive)
+{
+  archive.expect(m_frame_delay);
+  archive.expect(m_frame_count);
+  archive(m_loop, m_finished, m_frame, m_tick_count);
+  if (m_frame < 0 || m_frame >= m_frame_count || m_tick_count < 0 ||
+      m_tick_count > static_cast<int64_t>(m_frame_delay) * m_frame_count + kTickMillis)
+    throw std::runtime_error("Invalid animation clock in snapshot");
+}
+
+void
+DirectionalAnimationClock::snapshot(Snapshot& archive)
+{
+  archive(m_left, m_right);
 }
 
 void

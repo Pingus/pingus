@@ -37,6 +37,7 @@ public:
 
   bool change_allowed (ActionName::Enum new_action) override;
 
+  void snapshot(Snapshot& archive) override { archive(faller_clock, tumbler_clock); }
   ActionName::Enum get_type() const override { return ActionName::FALLER; }
   bool is_tumbling() const;
 

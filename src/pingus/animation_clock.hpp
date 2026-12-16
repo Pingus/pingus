@@ -10,6 +10,7 @@
 
 namespace pingus {
 
+class Snapshot;
 class Sprite;
 class SpriteDescription;
 
@@ -40,6 +41,7 @@ public:
   /** Advance the animation by one game tick */
   void update();
 
+  void snapshot(Snapshot& archive);
   void restart();
   void finish();
 
@@ -90,6 +92,8 @@ public:
   DirectionalAnimationClock(AnimationClock left, AnimationClock right) :
     m_left(left), m_right(right)
   {}
+
+  void snapshot(Snapshot& archive);
 
   AnimationClock& operator[](Direction const& dir) { return dir.is_left() ? m_left : m_right; }
   AnimationClock const& operator[](Direction const& dir) const { return dir.is_left() ? m_left : m_right; }

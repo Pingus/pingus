@@ -33,6 +33,7 @@ private:
 public:
   Boarder (Pingu* p);
 
+  void snapshot(Snapshot& archive) override { archive(x_pos, speed, clock); }
   ActionName::Enum get_type() const override { return ActionName::BOARDER; }
 
   void  update() override;

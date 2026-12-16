@@ -50,6 +50,8 @@ private:
 public:
   Basher (Pingu* p);
 
+  void on_start() override;
+  void snapshot(Snapshot& archive) override { archive(clock, basher_c, first_bash); }
   ActionName::Enum get_type() const override { return ActionName::BASHER; }
 
   void update() override;

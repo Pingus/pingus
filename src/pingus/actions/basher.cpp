@@ -40,7 +40,11 @@ Basher::Basher (Pingu* p) :
   assert(bash_radius.get_width() % 2 == 0);
 
   bash_reach = bash_radius.get_width();
+}
 
+void
+Basher::on_start()
+{
   // Start a bash even so the action will stops instantly after the
   // first bash
   bash();

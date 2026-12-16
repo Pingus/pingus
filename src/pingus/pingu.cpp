@@ -269,6 +269,7 @@ Pingu::set_action(std::shared_ptr<PinguAction> act)
   PinguBehavior& b = behavior();
   b.previous_action = b.action->get_type();
   b.action = std::move(act);
+  b.action->on_start();
 }
 
 bool

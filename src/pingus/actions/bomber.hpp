@@ -36,6 +36,7 @@ private:
 public:
   Bomber (Pingu* p);
 
+  void snapshot(Snapshot& archive) override { archive(colmap_exploded, clock); }
   ActionName::Enum get_type() const override { return ActionName::BOMBER; }
 
   bool change_allowed (ActionName::Enum /* action */) override { return false; }

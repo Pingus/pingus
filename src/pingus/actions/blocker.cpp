@@ -28,7 +28,11 @@ Blocker::Blocker(Pingu* p) :
   PinguAction(p),
   clock(look_animation("blocker").make_clock())
 {
+}
 
+void
+Blocker::on_start()
+{
   if (   rel_getpixel(0,-1)  ==  Groundtype::GP_NOTHING
          && rel_getpixel(0, -2) ==  Groundtype::GP_GROUND)
   {

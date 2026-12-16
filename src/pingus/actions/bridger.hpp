@@ -42,12 +42,17 @@ private:
   //int do_steps;
   bool block_build;
 
-  std::string name;
-
 public:
   Bridger(Pingu*);
 
   std::string get_name() const override;
+  void snapshot(Snapshot& archive) override
+  {
+    archive.enumeration(mode, B_WALKING, B_BUILDING);
+    archive(walk_clock, build_clock, bricks, block_build);
+    if (bricks < 0 || bricks > MAX_BRICKS)
+      throw std::runtime_error("Invalid brick count in snapshot");
+  }
   ActionName::Enum get_type() const override { return ActionName::BRIDGER; }
 
   void   update() override;

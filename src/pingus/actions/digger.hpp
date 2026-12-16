@@ -34,6 +34,7 @@ private:
 public:
   Digger(Pingu*);
 
+  void snapshot(Snapshot& archive) override { archive(clock, delay_count); }
   ActionName::Enum get_type() const override { return ActionName::DIGGER; }
 
   bool have_something_to_dig();

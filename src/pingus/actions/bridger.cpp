@@ -36,8 +36,7 @@ Bridger::Bridger (Pingu* p) :
   brick_l("other/brick_left"),
   brick_r("other/brick_right"),
   bricks(MAX_BRICKS),
-  block_build(false),
-  name(_("Bridger") + (" (" + strut::to_string(bricks) + ")"))
+  block_build(false)
 {
 }
 
@@ -153,7 +152,6 @@ void
 Bridger::place_a_brick()
 {
   bricks--;
-  name = _("Bridger") + std::string(" (") + strut::to_string(bricks) + ")";
 
   if (bricks < 4)
     pingus::sound::PingusSound::play_sound("ting");
@@ -184,7 +182,7 @@ Bridger::walk_one_step_up()
 std::string
 Bridger::get_name() const
 {
-  return name;
+  return _("Bridger") + std::string(" (") + strut::to_string(bricks) + ")";
 }
 
 void

@@ -32,6 +32,7 @@ private:
 public:
   LaserKill (Pingu*);
 
+  void snapshot(Snapshot& archive) override { archive(clock); }
   ActionName::Enum get_type() const override { return ActionName::LASERKILL; }
   void init (void);
 

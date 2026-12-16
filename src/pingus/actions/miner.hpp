@@ -37,6 +37,7 @@ public:
   Miner (Pingu* p);
   ~Miner() override {}
 
+  void snapshot(Snapshot& archive) override { archive(clock, delay_count); }
   ActionName::Enum get_type() const override { return ActionName::MINER; }
 
   void update() override;

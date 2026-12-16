@@ -34,6 +34,8 @@ public:
   void update() override;
   void get_look(PinguLook& look) const override;
 
+  void on_start() override;
+  void snapshot(Snapshot& archive) override { archive(walker_clock, floaterlayer_clock); }
   ActionName::Enum get_type() const override { return ActionName::WALKER; }
 
 private:

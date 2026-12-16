@@ -30,6 +30,7 @@ private:
 public:
   Exiter(Pingu*);
   void init(void);
+  void snapshot(Snapshot& archive) override { archive(clock); }
   ActionName::Enum get_type() const override { return ActionName::EXITER; }
 
   void update() override;

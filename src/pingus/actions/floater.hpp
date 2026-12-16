@@ -32,6 +32,7 @@ private:
 public:
   Floater(Pingu* p);
 
+  void snapshot(Snapshot& archive) override { archive(falling_depth, step, clock); }
   ActionName::Enum get_type() const override { return ActionName::FLOATER; }
 
   void init(void);

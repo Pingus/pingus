@@ -34,6 +34,7 @@ private:
 public:
   Waiter (Pingu*);
 
+  void snapshot(Snapshot& archive) override { archive(countdown, clock); }
   ActionName::Enum get_type() const override { return ActionName::WAITER; }
 
   void update() override;

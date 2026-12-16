@@ -30,6 +30,7 @@ private:
 public:
   Drown (Pingu* p);
 
+  void snapshot(Snapshot& archive) override { archive(clock); }
   ActionName::Enum get_type() const override { return ActionName::DROWN; }
 
   void update() override;

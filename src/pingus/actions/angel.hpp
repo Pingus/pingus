@@ -32,6 +32,7 @@ private:
 public:
   Angel (Pingu* p);
 
+  void snapshot(Snapshot& archive) override { archive(counter, x_pos, clock); }
   ActionName::Enum get_type() const override { return ActionName::ANGEL; }
 
   void  update() override;

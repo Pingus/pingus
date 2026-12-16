@@ -30,6 +30,7 @@ private:
 public:
   Splashed (Pingu*);
 
+  void snapshot(Snapshot& archive) override { archive(clock); }
   ActionName::Enum get_type() const override { return ActionName::SPLASHED; }
 
   void update() override;

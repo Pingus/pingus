@@ -33,6 +33,7 @@ private:
 public:
   Smashed (Pingu*);
 
+  void snapshot(Snapshot& archive) override { archive(sound_played, clock); }
   ActionName::Enum get_type() const override { return ActionName::SMASHED; }
 
   void update() override;
