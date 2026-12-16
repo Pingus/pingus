@@ -53,7 +53,7 @@ base directory.
 | --- | --- | --- |
 | `XDG_CONFIG_HOME` | `~/.config` | Settings in `config` |
 | `XDG_DATA_HOME` | `~/.local/share` | Progress, levels, demos, screenshots, images and themes |
-| `XDG_STATE_HOME` | `~/.local/state` | Editor playtest files in `backup/` |
+| `XDG_STATE_HOME` | `~/.local/state` | Editor playtests and recovery copies in `backup/` |
 | `XDG_CACHE_HOME` | `~/.cache` | Disposable cache |
 
 On upgrade, Pingus copies each missing data or state subdirectory from
@@ -68,6 +68,14 @@ If opening or saving fails, dismiss the error to retry. **Save** keeps
 using the last successfully opened or saved file.
 Missing or recursive prefabs prevent the new document from opening.
 Fix the reference and retry to keep the level intact.
+
+The editor checks for unsaved changes every 15 seconds and when leaving
+a document. Choose **Open → Recovery** to find timestamped copies under
+`backup/recovery/` in the state directory. Each copy is a complete level,
+including when you were editing a prefab. It opens without a save target.
+Use **Save** and choose a new filename (ending in `.prefab` for a prefab).
+Saving the original session removes its temporary copy. Copies left by
+previous sessions stay available until you remove them.
 
 
 Browsing levelsets

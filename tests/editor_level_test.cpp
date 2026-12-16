@@ -7,6 +7,7 @@
 #include <random>
 
 #include "editor/editor_level.hpp"
+#include "editor/editor_recovery.hpp"
 #include "pingus/path_manager.hpp"
 #include "util/pathname.hpp"
 #include "util/system.hpp"
@@ -75,6 +76,68 @@ TEST_F(EditorLevelTest, sibling_prefabs_are_independent)
   ASSERT_EQ(2u, level->get_objects()->size());
   EXPECT_EQ(1.0f, level->get_objects()->front()->get_pos().x());
   EXPECT_EQ(4.0f, level->get_objects()->back()->get_pos().x());
+}
+
+TEST_F(EditorLevelTest, recovery_is_a_separate_loadable_level)
+{
+  EditorLevel level;
+  EditorRecovery recovery(dir.string(), level);
+  recovery.update(20, level);
+  EXPECT_TRUE(fs::is_empty(dir));
+  level.set_levelname("Unsaved work");
+  recovery.update(14, level);
+  EXPECT_TRUE(fs::is_empty(dir));
+  recovery.update(1, level);
+  ASSERT_FALSE(fs::is_empty(dir));
+  auto const path = fs::directory_iterator(dir)->path();
+  ASSERT_TRUE(recovery.is_copy(path.string()));
+  auto restored = EditorLevel::from_level_file(Pathname(path.string(), Pathname::SYSTEM_PATH));
+  EXPECT_EQ("Unsaved work", restored->get_levelname());
+
+  level.set_author("second edit");
+  recovery.checkpoint(level);
+  EXPECT_EQ(level.serialize(), System::read_file(path.string()));
+  EXPECT_EQ(1, std::distance(fs::directory_iterator(dir), fs::directory_iterator()));
+
+  auto const destination = (dir / "saved.pingus").string();
+  level.save_level(destination);
+  recovery.saved(level, destination);
+  recovery.checkpoint(level);
+  EXPECT_FALSE(fs::exists(path));
+  EXPECT_EQ(level.serialize(), System::read_file(destination));
+}
+
+TEST_F(EditorLevelTest, recovery_keeps_interrupted_documents_separate)
+{
+  EditorLevel level;
+  {
+    EditorRecovery first(dir.string(), level);
+    level.set_author("first");
+    first.checkpoint(level);
+  }
+  EditorRecovery second(dir.string(), level);
+  level.set_author("second");
+  second.checkpoint(level);
+  EXPECT_EQ(2, std::distance(fs::directory_iterator(dir), fs::directory_iterator()));
+  level.set_author("first");
+  second.checkpoint(level);
+  ASSERT_EQ(1, std::distance(fs::directory_iterator(dir), fs::directory_iterator()));
+  EXPECT_EQ(level.serialize(), System::read_file(fs::directory_iterator(dir)->path().string()));
+}
+
+TEST_F(EditorLevelTest, failed_recovery_is_retried)
+{
+  EditorLevel level;
+  auto const folder = dir / "unavailable";
+  EditorRecovery recovery(folder.string(), level);
+  level.set_levelname("Retry");
+  EXPECT_THROW(recovery.checkpoint(level), std::system_error);
+  fs::create_directory(folder);
+  recovery.checkpoint(level);
+  ASSERT_FALSE(fs::is_empty(folder));
+  auto const copy = fs::directory_iterator(folder)->path().string();
+  recovery.saved(level, copy);
+  EXPECT_TRUE(fs::exists(copy));
 }
 
 } // namespace

@@ -212,26 +212,32 @@ EditorLevel::save_prefab(std::string const& filename)
   System::write_file(filename, out_file.str());
 }
 
+std::string
+EditorLevel::serialize() const
+{
+  std::ostringstream stream;
+  Writer writer(stream);
+  write_level(writer);
+  return stream.str();
+}
+
 void
 EditorLevel::save_level(std::string const& filename)
 {
-  // Create new file (overwrite existing file)
-  std::ostringstream out_file;
-
-  Writer fw(out_file);
-  save_level(fw);
-
-  // Write the file
-  System::write_file(filename, out_file.str());
+  sort();
+  System::write_file(filename, serialize());
 }
 
 void
 EditorLevel::save_level(Writer& fw)
 {
-  // Sort the level before saving, so that object order doesn't change
-  // after a save/load cycle (load sort() too)
   sort();
+  write_level(fw);
+}
 
+void
+EditorLevel::write_level(Writer& fw) const
+{
   // Write header
   fw.begin_object("pingus-level");
   fw.write("version", 3);

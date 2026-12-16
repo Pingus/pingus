@@ -43,6 +43,7 @@ private:
 
   Button* datadir_button;
   Button* userdir_button;
+  Button* recovery_button = nullptr;
 
   Label* pathname_label;
   Label* filename_label;

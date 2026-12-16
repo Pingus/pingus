@@ -45,6 +45,7 @@ namespace pingus::editor {
 EditorScreen::EditorScreen() :
   plf(new EditorLevel()),
   level_pathname(),
+  recovery(System::get_statedir() + "backup/recovery", *plf),
   panel(nullptr),
   viewport(nullptr),
   object_selector(nullptr),
@@ -119,6 +120,34 @@ EditorScreen::EditorScreen() :
 // Destructor
 EditorScreen::~EditorScreen()
 {
+  // Window close also reaches here, bypassing the editor buttons.
+  try
+  {
+    recovery.checkpoint(*plf);
+  }
+  catch (std::exception const& err)
+  {
+    log_error("Cannot write editor recovery copy: {}", err.what());
+  }
+}
+
+void
+EditorScreen::update(float delta)
+{
+  GUIScreen::update(delta);
+  // A second modal would take the active prompt's input grab.
+  if (m_error_msgbox->is_visible() || m_overwrite_msgbox->is_visible() || m_level_new_msgbox->is_visible())
+    return;
+  try
+  {
+    recovery.update(delta, *plf);
+  }
+  catch (std::exception const& err)
+  {
+    if (!recovery_error)
+      show_file_error(_("Could not save recovery copy"), err);
+    recovery_error = true;
+  }
 }
 
 void
@@ -131,6 +160,15 @@ EditorScreen::on_startup()
 void
 EditorScreen::close_screen()
 {
+  try
+  {
+    recovery.checkpoint(*plf);
+  }
+  catch (std::exception const& err)
+  {
+    show_file_error(_("Could not save recovery copy"), err);
+    return;
+  }
   ScreenManager::instance()->pop_screen();
 }
 
@@ -203,6 +241,8 @@ EditorScreen::save(Pathname const& file)
     else
       plf->save_level(filename);
 
+    recovery.saved(*plf, filename);
+    recovery_error = false;
     level_pathname = file;
     file_save_dialog->hide();
   }
@@ -215,6 +255,9 @@ EditorScreen::save(Pathname const& file)
 void
 EditorScreen::set_level(std::unique_ptr<EditorLevel> level)
 {
+  recovery.checkpoint(*plf);
+  recovery = EditorRecovery(recovery.directory(), *level);
+  recovery_error = false;
   viewport->clear_selection();
 
   plf = std::move(level);
@@ -230,12 +273,13 @@ EditorScreen::load(Pathname const& file)
 {
   try
   {
+    bool const recovered = recovery.is_copy(file.get_sys_path());
     if (System::get_file_extension(file.get_sys_path()) == "prefab")
       set_level(EditorLevel::from_prefab_file(file));
     else
       set_level(EditorLevel::from_level_file(file));
 
-    level_pathname = file;
+    level_pathname = recovered ? Pathname() : file;
     file_load_dialog->hide();
   }
   catch (std::exception const& err)
@@ -359,9 +403,15 @@ EditorScreen::update_input(input::Event const& event)
 void
 EditorScreen::level_new_without_confirm()
 {
-  // FIXME: dialogs don't update
-  level_pathname = Pathname();
-  set_level(std::unique_ptr<EditorLevel>(new EditorLevel));
+  try
+  {
+    set_level(std::make_unique<EditorLevel>());
+    level_pathname = Pathname();
+  }
+  catch (std::exception const& err)
+  {
+    show_file_error(_("Could not save recovery copy"), err);
+  }
 }
 
 void
@@ -545,7 +595,7 @@ EditorScreen::toggle_level_properties()
 void
 EditorScreen::exit()
 {
-  ScreenManager::instance()->pop_screen();
+  close_screen();
 }
 
 void

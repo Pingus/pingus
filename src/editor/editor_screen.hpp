@@ -22,6 +22,7 @@
 
 #include "editor/file_dialog.hpp"
 #include "editor/editor_level.hpp"
+#include "editor/editor_recovery.hpp"
 #include "engine/screen/gui_screen.hpp"
 #include "util/pathname.hpp"
 
@@ -49,6 +50,8 @@ class EditorScreen : public GUIScreen
 private:
   std::unique_ptr<EditorLevel> plf;
   Pathname level_pathname;
+  EditorRecovery recovery;
+  bool recovery_error = false;
 
   Panel* panel;
   Viewport*   viewport;
@@ -92,6 +95,9 @@ public:
 
   /** Update the GUI objects */
   void update_input(input::Event const& event) override;
+  void update(float delta) override;
+
+  std::string const& recovery_directory() const { return recovery.directory(); }
 
   /** Return the gui_manager */
   gui::GUIManager* get_gui_manager() const { return gui_manager.get(); }

@@ -19,7 +19,7 @@ to check against the current tree. Many predate SDL3 and the
   let the author retry.
   [#72](https://github.com/Pingus/pingus/issues/72),
   [#168](https://github.com/Pingus/pingus/issues/168)
-- [ ] Add recovery copies for unsaved edits.
+- [x] Add recovery copies for unsaved edits.
 - [x] Report missing prefabs and invalid level references without leaving
   the editor or losing the current document.
   [#104](https://github.com/Pingus/pingus/issues/104)

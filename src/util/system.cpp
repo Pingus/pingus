@@ -537,6 +537,7 @@ UserDirectories::create(std::string const& userdir)
   for (auto const* name : {"levels", "themes", "savegames", "images", "demos", "screenshots"})
     prepare(dirs.data, name);
   prepare(dirs.state, "backup");
+  System::create_dir(dirs.state + "backup/recovery");
   System::create_dir(dirs.data + "levels/dist");
   return dirs;
 }

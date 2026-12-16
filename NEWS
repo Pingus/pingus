@@ -1,5 +1,7 @@
 Pingus 0.8.0 (unreleased)
 =========================
+* Recover unsaved work from Open → Recovery in the editor. Pingus
+  checks for changes every 15 seconds and when leaving a document.
 * The editor reports missing and recursive prefab references instead of
   silently dropping objects from a level.
 * The editor asks before replacing files in Save As. Failed saves and

@@ -66,6 +66,14 @@ FileDialog::FileDialog(EditorScreen* editor_, Rect const& rect_, Mode mode_) :
   userdir_button = create<Button>(Rect(geom::ipoint(4 + 110, rect.height() - 4 - 30),
                                        Size(100, 30)), _("Userdir"));
 
+  if (mode == LOAD)
+  {
+    recovery_button = create<Button>(Rect(), _("Recovery"));
+    recovery_button->on_click.connect([this] {
+      set_directory(editor->recovery_directory());
+    });
+  }
+
   open_button = create<Button>(Rect(geom::ipoint(rect.width() - 104, rect.height() - 4 - 30),
                                     Size(100, 30)), mode == LOAD ? _("Open") : _("Save"));
 
@@ -133,11 +141,12 @@ FileDialog::set_directory(std::string const& pathname_)
 {
   std::string pathname = System::realpath(pathname_);
 
-  if (pathname != file_list->get_direction())
+  // Refresh even on a repeated visit. A new copy may have appeared.
+  bool const changed = pathname != file_list->get_direction();
+  file_list->set_directory(pathname);
+  update_button_state();
+  if (changed)
   {
-    file_list->set_directory(pathname);
-    update_button_state();
-
     filename_inputbox->set_text("");
     if (pathname == "/")
     {
@@ -213,6 +222,8 @@ FileDialog::update_layout()
 
   datadir_button->set_rect(Rect(geom::ipoint(4, rect.height() - 4 - 30), Size(100, 30)));
   userdir_button->set_rect(Rect(geom::ipoint(4 + 110, rect.height() - 4 - 30), Size(100, 30)));
+  if (recovery_button)
+    recovery_button->set_rect(Rect(geom::ipoint(4 + 220, rect.height() - 4 - 30), Size(100, 30)));
 }
 
 void

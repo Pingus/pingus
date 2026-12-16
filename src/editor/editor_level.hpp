@@ -47,7 +47,8 @@ public:
   EditorLevel();
   ~EditorLevel();
 
-  /** Save the level to a file.  Returns true if successful */
+  /** Serialize in current editor order without mutating the document. */
+  std::string serialize() const;
   void save_level(Writer& writer);
   void save_level(std::string const& filename);
   void save_prefab(std::string const& filename);
@@ -93,6 +94,7 @@ public:
   LevelObjPtr object_at (int x, int y);
 
 private:
+  void write_level(Writer& writer) const;
   std::unique_ptr<LevelImpl> impl;
 
 private:
