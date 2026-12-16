@@ -160,25 +160,15 @@ FileDialog::on_cancel()
 void
 FileDialog::on_open()
 {
-  if (!filename_inputbox->get_text().empty())
-  {
-    if (mode == LOAD)
-    {
-      Pathname file(Pathname::join(pathname_inputbox->get_text(), filename_inputbox->get_text()),
-                    Pathname::SYSTEM_PATH);
-      log_info("Open: {}", (file));
-      editor->load(file);
-      hide();
-    }
-    else if (mode == SAVE)
-    {
-      Pathname file(Pathname::join(pathname_inputbox->get_text(), filename_inputbox->get_text()),
-                    Pathname::SYSTEM_PATH);
-      log_info("Save: {}", (file));
-      editor->save(file);
-      hide();
-    }
-  }
+  if (!is_visible() || filename_inputbox->get_text().empty())
+    return;
+
+  Pathname file(Pathname::join(pathname_inputbox->get_text(), filename_inputbox->get_text()),
+                Pathname::SYSTEM_PATH);
+  if (mode == LOAD)
+    editor->load(file);
+  else
+    editor->save_as(file);
 }
 
 void

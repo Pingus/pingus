@@ -18,6 +18,8 @@
 #ifndef HEADER_PINGUS_EDITOR_EDITOR_SCREEN_HPP
 #define HEADER_PINGUS_EDITOR_EDITOR_SCREEN_HPP
 
+#include <exception>
+
 #include "editor/file_dialog.hpp"
 #include "editor/editor_level.hpp"
 #include "engine/screen/gui_screen.hpp"
@@ -60,8 +62,13 @@ private:
   FileDialog*       file_save_dialog;
 
   MessageBox* m_level_new_msgbox;
-
+  MessageBox* m_overwrite_msgbox;
+  MessageBox* m_error_msgbox;
+  Pathname m_pending_save;
   bool show_help;
+
+  void save(Pathname const& file);
+  void show_file_error(std::string const& title, std::exception const& error);
 
 public:
   /** Default constructor */
@@ -104,8 +111,8 @@ public:
   /** Closes the file dialog box */
   void cancel();
 
-  /** Saves the currently loaded level */
-  void save(Pathname const& file);
+  /** Confirm replacement before saving under a chosen filename. */
+  void save_as(Pathname const& file);
 
   /** Load a new level */
   void load(Pathname const& file);

@@ -633,6 +633,11 @@
       currently not be edited with the editor.
     </para>
     <para>
+      Save As asks before replacing an existing level or prefab.
+      Press Escape to dismiss a prompt or file dialog. After an error,
+      Save still uses the last successfully opened or saved file.
+    </para>
+    <para>
       All Pingus data files, except the sound and images, are raw text
       files and can be edited in a text editor if the editor isn't
       sufficient.

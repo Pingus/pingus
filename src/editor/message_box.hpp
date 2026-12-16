@@ -35,6 +35,8 @@ private:
 public:
   MessageBox(Rect const& rect);
 
+  void show() override;
+  void hide() override;
   void draw_background(DrawingContext& gc) override;
   void update_layout() override;
 

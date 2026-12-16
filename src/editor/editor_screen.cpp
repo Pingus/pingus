@@ -55,6 +55,9 @@ EditorScreen::EditorScreen() :
   file_load_dialog(),
   file_save_dialog(),
   m_level_new_msgbox(),
+  m_overwrite_msgbox(),
+  m_error_msgbox(),
+  m_pending_save(),
   show_help(false)
 {
   // Create the viewport for the images and data
@@ -94,19 +97,18 @@ EditorScreen::EditorScreen() :
                                                      FileDialog::SAVE);
   file_save_dialog->hide();
 
-  {
-    Size msg_size(600, 160);
+  m_level_new_msgbox = gui_manager->create<MessageBox>(Rect());
+  m_level_new_msgbox->set_title(_("Create new level"));
+  m_level_new_msgbox->set_text(_("Replace current level with an empty new one?"));
+  m_level_new_msgbox->set_ok_text(_("Replace"));
+  m_level_new_msgbox->on_ok.connect(std::bind(&EditorScreen::level_new_without_confirm, this));
 
-    m_level_new_msgbox = gui_manager->create<MessageBox>(Rect(geom::ipoint((Display::get_width() - msg_size.width())/2,
-                                                                       (Display::get_height() - msg_size.height())/2),
-                                                              msg_size));
-    m_level_new_msgbox->set_title("Create new level");
-    m_level_new_msgbox->set_text("Replace current level with an empty new one?");
-    m_level_new_msgbox->set_ok_text("Replace");
-    m_level_new_msgbox->on_ok.connect(std::bind(&EditorScreen::level_new_without_confirm, this));
+  m_overwrite_msgbox = gui_manager->create<MessageBox>(Rect());
+  m_overwrite_msgbox->set_title(_("Replace existing file?"));
+  m_overwrite_msgbox->set_ok_text(_("Replace"));
+  m_overwrite_msgbox->on_ok.connect([this] { save(m_pending_save); });
 
-    m_level_new_msgbox->hide();
-  }
+  m_error_msgbox = gui_manager->create<MessageBox>(Rect());
 
   viewport->selection_changed.connect(std::bind(&ObjectProperties::set_objects, object_properties, std::placeholders::_1));
   viewport->refresh();
@@ -136,7 +138,21 @@ EditorScreen::close_screen()
 void
 EditorScreen::on_escape_press()
 {
-  close_screen();
+  for (auto* box : {m_error_msgbox, m_overwrite_msgbox, m_level_new_msgbox})
+  {
+    if (box->is_visible())
+    {
+      box->on_cancel_button();
+      return;
+    }
+  }
+
+  if (file_save_dialog->is_visible())
+    file_save_dialog->hide();
+  else if (file_load_dialog->is_visible())
+    file_load_dialog->hide();
+  else
+    close_screen();
 }
 
 void
@@ -151,35 +167,48 @@ EditorScreen::on_action_down_press()
   object_selector->scroll_down();
 }
 
-// Save the current level
+void
+EditorScreen::show_file_error(std::string const& title, std::exception const& error)
+{
+  log_error("{}: {}", title, error.what());
+  m_error_msgbox->set_title(title);
+  m_error_msgbox->set_text(error.what());
+  m_error_msgbox->show();
+}
+
+void
+EditorScreen::save_as(Pathname const& file)
+{
+  if (file.exist())
+  {
+    m_pending_save = file;
+    m_overwrite_msgbox->set_text(System::basename(file.get_sys_path()));
+    m_overwrite_msgbox->show();
+  }
+  else
+  {
+    save(file);
+  }
+}
+
 void
 EditorScreen::save(Pathname const& file)
 {
   try
   {
-    std::string filename = file.get_sys_path();
-
+    auto const filename = file.get_sys_path();
+    log_info("Save to: {}", file.str());
     if (System::get_file_extension(filename) == "prefab")
-    {
-      level_pathname = file;
-      log_info("Save to: {}", file.str());
       plf->save_prefab(filename);
-    }
     else
-    {
-      level_pathname = file;
-      log_info("Save to: {}", file.str());
       plf->save_level(filename);
-    }
+
+    level_pathname = file;
+    file_save_dialog->hide();
   }
-  catch(std::exception const& err)
+  catch (std::exception const& err)
   {
-    Size msg_size(600, 160);
-    auto* msgbox = gui_manager->create<MessageBox>(Rect(geom::ipoint((Display::get_width() - msg_size.width())/2,
-                                                                (Display::get_height() - msg_size.height())/2),
-                                                       msg_size));
-    msgbox->set_title("Error: level saving failed");
-    msgbox->set_text(err.what());
+    show_file_error(_("Could not save file"), err);
   }
 }
 
@@ -201,23 +230,17 @@ EditorScreen::load(Pathname const& file)
 {
   try
   {
-    std::string filename = file.get_sys_path();
-
-    if (System::get_file_extension(filename) == "prefab")
-    {
-      level_pathname = file;
-      set_level(EditorLevel::from_prefab_file(level_pathname));
-    }
+    if (System::get_file_extension(file.get_sys_path()) == "prefab")
+      set_level(EditorLevel::from_prefab_file(file));
     else
-    {
-      level_pathname = file;
-      set_level(EditorLevel::from_level_file(level_pathname));
-    }
+      set_level(EditorLevel::from_level_file(file));
+
+    level_pathname = file;
+    file_load_dialog->hide();
   }
-  catch(std::exception const& err)
+  catch (std::exception const& err)
   {
-    // FIXME: show a MessageBox
-    log_error("{}", err.what());
+    show_file_error(_("Could not open file"), err);
   }
 }
 
@@ -382,9 +405,16 @@ void
 EditorScreen::level_play()
 {
   Pathname tmp(System::get_statedir() + "backup/editortmpfile.pingus", Pathname::SYSTEM_PATH);
-  plf->save_level(tmp.get_sys_path());
-  PingusLevel level(tmp);
-  ScreenManager::instance()->push_screen(std::make_shared<GameSession>(level, false));
+  try
+  {
+    plf->save_level(tmp.get_sys_path());
+    PingusLevel level(tmp);
+    ScreenManager::instance()->push_screen(std::make_shared<GameSession>(level, false));
+  }
+  catch (std::exception const& err)
+  {
+    show_file_error(_("Could not play level"), err);
+  }
 }
 
 void
@@ -553,20 +583,18 @@ EditorScreen::update_layout()
                                                          size_.height() - 100)));
   file_save_dialog->set_rect(Rect(geom::ipoint(50, 50), Size(size_.width()  - 100,
                                                          size_.height() - 100)));
+
+  Size const box_size(600, 160);
+  geom::ipoint const pos((size_.width() - box_size.width()) / 2,
+                         (size_.height() - box_size.height()) / 2);
+  for (auto* box : {m_level_new_msgbox, m_overwrite_msgbox, m_error_msgbox})
+    box->set_rect(Rect(pos, box_size));
 }
 
 void
 EditorScreen::resize(Size const& size_)
 {
   gui_manager->set_rect(Rect(geom::ipoint(0, 0), size_));
-
-  {
-    Size msg_size(600, 160);
-    m_level_new_msgbox->set_rect(Rect(geom::ipoint((Display::get_width()  - msg_size.width())/2,
-                                               (Display::get_height() - msg_size.height())/2),
-                                      msg_size));
-  }
-
   update_layout();
 }
 

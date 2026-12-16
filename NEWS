@@ -1,5 +1,7 @@
 Pingus 0.8.0 (unreleased)
 =========================
+* The editor asks before replacing files in Save As. Failed saves and
+  loads keep the previous filename and let you retry.
 * Saving a level, progress or settings now checks for incomplete writes
   before replacing the previous file, including on Windows.
 * Linux desktops now use separate XDG directories for settings, data,

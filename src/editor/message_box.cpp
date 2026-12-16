@@ -32,6 +32,7 @@ MessageBox::MessageBox(Rect const& rect_) :
   m_text(),
   on_ok()
 {
+  GroupComponent::hide();
   m_cancel_button = create<Button>(Rect(geom::ipoint(rect.width() - 4 - 210, rect.height() - 4 - 30),
                                         Size(100, 30)), _("Cancel"));
   m_ok_button = create<Button>(Rect(geom::ipoint(rect.width() - 4 - 100, rect.height() - 4 - 30),
@@ -39,6 +40,20 @@ MessageBox::MessageBox(Rect const& rect_) :
 
   m_ok_button->on_click.connect(std::bind(&MessageBox::on_ok_button, this));
   m_cancel_button->on_click.connect(std::bind(&MessageBox::on_cancel_button, this));
+}
+
+void
+MessageBox::show()
+{
+  GroupComponent::show();
+  gui::Component::grab();
+}
+
+void
+MessageBox::hide()
+{
+  gui::Component::ungrab();
+  GroupComponent::hide();
 }
 
 void

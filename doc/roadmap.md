@@ -13,11 +13,13 @@ to check against the current tree. Many predate SDL3 and the
   [#175](https://github.com/Pingus/pingus/issues/175)
 - [x] Replace files atomically, report write and close failures, and retain
   the original on failure.
-- [ ] Verify replacement and failure handling on Windows.
-- [ ] Confirm replacements in Save As, keep the old filename on failure and
-  let the author retry. Add recovery copies for unsaved edits separately.
+- [x] Cross-build the Windows writer and test replacement and failure
+  handling under Wine.
+- [x] Confirm replacements in Save As, keep the old filename on failure and
+  let the author retry.
   [#72](https://github.com/Pingus/pingus/issues/72),
   [#168](https://github.com/Pingus/pingus/issues/168)
+- [ ] Add recovery copies for unsaved edits.
 - [ ] Report missing prefabs and invalid level references without leaving
   the editor or losing the current document.
   [#104](https://github.com/Pingus/pingus/issues/104)
