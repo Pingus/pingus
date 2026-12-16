@@ -11,8 +11,9 @@ to check against the current tree. Many predate SDL3 and the
   cache on XDG desktops. Preserve 0.8 profiles and portable `--userdir`
   installations. Clearing the cache must never lose a level or progress.
   [#175](https://github.com/Pingus/pingus/issues/175)
-- [ ] Replace files atomically, report write and close failures, and retain
-  the original on failure. Exercise both Windows and POSIX paths.
+- [x] Replace files atomically, report write and close failures, and retain
+  the original on failure.
+- [ ] Verify replacement and failure handling on Windows.
 - [ ] Confirm replacements in Save As, keep the old filename on failure and
   let the author retry. Add recovery copies for unsaved edits separately.
   [#72](https://github.com/Pingus/pingus/issues/72),

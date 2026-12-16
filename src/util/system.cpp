@@ -21,6 +21,10 @@
 #endif
 
 #include <algorithm>
+#include <atomic>
+#include <cerrno>
+#include <fcntl.h>
+#include <system_error>
 #include <set>
 #include <filesystem>
 #include <fstream>
@@ -37,11 +41,9 @@
 
 #ifndef _WIN32
 #  include <dirent.h>
-#  include <fcntl.h>
 #  include <sys/stat.h>
 #  include <sys/types.h>
 #  include <unistd.h>
-#  include <errno.h>
 #  if !defined(__APPLE__) && !defined(__EMSCRIPTEN__) && !defined(ANDROID) && !defined(PINGUS_NO_XDGCPP)
 #    include <xdg.h>
 #    define PINGUS_XDG_PROFILE
@@ -874,54 +876,101 @@ System::normalize_path(std::string const& path)
   }
 }
 
+namespace {
+
+// Open exclusively in the destination directory. A stale temporary file
+// from an interrupted save must never be truncated or followed as a link.
+int open_temporary_file(std::filesystem::path const& target, std::filesystem::path& temporary)
+{
+  static std::atomic<unsigned int> sequence{0};
+#ifdef _WIN32
+  auto const pid = GetCurrentProcessId();
+#else
+  auto const pid = getpid();
+  struct stat st{};
+  mode_t const mode = stat(target.c_str(), &st) == 0 ? st.st_mode & 0777 : 0666;
+#endif
+
+  for (int attempt = 0; attempt < 100; ++attempt)
+  {
+    temporary = target.parent_path() / (".pingus-" + std::to_string(pid) + "-" +
+                                        std::to_string(sequence++) + ".tmp");
+    if (temporary == target)
+      continue;
+
+#ifdef _WIN32
+    int const fd = _wopen(temporary.c_str(), _O_WRONLY | _O_CREAT | _O_EXCL | _O_BINARY,
+                          _S_IREAD | _S_IWRITE);
+#else
+    int const fd = open(temporary.c_str(), O_WRONLY | O_CREAT | O_EXCL, mode);
+#endif
+    if (fd >= 0)
+      return fd;
+    if (errno != EEXIST)
+      throw std::system_error(errno, std::generic_category(), target.string());
+  }
+  raise_error("Cannot allocate a temporary file for " << target);
+}
+
+// Always close the descriptor, preserving the first error. A successful
+// write can be short and a delayed write error can surface only at close.
+int write_and_close(int fd, std::string const& content)
+{
+  int error = 0;
+  size_t offset = 0;
+  while (offset < content.size())
+  {
+    auto const size = static_cast<unsigned int>(std::min<size_t>(content.size() - offset, 1024 * 1024));
+#ifdef _WIN32
+    auto const count = _write(fd, content.data() + offset, size);
+#else
+    auto const count = write(fd, content.data() + offset, size);
+#endif
+    if (count < 0 && errno == EINTR)
+      continue;
+    if (count <= 0)
+    {
+      error = count == 0 ? EIO : errno;
+      break;
+    }
+    offset += static_cast<size_t>(count);
+  }
+#ifdef _WIN32
+  int const result = _close(fd);
+#else
+  int const result = close(fd);
+#endif
+  return error ? error : (result < 0 ? errno : 0);
+}
+
+} // namespace
+
 void
 System::write_file(std::string const& filename, std::string const& content)
 {
   log_debug("writing {}", filename);
-
-#ifdef WIN32
-  // FIXME: not save
-  std::ofstream out(filename);
-  out.write(content.data(), content.size());
+  std::filesystem::path const target(filename);
+  std::filesystem::path temporary;
+  int const fd = open_temporary_file(target, temporary);
+  std::error_code error(write_and_close(fd, content), std::generic_category());
+  if (!error)
+  {
+#ifdef _WIN32
+    if (!MoveFileExW(temporary.c_str(), target.c_str(), MOVEFILE_REPLACE_EXISTING))
+      error = std::error_code(static_cast<int>(GetLastError()), std::system_category());
 #else
-  // build the filename: "/home/foo/outfile.pngXXXXXX"
-  std::string tmpfile_str = filename + "XXXXXX";
-  std::vector<char> tmpfile(tmpfile_str.begin(), tmpfile_str.end());
-  tmpfile.push_back('\0');
-
-  // create a temporary file
-  mode_t old_mask = umask(S_IRWXO | S_IRWXG);
-  int fd = mkstemp(tmpfile.data());
-  umask(old_mask);
-  if (fd < 0)
-  {
-    raise_exception(std::runtime_error, tmpfile.data() << ": " << strerror(errno));
-  }
-
-  // write the data to the temporary file
-  if (write(fd, content.data(), content.size()) < 0)
-  {
-    raise_exception(std::runtime_error, tmpfile.data() << ": " << strerror(errno));
-  }
-
-  if (close(fd) < 0)
-  {
-    raise_exception(std::runtime_error, tmpfile.data() << ": " << strerror(errno));
-  }
-
-  // rename the temporary file to it's final location
-  if (rename(tmpfile.data(), filename.c_str()) < 0)
-  {
-    raise_exception(std::runtime_error, tmpfile.data() << ": " << strerror(errno));
-  }
-
-  // adjust permissions to normal default permissions, as mkstemp
-  // might not honor umask
-  if (chmod(filename.c_str(), ~old_mask & 0666) < 0)
-  {
-    raise_exception(std::runtime_error, tmpfile.data() << ": " << strerror(errno));
-  }
+    std::filesystem::rename(temporary, target, error);
 #endif
+  }
+
+  if (error)
+  {
+    std::error_code cleanup;
+    std::filesystem::remove(temporary, cleanup);
+    if (cleanup)
+      log_warn("Cannot remove {}: {}", temporary.string(), cleanup.message());
+    throw std::system_error(error, filename);
+  }
 }
 
 std::string

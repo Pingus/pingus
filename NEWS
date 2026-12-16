@@ -1,5 +1,7 @@
 Pingus 0.8.0 (unreleased)
 =========================
+* Saving a level, progress or settings now checks for incomplete writes
+  before replacing the previous file, including on Windows.
 * Linux desktops now use separate XDG directories for settings, data,
   state and cache. Existing 0.8 data is copied into missing directories.
   --userdir still keeps the entire profile together.

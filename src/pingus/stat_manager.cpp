@@ -48,7 +48,7 @@ StatManager::StatManager(std::string const& arg_filename)
 
 StatManager::~StatManager()
 {
-  flush();
+  // Setters flush immediately. Do not retry failed writes during unwinding.
   instance_ = nullptr;
 }
 
