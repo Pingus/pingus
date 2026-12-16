@@ -21,8 +21,12 @@ result/bin/pingus-community installed
 result/bin/pingus-community play "$event_id"
 ```
 
-Browsing requires no key. Each result includes a full event ID and the
-signing public key. Preview prints the path to a locally generated PNG
+Browsing requires no personal key. If a relay requires authentication
+for public reads, the client answers its NIP-42 challenge with a fresh
+key for that connection. It discards this key and cannot use it to
+publish a level. Relays that only allow specific accounts can still
+deny access. Each result includes a full event ID and the signing
+public key. Preview prints the path to a locally generated PNG
 terrain overview. The yellow dots mark entrances and green dots mark
 exits. It omits animations, decorations and trap effects.
 
@@ -45,6 +49,21 @@ from those admins, including when the original relay is unreachable.
 Possible moves and forks are reported without following them. Choose
 the other URL explicitly to start using it. No directory is contacted
 unless you name one.
+
+Some relays omit their own signing key from their NIP-11 document.
+If you have independently verified the public key used to sign group
+metadata, pass it explicitly as 64 lowercase hexadecimal digits.
+
+```sh
+result/bin/pingus-community groups "$relay" --relay-key "$public_key"
+result/bin/pingus-community browse "$relay" "$group" --relay-key "$public_key"
+```
+
+The option applies only to the primary relay. A successful group lookup
+pins the key for subsequent requests to that group, including `--also`.
+The supplied key must agree with any saved key and advertised `self`.
+The NIP-11 `pubkey` field identifies the administrator. The client never
+automatically trusts that field for group signatures.
 
 ## Share a level
 
@@ -82,7 +101,7 @@ format is experimental. Use dedicated groups to avoid sending large
 payloads into ordinary chat.
 
 The client checks the relay's [NIP-11](https://github.com/nostr-protocol/nips/blob/master/11.md)
-`self` key over HTTPS, verifies event IDs and Schnorr signatures, and
+`self` key over HTTPS when supplied, verifies event IDs and Schnorr signatures, and
 checks the relay's group metadata, supported kinds and size limits. A
 restricted group requires a signed member list including the author.
 Publication includes up to three recent non-self references from the
@@ -127,8 +146,14 @@ A read-only `browse` on Pyramid verified the group metadata and saved
 the relay identity in a temporary profile. The level filter returned
 zero results. This checks discovery and filtering on two deployments
 of one implementation. The [groups-relay](https://github.com/max21dev/groups-relay)
-public endpoint failed its TLS handshake. Testing another implementation
-and exchanging levels with a consenting public group remain open.
+public endpoint failed its TLS handshake.
+
+The [Obelisk](https://obelisk.ar/guides/web-of-trust) relays advertised
+`groups_relay` 0.1.0 without a `self` field. On `public.obelisk.ar`
+a disposable read identity completed authentication, then the relay
+denied the subscription because it requires an approved key. No group
+key was saved. Successful discovery on a second implementation and
+exchanging levels with a consenting public group remain open.
 
 Curated lists should refer to signed event IDs and retain relay context.
 Ratings and comments need group moderation and filtering before display.

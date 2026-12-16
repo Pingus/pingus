@@ -9,6 +9,7 @@ import secrets
 from contextlib import asynccontextmanager
 from urllib.parse import urlsplit
 
+from coincurve import PrivateKey
 from websockets.asyncio.client import connect
 
 from level import require
@@ -38,8 +39,7 @@ def information(url, tls):
         require(len(body) <= MAX_MESSAGE, "Oversized relay information")
         info = decode(body.decode("utf-8"))
         require(isinstance(info, dict) and isinstance(info.get("supported_nips"), list)
-                and 29 in info["supported_nips"] and isinstance(info.get("self"), str)
-                and HEX.fullmatch(info["self"]), "Expected NIP-29 and a NIP-11 self key")
+                and 29 in info["supported_nips"], "Relay does not advertise NIP-29")
         require(isinstance(info.get("limitation", {}), dict), "Invalid relay limits")
         return info
     finally:
@@ -57,18 +57,23 @@ async def open_relay(url, key=None, tls=None, pinned=None):
     url = normalize(url)
     async with asyncio.timeout(30):
         info = await asyncio.to_thread(information, url, tls)
-        require(pinned is None or pinned == info["self"], "Relay identity changed")
+        # NIP-11 pubkey identifies the administrator. It cannot authorize
+        # group metadata on behalf of a relay that omits its self key.
+        identity = info.get("self", pinned)
+        require(isinstance(identity, str) and HEX.fullmatch(identity),
+                "Missing or invalid NIP-11 self key. For an omitted key, supply a verified --relay-key")
+        require(pinned is None or pinned == identity, "Relay identity changed")
         async with DirectConnection(url, ssl=tls or True, proxy=None, max_size=MAX_MESSAGE,
                                     compression=None, open_timeout=8, close_timeout=2) as socket:
-            yield Relay(url, socket, info, key)
+            yield Relay(url, socket, identity, info.get("limitation", {}), key)
 
 
 class Relay:
-    def __init__(self, url, socket, info, key=None):
+    def __init__(self, url, socket, identity, limits, key=None):
         self.url = url
         self.socket = socket
-        self.identity = info["self"]
-        self.limits = info.get("limitation", {})
+        self.identity = identity
+        self.limits = limits
         self.key = key
         self.challenge = None
         self.authenticated = False
@@ -116,8 +121,11 @@ class Relay:
                 raise ValueError(f"Relay rejected {verb}: {ascii(message[3])[:256]}")
 
     async def authenticate(self):
-        require(self.key and self.challenge, "Relay requires an account and a NIP-42 challenge")
-        event = sign(self.key, 22242, [["relay", self.url], ["challenge", self.challenge]])
+        require(self.challenge, "Relay requested authentication without a NIP-42 challenge")
+        # Some public groups require an authenticated socket even for REQ.
+        # Keep a disposable read identity separate from the publishing key.
+        event = sign(self.key or PrivateKey(), 22242,
+                     [["relay", self.url], ["challenge", self.challenge]])
         await self.acknowledge("AUTH", event)
         self.authenticated = True
 

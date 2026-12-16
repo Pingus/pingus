@@ -79,9 +79,12 @@ class TestRelay:
     def __init__(self, member):
         self.key = PrivateKey()
         self.identity = self.key.public_key_xonly.format().hex()
+        self.advertise_self = True
         self.limits = {}
         self.reject = False
         self.auths = 0
+        self.require_read_auth = False
+        self.authors = set()
         self.events = [
             sign(self.key, 39000, [["d", GROUP], ["restricted"], ["supported_kinds", "9"]]),
             sign(self.key, 39001, [["d", GROUP], ["p", member]]),
@@ -91,7 +94,9 @@ class TestRelay:
 
     def information(self, connection, request):
         if request.headers.get("Accept") == "application/nostr+json":
-            info = {"self": self.identity, "supported_nips": [29, 42], "limitation": self.limits}
+            info = {"pubkey": self.identity, "supported_nips": [29, 42], "limitation": self.limits}
+            if self.advertise_self:
+                info["self"] = self.identity
             return connection.respond(200, encode(info))
 
     async def handle(self, socket):
@@ -100,6 +105,9 @@ class TestRelay:
         async for message in socket:
             verb, payload, *_ = decode(message)
             if verb == "REQ":
+                if self.require_read_auth and not authenticated:
+                    await socket.send(encode(["CLOSED", payload, "auth-required: authenticate first"]))
+                    continue
                 for event in self.events:
                     await socket.send(encode(["EVENT", payload, event]))
                 await socket.send(encode(["EOSE", payload]))
@@ -107,6 +115,7 @@ class TestRelay:
                 if (verified(payload) and payload["kind"] == 22242 and one(payload, "relay") == self.url
                         and one(payload, "challenge") == "challenge"):
                     authenticated = payload["pubkey"]
+                    self.authors.add(authenticated)
                     self.auths += 1
                 await socket.send(encode(["OK", payload["id"], bool(authenticated), ""]))
             elif verb == "EVENT":
@@ -167,6 +176,37 @@ class RelayTests(unittest.IsolatedAsyncioTestCase):
         with contextlib.redirect_stdout(output):
             await migration_hints(self.library, self.a.url, GROUP, [self.b.url], tls=self.tls)
         self.assertEqual(decode(output.getvalue())["possible_move_or_fork"], self.b.url)
+
+    async def test_read_auth_uses_a_fresh_identity_per_connection(self):
+        self.a.require_read_auth = True
+        for _ in range(2):
+            async with open_relay(self.a.url, tls=self.tls) as relay:
+                await relay.metadata(GROUP)
+                self.assertEqual(await relay.levels(GROUP), [])
+                with self.assertRaisesRegex(ValueError, "Missing signing key"):
+                    await relay.publish(GROUP, self.level, "medium", [])
+        self.assertEqual(self.a.auths, 2)
+        self.assertEqual(len(self.a.authors), 2)
+        self.assertNotIn(self.key.public_key_xonly.format().hex(), self.a.authors)
+        self.assertEqual(len(self.a.events), 6)
+
+    async def test_missing_self_requires_a_trusted_key(self):
+        self.a.advertise_self = False
+        url = self.a.url
+        with self.assertRaisesRegex(ValueError, "self key"):
+            async with open_relay(url, tls=self.tls):
+                self.fail("An administrator key alone cannot identify the relay")
+        async with open_relay(url, tls=self.tls, pinned=self.b.identity) as relay:
+            with self.assertRaisesRegex(ValueError, "No relay-signed"):
+                await relay.metadata(GROUP)
+        async with open_relay(url, tls=self.tls, pinned=self.a.identity) as relay:
+            self.assertEqual([g async for g, _ in relay.groups()], [GROUP])
+            await relay.metadata(GROUP)
+            await self.library.remember(relay, GROUP)
+        self.assertEqual(self.library.signing_key(url, GROUP), self.a.identity)
+        self.assertIsNone(self.library.signing_key(self.b.url, GROUP))
+        with self.assertRaisesRegex(ValueError, "identity changed"):
+            self.library.signing_key(url, GROUP, self.b.identity)
 
     async def test_membership_identity_limits_and_rejection(self):
         with self.assertRaisesRegex(ValueError, "identity changed"):

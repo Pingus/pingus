@@ -63,6 +63,11 @@ class Library:
         path = self.source_file(url, group)
         return decode(bounded(path, MAX_MESSAGE)) if path.exists() else {}
 
+    def signing_key(self, url, group, supplied=None):
+        stored = self.source(url, group).get("identity")
+        require(not stored or supplied is None or stored == supplied, "Relay identity changed")
+        return stored or supplied
+
     async def remember(self, relay, group):
         previous = self.source(relay.url, group)
         admins = previous.get("admins", [])
@@ -124,9 +129,9 @@ async def migration_hints(library, url, group, relays, tls=None):
                                               admin=event["pubkey"], original=url)))
 
 
-async def browse(library, url, group, hints):
+async def browse(library, url, group, hints, supplied=None):
     try:
-        pinned = library.source(url, group).get("identity")
+        pinned = library.signing_key(url, group, supplied)
         async with open_relay(url, pinned=pinned) as relay:
             events = await relay.levels(group)
             await library.remember(relay, group)
@@ -166,16 +171,17 @@ async def run(args):
             print(encode(dict(id=path.stem, title=one(record["event"], "title"),
                               group=record["group"], relay=record["url"])))
     elif args.command == "groups":
-        async with open_relay(args.relay) as relay:
+        async with open_relay(args.relay, pinned=args.relay_key) as relay:
             async for group, names in relay.groups():
                 print(encode(dict(relay=relay.url, identity=relay.identity, group=group, names=names)))
     elif args.command == "browse":
-        sources = [(args.relay, args.group), *args.also]
-        require(len(sources) <= 8 and len(args.hints) <= 8, "At most eight sources and hint relays")
-        success = await asyncio.gather(*(browse(library, *source, args.hints) for source in sources))
+        require(len(args.also) < 8 and len(args.hints) <= 8, "At most eight sources and hint relays")
+        success = await asyncio.gather(
+            browse(library, args.relay, args.group, args.hints, args.relay_key),
+            *(browse(library, url, group, args.hints) for url, group in args.also))
         require(all(success), "Some sources could not be read")
     elif args.command in ("install", "preview"):
-        pinned = library.source(args.relay, args.group).get("identity")
+        pinned = library.signing_key(args.relay, args.group, args.relay_key)
         async with open_relay(args.relay, pinned=pinned) as relay:
             events = await relay.levels(args.group, args.id)
             require(len(events) == 1, "Level not found")
@@ -189,7 +195,7 @@ async def run(args):
         if args.command == "edit":
             launch(args, args.file, edit=True)
         level = validate(bounded(args.file, MAX_RAW), library.data)
-        pinned = library.source(url, args.group).get("identity")
+        pinned = library.signing_key(url, args.group, args.relay_key)
         async with open_relay(url, pinned=pinned) as relay:
             await relay.metadata(args.group)
             await library.remember(relay, args.group)
@@ -213,10 +219,13 @@ def main():
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("installed", help="List installed levels offline")
     commands.add_parser("play", help="Play an installed level offline").add_argument("id")
-    commands.add_parser("groups", help="Discover public groups").add_argument("relay")
+    remote = argparse.ArgumentParser(add_help=False)
+    remote.add_argument("relay")
+    remote.add_argument("--relay-key", metavar="PUBLIC_KEY",
+                        help="Expected 64-digit hex group signing key for the primary relay")
+    commands.add_parser("groups", parents=[remote], help="Discover public groups")
     for action in ("browse", "preview", "install", "publish", "edit"):
-        sub = commands.add_parser(action)
-        sub.add_argument("relay")
+        sub = commands.add_parser(action, parents=[remote])
         sub.add_argument("group")
         if action == "browse":
             sub.add_argument("--also", nargs=2, metavar=("RELAY", "GROUP"), action="append", default=[])
@@ -229,7 +238,10 @@ def main():
             sub.add_argument("--tag", action="append", default=[])
             sub.add_argument("--prior")
     try:
-        asyncio.run(run(parser.parse_args()))
+        args = parser.parse_args()
+        if getattr(args, "relay_key", None) is not None:
+            require(HEX.fullmatch(args.relay_key), "Invalid relay public key")
+        asyncio.run(run(args))
     except (*ERRORS, subprocess.CalledProcessError, EOFError, KeyboardInterrupt) as exc:
         parser.exit(1, f"pingus-community: {exc}\n")
 

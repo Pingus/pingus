@@ -128,7 +128,8 @@ Community levels
 
 The optional [Nostr companion](doc/community-levels.md) browses public
 NIP-29 groups, previews and installs levels for offline play and offers
-to publish a saved editor file. Run `nix run .#pingus-community -- --help`.
+to publish a saved editor file. Public reads use a disposable identity
+if the relay requests authentication. Run `nix run .#pingus-community -- --help`.
 No relay or account is required to run Pingus.
 
 

@@ -1,5 +1,7 @@
 Pingus 0.8.0 (unreleased)
 =========================
+* Support disposable authentication for public Nostr reads and an
+  explicit --relay-key for relays that omit their group signing key.
 * Start fresh rewind history when leaving developer mode so rewinding
   cannot discard manual terrain edits or spawned Pingus.
 * Show the active renderer in the startup summary, including SDL fallback.
