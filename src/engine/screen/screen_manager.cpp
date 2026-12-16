@@ -103,10 +103,13 @@ ScreenManager::ScreenManager(pingus::input::Manager& arg_input_manager,
 
   cursor = Sprite("core/cursors/animcross");
   fps_counter = std::unique_ptr<FPSCounter>(new FPSCounter());
+  if (!SDL_AddEventWatch(watch_lifecycle, this))
+    log_warn("Cannot watch application lifecycle: {}", SDL_GetError());
 }
 
 ScreenManager::~ScreenManager()
 {
+  SDL_RemoveEventWatch(watch_lifecycle, this);
   instance_ = nullptr;
 }
 
@@ -295,6 +298,22 @@ ScreenManager::draw_frame()
   Display::flip_display();
 }
 
+bool SDLCALL
+ScreenManager::watch_lifecycle(void* userdata, SDL_Event* event)
+{
+  if (event->type == SDL_EVENT_WILL_ENTER_BACKGROUND || event->type == SDL_EVENT_TERMINATING)
+  {
+    auto& self = *static_cast<ScreenManager*>(userdata);
+    // Mobile platforms may suspend before the next poll. SDL can also
+    // invoke watches on another thread, which must never touch the world.
+    if (SDL_IsMainThread())
+      self.screens.checkpoint();
+    else
+      self.checkpoint_pending = true;
+  }
+  return true;
+}
+
 void
 ScreenManager::process_events()
 {
@@ -303,8 +322,9 @@ ScreenManager::process_events()
   while (SDL_PollEvent(&event))
   {
     switch (event.type) {
-      case SDL_EVENT_QUIT: // FIXME: make this into a GameEvent
-        ScreenManager::instance()->pop_all_screens();
+      case SDL_EVENT_QUIT:
+        screens.checkpoint();
+        pop_all_screens();
         break;
 
       case SDL_EVENT_WINDOW_PIXEL_SIZE_CHANGED:
@@ -352,6 +372,8 @@ ScreenManager::process_events()
         break;
     }
   }
+  if (checkpoint_pending.exchange(false))
+    screens.checkpoint();
 }
 
 ScreenPtr

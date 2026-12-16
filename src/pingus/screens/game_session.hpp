@@ -32,10 +32,8 @@ namespace pingus {
 class GameSession : public GUIScreen
 {
 private:
-  /// The level data
-  PingusLevel plf;
-
   bool show_result_screen;
+  bool owns_resume = false;
 
   /// The server
   std::unique_ptr<Server> server;
@@ -57,7 +55,11 @@ private:
 
 public:
   GameSession(PingusLevel const& arg_plf, bool arg_show_result_screen);
+  GameSession(std::unique_ptr<Server> simulation, bool show_result);
   ~GameSession() override;
+
+  static std::shared_ptr<GameSession> resume();
+  void on_checkpoint() override;
 
   /** Pass a delta to the screen */
   void update_server(float delta);

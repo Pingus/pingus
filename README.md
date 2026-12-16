@@ -53,7 +53,7 @@ base directory.
 | --- | --- | --- |
 | `XDG_CONFIG_HOME` | `~/.config` | Settings in `config` |
 | `XDG_DATA_HOME` | `~/.local/share` | Progress, levels, demos, screenshots, images and themes |
-| `XDG_STATE_HOME` | `~/.local/state` | Editor playtests and recovery copies in `backup/` |
+| `XDG_STATE_HOME` | `~/.local/state` | Current game in `resume.dat`, editor playtests and recovery copies in `backup/` |
 | `XDG_CACHE_HOME` | `~/.cache` | Disposable cache |
 
 On upgrade, Pingus copies each missing data or state subdirectory from
@@ -106,6 +106,22 @@ Personal records
 The result screen shows your highest rescue count and, once you have won,
 your fastest winning time for the level. These can come from different
 attempts. Replaying a level keeps both records and any progress you unlocked.
+
+
+Resuming a level
+----------------
+
+Close the game window during a level to save it. Start Pingus normally
+to return to the same tick, camera position, zoom and selected action.
+The level opens paused. Press **P** to continue or **S** to advance one
+tick. Finishing the resumed level or pressing **Esc** clears its save.
+
+Each profile has one resume slot. Closing another level replaces it.
+Opening a file directly or starting the editor bypasses automatic resume.
+Editor playtests leave the slot alone. Keep the original level available
+and unchanged. If it is missing, changed or the save is unreadable, Pingus
+opens the menu and leaves the file in place. The browser build has no
+persistent resume slot.
 
 
 Level zoom

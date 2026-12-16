@@ -1,5 +1,7 @@
 Pingus 0.8.0 (unreleased)
 =========================
+* Close a level and launch Pingus again to resume paused, with the
+  same view, selected action and simulation state.
 * Jumpers keep their direction when landing against a walkable step.
 * Blockers stop walkers climbing a five-pixel step from below.
 * Miner tunnels now show the exact terrain that remains walkable.

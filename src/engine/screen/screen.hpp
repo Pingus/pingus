@@ -49,6 +49,9 @@ public:
 
   /** Cancel held controls before another screen takes input. */
   virtual void on_suspend() {}
+
+  /** Persist in-progress work before backgrounding or closing the app. */
+  virtual void on_checkpoint() {}
   virtual bool wants_text_input() const { return false; }
 
   /** Maximum interval between idle repaints, in milliseconds. Zero

@@ -24,6 +24,18 @@ public:
   void reset_zoom();
   void fit();
 
+  // Pixel offset from the middle of the window keeps the same focus
+  // even when a session is reopened at a different resolution.
+  struct View
+  {
+    int x = 0;
+    int y = 0;
+    float scale = 1;
+    bool fitted = false;
+  };
+  View view() const;
+  void restore(View const& view);
+
   double zoom() const { return m_transform.factor(); }
   geom::irect viewport() const { return m_viewport; }
   geom::irect visible() const;

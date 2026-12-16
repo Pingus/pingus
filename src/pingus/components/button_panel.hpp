@@ -62,6 +62,7 @@ public:
   ActionName::Enum get_action_name();
 
   // Set the n'th button active
+  void restore_selection(ActionName::Enum action);
   void set_button(int n);
 
   void next_action();

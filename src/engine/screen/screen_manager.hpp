@@ -17,7 +17,9 @@
 #ifndef HEADER_PINGUS_ENGINE_SCREEN_SCREEN_MANAGER_HPP
 #define HEADER_PINGUS_ENGINE_SCREEN_SCREEN_MANAGER_HPP
 
+#include <atomic>
 #include <memory>
+#include <SDL3/SDL_events.h>
 #include <vector>
 #include <geom/fwd.hpp>
 
@@ -89,6 +91,8 @@ public:
   ScreenPtr get_current_screen();
 
 private:
+  std::atomic<bool> checkpoint_pending{false};
+  static bool SDLCALL watch_lifecycle(void* userdata, SDL_Event* event);
   void process_events();
 
   /** Run a single frame (input, update, draw, optional delay). */

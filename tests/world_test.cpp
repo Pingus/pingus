@@ -9,10 +9,14 @@
 #include <filesystem>
 #include <fstream>
 #include <memory>
+#include <random>
 #include <string>
 
 #include "engine/display/display.hpp"
 #include "engine/gui/gui_manager.hpp"
+#include "engine/input/driver_factory.hpp"
+#include "engine/input/manager.hpp"
+#include "engine/screen/screen_manager.hpp"
 #include "engine/sound/sound.hpp"
 #include "engine/sound/sound_dummy.hpp"
 #include "pingus/collision_map.hpp"
@@ -29,6 +33,8 @@
 #include "pingus/pingus_demo.hpp"
 #include "pingus/pingus_level.hpp"
 #include "pingus/resource.hpp"
+#include "pingus/resume_state.hpp"
+#include "util/system.hpp"
 #include "pingus/server.hpp"
 #include "pingus/state_hash.hpp"
 #include "pingus/world.hpp"
@@ -167,6 +173,71 @@ TEST_F(WorldTest, invalid_snapshots_leave_live_server_untouched)
   }
   EXPECT_TRUE(restored->is_finished());
   EXPECT_TRUE(server.save_snapshot() == restored->save_snapshot());
+}
+
+TEST_F(WorldTest, background_event_checkpoints_before_the_next_frame)
+{
+  struct Session final : Screen
+  {
+    Session() : Screen({640, 480}) {}
+    void on_checkpoint() override { ++saves; }
+    void draw(pingus::DrawingContext&) override {}
+    void update_input(input::Event const&) override {}
+    void update(float) override {}
+    int saves = 0;
+  };
+
+  ASSERT_TRUE(SDL_InitSubSystem(SDL_INIT_EVENTS));
+  {
+    input::SDLDriverFactory factory;
+    input::Manager input_manager(factory, {});
+    ScreenManager manager(input_manager, {});
+    auto session = std::make_shared<Session>();
+    manager.push_screen(session);
+    SDL_Event event{};
+    event.type = SDL_EVENT_WILL_ENTER_BACKGROUND;
+    EXPECT_TRUE(SDL_PushEvent(&event));
+    EXPECT_EQ(session->saves, 1);
+    SDL_FlushEvent(event.type);
+  }
+  SDL_QuitSubSystem(SDL_INIT_EVENTS);
+}
+
+TEST_F(WorldTest, resume_file_restores_view_and_level_and_rejects_bad_data)
+{
+  namespace fs = std::filesystem;
+  auto const dir = fs::temp_directory_path() / ("pingus-resume-" + std::to_string(std::random_device{}()));
+  ASSERT_TRUE(fs::create_directory(dir));
+  auto const file = (dir / "resume.dat").string();
+  EXPECT_FALSE(ResumeState::load(file).server);
+  PingusLevel level("tutorial/snow10-grumbel", Pathname("levels/tutorial/snow10-grumbel.pingus"));
+  Server original(level, false);
+  for (int i = 0; i < 250; ++i) original.update();
+  ResumeState::save(file, original, {-1033, -321, 1.5f, false}, ActionName::FLOATER);
+  auto saved = ResumeState::load(file);
+  ASSERT_TRUE(saved.server);
+  EXPECT_EQ(saved.server->get_plf().get_source(), level.get_source());
+  EXPECT_EQ(saved.view.x, -1033);
+  EXPECT_EQ(saved.view.y, -321);
+  EXPECT_EQ(saved.view.scale, 1.5f);
+  EXPECT_EQ(saved.selection, ActionName::FLOATER);
+  EXPECT_TRUE(original.save_snapshot() == saved.server->save_snapshot());
+
+  auto data = System::read_file(file);
+  System::write_file(file, data.substr(0, data.size() - 1));
+  EXPECT_THROW(ResumeState::load(file), std::runtime_error);
+  data.at(20) ^= 1;
+  System::write_file(file, data);
+  EXPECT_THROW(ResumeState::load(file), std::runtime_error);
+
+  auto const external = dir / "external.pingus";
+  fs::copy_file(level.get_source().get_sys_path(), external);
+  Server other(PingusLevel(Pathname(external.string(), Pathname::SYSTEM_PATH)), false);
+  ResumeState::save(file, other, {}, ActionName::BASHER);
+  EXPECT_TRUE(ResumeState::load(file).server);
+  std::ofstream(external, std::ios::app) << " ";
+  EXPECT_THROW(ResumeState::load(file), std::runtime_error);
+  fs::remove_all(dir);
 }
 
 TEST_F(WorldTest, pingus_walk_on_floor)

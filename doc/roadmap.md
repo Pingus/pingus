@@ -107,8 +107,10 @@ to check against the current tree. Many predate SDL3 and the
 - [x] Save mid-level, advance 500 ticks, then reload and replay the same
   inputs. Compare gameplay and terrain hashes and the entire snapshot.
   Test damaged and truncated snapshots and level mismatches.
-- [ ] Save on close and suspension. Restore camera, zoom and selection and
-  resume paused. Check interrupted writes and the editor playtest path.
+- [x] Save on close and suspension. Restore camera, zoom and selection and
+  resume paused. Exercise a synthetic SDL background event, short writes
+  and [window close and editor playtests](../tools/test-resume.sh).
+  Mobile OS suspension still needs a device test.
 - [ ] Reuse snapshots in a bounded history with timestamped inputs for
   undo, rewind and time controls.
 [#99](https://github.com/Pingus/pingus/issues/99)

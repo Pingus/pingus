@@ -18,6 +18,7 @@
 #define HEADER_PINGUS_PINGUS_PINGUS_LEVEL_IMPL_HPP
 
 #include "math/color.hpp"
+#include "util/pathname.hpp"
 #include "math/size.hpp"
 #include <map>
 #include <string>
@@ -50,6 +51,7 @@ public:
   ReaderCollection objects;
 
   std::string resname;
+  Pathname source;
 
   std::string checksum;
 

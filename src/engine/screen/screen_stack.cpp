@@ -44,6 +44,14 @@ ScreenStack::pop()
 }
 
 void
+ScreenStack::checkpoint()
+{
+  // A paused game may be covered by an overlay.
+  for (auto const& screen : m_screens)
+    screen->on_checkpoint();
+}
+
+void
 ScreenStack::clear()
 {
   m_screens.clear();

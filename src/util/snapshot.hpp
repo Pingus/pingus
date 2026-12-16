@@ -21,6 +21,7 @@ public:
   explicit Snapshot(std::string_view input) : m_reading(true), m_input(input) {}
 
   bool reading() const { return m_reading; }
+  std::string_view remaining() const { return m_input; }
 
   template<typename... T>
   void operator()(T&... fields)

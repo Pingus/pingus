@@ -39,6 +39,7 @@ public:
               Pathname const& pathname);
 
   /** Returns a short checksum for the level file */
+  Pathname const& get_source() const;
   std::string get_checksum() const;
 
   /** Returns the name of the current level, {\em not} the level file name. */

@@ -32,6 +32,7 @@
 #include "pingus/event_name.hpp"
 #include "pingus/globals.hpp"
 #include "pingus/pingu_holder.hpp"
+#include "pingus/resume_state.hpp"
 #include "pingus/savegame_manager.hpp"
 #include "pingus/screens/result_screen.hpp"
 #include "pingus/world.hpp"
@@ -39,9 +40,12 @@
 namespace pingus {
 
 GameSession::GameSession(PingusLevel const& arg_plf, bool arg_show_result_screen) :
-  plf(arg_plf),
-  show_result_screen(arg_show_result_screen),
-  server(),
+  GameSession(std::make_unique<Server>(arg_plf, true), arg_show_result_screen)
+{}
+
+GameSession::GameSession(std::unique_ptr<Server> simulation, bool show_result) :
+  show_result_screen(show_result),
+  server(std::move(simulation)),
   world_delay(),
   button_panel(),
   pcounter(),
@@ -53,11 +57,6 @@ GameSession::GameSession(PingusLevel const& arg_plf, bool arg_show_result_screen
   playback(),
   single_step(false)
 {
-  server = std::unique_ptr<Server>(new Server(plf, true));
-
-  // the world is initially on time
-  world_delay = 0;
-
   log_debug("GameSession");
 
   playfield = gui_manager->create<Playfield>(get_server(), this, *gui_manager);
@@ -77,11 +76,53 @@ GameSession::~GameSession()
 {
 }
 
+std::shared_ptr<GameSession>
+GameSession::resume()
+{
+  try
+  {
+    auto saved = ResumeState::load(ResumeState::filename());
+    if (!saved.server) return {};
+    auto game = std::make_shared<GameSession>(std::move(saved.server), true);
+    game->playfield->restore_view(saved.view);
+    game->button_panel->restore_selection(saved.selection);
+    game->set_pause(true);
+    game->owns_resume = true;
+    log_info("Resumed {} at tick {}", game->server->get_plf().get_resname(), game->server->get_time());
+    return game;
+  }
+  catch (std::exception const& error)
+  {
+    log_warn("Cannot resume game: {}", error.what());
+    return {};
+  }
+}
+
+void
+GameSession::on_checkpoint()
+{
+  single_step = false;
+  set_pause(true);
+  if (!show_result_screen || server->is_finished()) return;
+
+  try
+  {
+    ResumeState::save(ResumeState::filename(), *server, playfield->get_camera().view(), get_action_name());
+    owns_resume = true;
+    log_info("Saved {} at tick {}", server->get_plf().get_resname(), server->get_time());
+  }
+  catch (std::exception const& error)
+  {
+    log_error("Cannot save game for resume: {}", error.what());
+  }
+}
+
 void
 GameSession::update_server(float delta)
 {
   if (server->is_finished())
   {
+    if (owns_resume) ResumeState::discard();
     set_fast_forward(false);
     PinguHolder* pingu_holder = server->get_world()->get_pingus();
     Result result;

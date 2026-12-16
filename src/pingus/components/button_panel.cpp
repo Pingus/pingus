@@ -142,6 +142,17 @@ ButtonPanel::get_action_name()
 }
 
 void
+ButtonPanel::restore_selection(ActionName::Enum action)
+{
+  for (size_t i = 0; i < buttons.size(); ++i)
+    if (buttons[i].name == action)
+    {
+      current_button = i;
+      return;
+    }
+}
+
+void
 ButtonPanel::set_button(int n)
 {
   if (n < 0 || n >= static_cast<int>(buttons.size()))

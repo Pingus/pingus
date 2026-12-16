@@ -16,11 +16,13 @@ struct TestScreen : Screen
   TestScreen() : Screen({640, 480}) {}
 
   int starts = 0;
+  int checkpoints = 0;
   int suspends = 0;
   int inputs = 0;
   int updates = 0;
   std::function<void()> action;
 
+  void on_checkpoint() override { ++checkpoints; }
   void on_startup() override { ++starts; }
   void on_suspend() override { ++suspends; }
   void draw(DrawingContext&) override {}
@@ -45,6 +47,9 @@ TEST(ScreenStackTest, overlay_owns_input_and_simulation)
   EXPECT_EQ(game->suspends, 1);
   EXPECT_EQ(options->inputs, 0);
   EXPECT_EQ(options->updates, 0);
+  stack.checkpoint();
+  EXPECT_EQ(game->checkpoints, 1);
+  EXPECT_EQ(options->checkpoints, 1);
   stack.resize({1200, 900});
   stack.update(0.1f, {click});
   EXPECT_EQ(game->updates, 0);

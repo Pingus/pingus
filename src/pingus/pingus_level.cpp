@@ -45,6 +45,12 @@ PingusLevel::PingusLevel(std::string const& resname, Pathname const& pathname) :
   load(resname, pathname);
 }
 
+Pathname const&
+PingusLevel::get_source() const
+{
+  return impl->source;
+}
+
 std::string
 PingusLevel::get_checksum() const
 {
@@ -58,6 +64,7 @@ PingusLevel::load(std::string const& resname,
   impl->checksum = System::checksum(pathname);
 
   impl->resname = resname;
+  impl->source = pathname;
   impl->doc = prio::ReaderDocument::from_string(
     System::read_file(pathname.get_sys_path()), prio::ErrorHandler::THROW, pathname.str());
 

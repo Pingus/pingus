@@ -39,6 +39,7 @@
 #include "pingus/screens/credits.hpp"
 #include "pingus/screens/demo_session.hpp"
 #include "pingus/screens/font_test_screen.hpp"
+#include "pingus/screens/game_session.hpp"
 #include "pingus/screens/level_menu.hpp"
 #include "pingus/screens/pingus_menu.hpp"
 #include "pingus/screens/sprite_viewer_screen.hpp"
@@ -184,6 +185,8 @@ Application::Application(CommandLineOptions const& cmd_options) :
   {
     log_info("starting normal game");
     m_screen_manager->push_screen(std::make_shared<PingusMenu>());
+    if (auto game = GameSession::resume())
+      m_screen_manager->push_screen(game);
     log_info("done: starting normal game");
   }
 }

@@ -29,6 +29,7 @@ public:
   void push(ScreenPtr screen);
   void replace(ScreenPtr screen);
   void pop();
+  void checkpoint();
   void clear();
   void update(float delta, std::vector<input::Event> const& events);
 

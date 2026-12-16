@@ -103,3 +103,27 @@ TEST(Camera2DTest, fractional_draw_and_picking_match_and_restore_ui)
   EXPECT_EQ(camera.world_at(fb.painted.topleft()), object.topleft());
   EXPECT_EQ(camera.world_at(fb.painted.bottomright()), object.bottomright());
 }
+
+TEST(Camera2DTest, restores_zoom_focus_and_fit_across_window_sizes)
+{
+  Camera2D camera;
+  camera.set_level({3000, 2000});
+  camera.resize({0, 0, 800, 600});
+  camera.center_on({1221, 983});
+  camera.zoom_at({203, 197}, 4);
+  auto const saved = camera.view();
+  auto const origin = camera.pixel_at({0, 0});
+  auto const focus = camera.center();
+  camera.fit();
+  auto const fitted = camera.view();
+  camera.restore(saved);
+  EXPECT_EQ(camera.pixel_at({0, 0}), origin);
+  EXPECT_EQ(camera.zoom(), 3);
+  camera.resize({0, 0, 900, 600});
+  camera.restore(saved);
+  EXPECT_EQ(camera.center(), focus);
+  camera.restore(fitted);
+  EXPECT_DOUBLE_EQ(camera.zoom(), 0.3);
+  camera.resize({0, 0, 1500, 1000});
+  EXPECT_DOUBLE_EQ(camera.zoom(), 0.5);
+}

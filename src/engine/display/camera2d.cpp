@@ -5,6 +5,7 @@
 
 #include <algorithm>
 #include <array>
+#include <stdexcept>
 
 #include "engine/display/framebuffer.hpp"
 #include "engine/display/scene_context.hpp"
@@ -132,6 +133,29 @@ Camera2D::center_on(geom::ipoint const& pos)
 {
   auto const center_pixel = midpoint(m_area);
   place(zoom(), center_pixel.x() - zoom() * pos.x(), center_pixel.y() - zoom() * pos.y());
+}
+
+Camera2D::View
+Camera2D::view() const
+{
+  auto const offset = pixel_at({0, 0}) - midpoint(m_area);
+  return {offset.x(), offset.y(), static_cast<float>(zoom()), m_fitted};
+}
+
+void
+Camera2D::restore(View const& saved)
+{
+  if (saved.fitted)
+  {
+    fit();
+    return;
+  }
+  if (!std::isfinite(saved.scale) || saved.scale <= 0 || saved.scale > steps.back())
+    throw std::runtime_error("Invalid camera zoom");
+  m_fitted = false;
+  m_wheel = 0;
+  auto const center_pixel = midpoint(m_area);
+  place(saved.scale, double(center_pixel.x()) + saved.x, double(center_pixel.y()) + saved.y);
 }
 
 void

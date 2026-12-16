@@ -91,6 +91,7 @@ public:
   bool is_at(int x, int y) override;
   void resize();
   Rect get_viewport() const { return camera.viewport(); }
+  void restore_view(Camera2D::View const& view) { camera.restore(view); }
   Camera2D const& get_camera() const { return camera; }
   void reset_zoom(bool fit);
   void cancel_drag() override;
