@@ -37,9 +37,7 @@ public:
 };
 
 NullFramebuffer::NullFramebuffer() :
-  m_size(),
-  m_fullscreen(false),
-  m_resizable(false)
+  m_size()
 {
 }
 
@@ -54,29 +52,10 @@ NullFramebuffer::create_surface(Surface const& surface)
   return FramebufferSurface(new NullFramebufferSurfaceImpl(surface.get_size()));
 }
 
-bool
-NullFramebuffer::set_video_mode(geom::isize const& size, bool fullscreen, bool resizable)
+void
+NullFramebuffer::resize(geom::isize const& size)
 {
   m_size = size;
-  m_fullscreen = fullscreen;
-  m_resizable  = resizable;
-
-  log_info("size: {}x{} fullscreen: {} resizable: {}",
-           m_size.width(), m_size.height(),
-           m_fullscreen, m_resizable);
-  return true;
-}
-
-bool
-NullFramebuffer::is_fullscreen() const
-{
-  return m_fullscreen;
-}
-
-bool
-NullFramebuffer::is_resizable() const
-{
-  return m_resizable;
 }
 
 void

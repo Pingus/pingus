@@ -1,3 +1,12 @@
+Window management smoke test
+----------------------------
+
+From the repository root, run `tools/test-window.sh /path/to/pingus opengl`
+or substitute `sdl` to test the fallback. The test runs an isolated X11
+desktop with software rendering. It needs Bash, Xvfb, xauth, dbus-run-session,
+xfwm4, xterm, xdotool, wmctrl, xrandr and the usual GNU command-line tools.
+
+
 pingus-cvs-build:
   Shell script that downloads and builds Pingus and all the dependencies
   automatically from CVS

@@ -306,7 +306,7 @@ ScreenManager::process_events()
         ScreenManager::instance()->pop_all_screens();
         break;
 
-      case SDL_EVENT_WINDOW_RESIZED:
+      case SDL_EVENT_WINDOW_PIXEL_SIZE_CHANGED:
         Display::resize(Size(event.window.data1, event.window.data2));
         break;
 

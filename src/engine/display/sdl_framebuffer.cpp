@@ -16,7 +16,7 @@
 
 #include "engine/display/sdl_framebuffer.hpp"
 
-#include <SDL3_image/SDL_image.h>
+#include "engine/display/sdl_window.hpp"
 #include <sstream>
 #include <iostream>
 #include <string>
@@ -46,7 +46,7 @@ SDL_Rect Intersection(SDL_Rect* r1, SDL_Rect* r2)
 } // namespace
 
 SDLFramebuffer::SDLFramebuffer() :
-  m_window(nullptr),
+  m_size(),
   m_renderer(nullptr),
   cliprect_stack()
 {
@@ -55,7 +55,6 @@ SDLFramebuffer::SDLFramebuffer() :
 SDLFramebuffer::~SDLFramebuffer()
 {
   SDL_DestroyRenderer(m_renderer);
-  SDL_DestroyWindow(m_window);
 }
 
 FramebufferSurface
@@ -174,152 +173,21 @@ SDLFramebuffer::update_rects(std::vector<geom::irect> const& /* rects */)
 geom::isize
 SDLFramebuffer::get_size() const
 {
-  int w;
-  int h;
-  SDL_GetWindowSizeInPixels(m_window, &w, &h);
-  return geom::isize(w, h);
+  return m_size;
+}
+
+void
+SDLFramebuffer::resize(geom::isize const& size)
+{
+  m_size = size;
 }
 
 bool
-SDLFramebuffer::set_video_mode(geom::isize const& size, bool fullscreen, bool resizable)
+SDLFramebuffer::initialize(SDLWindow& window)
 {
-  if (m_window)
-  {
-    if (!fullscreen)
-    {
-      SDL_SetWindowSize(m_window, size.width(), size.height());
-      SDL_SetWindowFullscreen(m_window, false);
-    }
-    else
-    {
-      SDL_DisplayMode mode;
-      if (SDL_GetClosestFullscreenDisplayMode(SDL_GetDisplayForWindow(m_window),
-                                              size.width(), size.height(),
-                                              0.0f, false, &mode))
-      {
-        if (!SDL_SetWindowFullscreenMode(m_window, &mode))
-        {
-          log_error("failed to set display mode: {}", SDL_GetError());
-        }
-      }
-      else
-      {
-        log_error("no fullscreen mode close to {}x{}: {}",
-                  size.width(), size.height(), SDL_GetError());
-      }
-      SDL_SetWindowFullscreen(m_window, true);
-    }
-    return true;
-  }
-
-  // Drop any GL attributes left by a failed OpenGLFramebuffer attempt so the
-  // KMSDRM backend does not keep treating this as an EGL/GLES window.
   SDL_GL_ResetAttributes();
-  SDL_ClearError();
-
-  {
-    char const* driver = SDL_GetCurrentVideoDriver();
-    int num_displays = 0;
-    SDL_free(SDL_GetDisplays(&num_displays));
-    print_err("SDLFramebuffer: driver={} displays={} size={}x{} fullscreen={}",
-              driver ? driver : "(none)", num_displays,
-              size.width(), size.height(), fullscreen ? "yes" : "no");
-    SDL_DisplayMode const* desk = SDL_GetDesktopDisplayMode(SDL_GetPrimaryDisplay());
-    if (desk)
-    {
-      print_err("SDLFramebuffer: desktop {}x{} @{}Hz format={}",
-                desk->w, desk->h, desk->refresh_rate,
-                SDL_GetPixelFormatName(desk->format));
-    }
-  }
-
-  int req_w = size.width();
-  int req_h = size.height();
-  if (fullscreen)
-  {
-    SDL_DisplayMode const* mode = SDL_GetDesktopDisplayMode(SDL_GetPrimaryDisplay());
-    if (mode && mode->w > 0 && mode->h > 0)
-    {
-      req_w = mode->w;
-      req_h = mode->h;
-    }
-  }
-
-  // SDL3 creates SDL_WINDOW_FULLSCREEN windows as borderless desktop-size
-  // fullscreen (what SDL2 called FULLSCREEN_DESKTOP).
-  struct Attempt { char const* name; SDL_WindowFlags flags; };
-  Attempt attempts[3];
-  int n = 0;
-  if (fullscreen)
-  {
-    attempts[n++] = Attempt{"fullscreen", SDL_WINDOW_FULLSCREEN};
-  }
-  attempts[n++] = Attempt{"windowed",
-                          resizable && !fullscreen ? SDL_WINDOW_RESIZABLE : 0};
-  // Last resort: zero flags
-  attempts[n++] = Attempt{"minimal", 0};
-
-  std::string last_error;
-  for (int i = 0; i < n; ++i)
-  {
-    SDL_ClearError();
-    print_err("SDLFramebuffer: SDL_CreateWindow try[{}] {}x{} flags=0x{:x}",
-              attempts[i].name, req_w, req_h,
-              static_cast<unsigned long long>(attempts[i].flags));
-    m_window = SDL_CreateWindow("Pingus " PROJECT_VERSION,
-                                req_w, req_h,
-                                attempts[i].flags);
-    if (m_window)
-    {
-      print_err("SDLFramebuffer: window ok via {}", attempts[i].name);
-      break;
-    }
-    last_error = SDL_GetError();
-    if (last_error.empty())
-      last_error = "(SDL_GetError empty — possible DRM master / permission issue)";
-    print_err("SDLFramebuffer: SDL_CreateWindow FAILED ({}): {}",
-              attempts[i].name, last_error);
-  }
-
-  if (!m_window)
-  {
-#ifdef ANDROID
-    if (last_error.find("Android only supports one window") != std::string::npos)
-    {
-      m_window = SDL_GetWindowFromID(1);
-      if (m_window)
-        print_err("SDLFramebuffer: reusing existing Android window id={}",
-                  SDL_GetWindowID(m_window));
-    }
-#endif
-    if (!m_window)
-    {
-      print_err("SDLFramebuffer: all CreateWindow attempts failed: {}", last_error);
-#ifndef ANDROID
-      print_err("  Hint: on ArkOS/R36S leave EmulationStation fully, run from a TTY, "
-                "and ensure /dev/dri/card0 is free (fuser -v /dev/dri/card0). "
-                "Prefer matching mali GBM libs via LD_LIBRARY_PATH=/usr/local/lib/aarch64-linux-gnu");
-#endif
-      return false;
-    }
-  }
-
-  {
-    SDL_Surface* icon = IMG_Load(Pathname("images/icons/pingus.png", Pathname::DATA_PATH).get_sys_path().c_str());
-    if (icon)
-    {
-      SDL_SetWindowIcon(m_window, icon);
-      SDL_DestroySurface(icon);
-    }
-  }
-
-#ifndef __ANDROID__
-  // SDL2 delivered text input events by default on desktop, SDL3 needs it
-  // switched on per window. The editor's input boxes rely on them. Android
-  // is left out, as this would pop up the on-screen keyboard.
-  if (!SDL_StartTextInput(m_window))
-    log_warn("SDL_StartTextInput failed: {}", SDL_GetError());
-#endif
+  if (!window.open(0, true))
+    return false;
 
   // Prefer software on KMSDRM handhelds — ACCELERATED often goes through EGL/GLES
   // and can fail with the same "EGL window surface" error as the GL path.
@@ -328,28 +196,26 @@ SDLFramebuffer::set_video_mode(geom::isize const& size, bool fullscreen, bool re
   bool prefer_sw = (drv && (std::string(drv) == "KMSDRM" || std::string(drv) == "kmsdrm"));
   if (prefer_sw)
   {
-    m_renderer = SDL_CreateRenderer(m_window, SDL_SOFTWARE_RENDERER);
+    m_renderer = SDL_CreateRenderer(window.handle(), SDL_SOFTWARE_RENDERER);
     if (!m_renderer)
     {
       print_err("SDLFramebuffer: software renderer failed ({}), trying the default",
                 SDL_GetError());
-      m_renderer = SDL_CreateRenderer(m_window, nullptr);
+      m_renderer = SDL_CreateRenderer(window.handle(), nullptr);
     }
   }
   else
   {
-    m_renderer = SDL_CreateRenderer(m_window, nullptr);
+    m_renderer = SDL_CreateRenderer(window.handle(), nullptr);
     if (!m_renderer)
     {
       log_warn("default renderer failed ({}), trying software", SDL_GetError());
-      m_renderer = SDL_CreateRenderer(m_window, SDL_SOFTWARE_RENDERER);
+      m_renderer = SDL_CreateRenderer(window.handle(), SDL_SOFTWARE_RENDERER);
     }
   }
   if (!m_renderer)
   {
     print_err("SDLFramebuffer: SDL_CreateRenderer failed: {}", SDL_GetError());
-    SDL_DestroyWindow(m_window);
-    m_window = nullptr;
     return false;
   }
 
@@ -358,24 +224,6 @@ SDLFramebuffer::set_video_mode(geom::isize const& size, bool fullscreen, bool re
     print_err("SDLFramebuffer: renderer='{}'", name ? name : "(unknown)");
   }
   return true;
-}
-
-bool
-SDLFramebuffer::is_fullscreen() const
-{
-  return (SDL_GetWindowFlags(m_window) & SDL_WINDOW_FULLSCREEN) != 0;
-}
-
-bool
-SDLFramebuffer::is_resizable() const
-{
-  return (SDL_GetWindowFlags(m_window) & SDL_WINDOW_RESIZABLE) != 0;
-}
-
-bool
-SDLFramebuffer::has_grab() const
-{
-  return SDL_GetWindowMouseGrab(m_window);
 }
 
 void

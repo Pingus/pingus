@@ -26,8 +26,6 @@ class NullFramebuffer : public Framebuffer
 {
 private:
   geom::isize m_size;
-  bool m_fullscreen;
-  bool m_resizable;
 
 public:
   NullFramebuffer();
@@ -37,9 +35,7 @@ public:
 
   Surface make_screenshot() const override { return Surface(); }
 
-  bool set_video_mode(geom::isize const& size, bool fullscreen, bool resizable) override;
-  bool is_fullscreen() const override;
-  bool is_resizable() const override;
+  void resize(geom::isize const& size) override;
   void flip() override;
 
   void push_cliprect_pixels(geom::irect const&) override;

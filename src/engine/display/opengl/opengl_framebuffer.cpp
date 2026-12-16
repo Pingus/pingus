@@ -6,7 +6,7 @@
 #include "engine/display/opengl/opengl_framebuffer.hpp"
 
 #include <SDL3/SDL.h>
-#include <SDL3_image/SDL_image.h>
+#include "engine/display/sdl_window.hpp"
 #include <algorithm>
 #include <cstring>
 #include <cstdlib>
@@ -44,7 +44,7 @@ void mat4_ortho(float* out, float left, float right, float bottom, float top, fl
 
 OpenGLFramebuffer::OpenGLFramebuffer() :
   m_window(nullptr),
-  m_glcontext(nullptr),
+  m_glcontext(nullptr, SDL_GL_DestroyContext),
   cliprect_stack(),
   m_programs(),
   m_mvp{},
@@ -65,10 +65,6 @@ OpenGLFramebuffer::~OpenGLFramebuffer()
   if (m_vao)
     glDeleteVertexArrays(1, &m_vao);
 #endif
-  if (m_glcontext)
-    SDL_GL_DestroyContext(m_glcontext);
-  if (m_window)
-    SDL_DestroyWindow(m_window);
 }
 
 void
@@ -171,62 +167,8 @@ OpenGLFramebuffer::make_screenshot() const
 }
 
 bool
-OpenGLFramebuffer::set_video_mode(geom::isize const& size, bool fullscreen, bool resizable)
+OpenGLFramebuffer::initialize(SDLWindow& window)
 {
-  if (m_window)
-  {
-    SDL_SetWindowSize(m_window, size.width(), size.height());
-    int dw = size.width();
-    int dh = size.height();
-    SDL_GetWindowSizeInPixels(m_window, &dw, &dh);
-    if (dw <= 0 || dh <= 0)
-      SDL_GetWindowSize(m_window, &dw, &dh);
-    set_ortho(dw, dh);
-    glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
-    glClear(GL_COLOR_BUFFER_BIT);
-    return true;
-  }
-
-  // Log current SDL video backend (KMSDRM vs x11 vs wayland matters for EGL).
-  {
-    char const* driver = SDL_GetCurrentVideoDriver();
-    char const* hint = SDL_GetHint(SDL_HINT_VIDEO_DRIVER);
-    print_err("OpenGLFramebuffer: SDL_VIDEO_DRIVER={} current_driver={}",
-              hint ? hint : "(unset)",
-              driver ? driver : "(none)");
-    int n = SDL_GetNumVideoDrivers();
-    std::string drivers;
-    for (int i = 0; i < n; ++i) {
-      drivers += ' ';
-      drivers += SDL_GetVideoDriver(i);
-    }
-    print_err("OpenGLFramebuffer: available video drivers:{}", drivers);
-  }
-
-  // Probe libEGL: KMSDRM GLES needs it at runtime (SDL dlopens it). Not showing
-  // up in ldd is normal if the game only links GLESv2; missing on disk is not.
-  {
-    SDL_SharedObject* egl = nullptr;
-    egl = SDL_LoadObject("libEGL.so.1");
-    if (!egl)
-      egl = SDL_LoadObject("libEGL.so");
-    if (!egl)
-      egl = SDL_LoadObject("/usr/lib/aarch64-linux-gnu/libEGL.so.1");
-    if (!egl)
-      egl = SDL_LoadObject("/usr/local/lib/aarch64-linux-gnu/libEGL.so.1");
-    if (egl)
-    {
-      print_err("OpenGLFramebuffer: libEGL probe: loaded");
-      SDL_UnloadObject(egl);
-    }
-    else
-    {
-      print_err("OpenGLFramebuffer: libEGL probe: FAILED ({}) — install matching "
-                "libEGL next to libGLESv2 (mali/mesa). EGL window surfaces will fail without it.",
-                SDL_GetError());
-    }
-  }
-
   // GL attribute sets to try. Mali/KMSDRM often rejects an over-specified config
   // (we used to set RGB888 + BUFFER_SIZE=32 with no alpha — R+G+B != 32, and that
   // mismatch is a known cause of "Could not create EGL window surface").
@@ -289,158 +231,26 @@ OpenGLFramebuffer::set_video_mode(geom::isize const& size, bool fullscreen, bool
   };
   print_err("OpenGLFramebuffer: requesting OpenGL 3.3 core context");
 #endif
-  int const n_attr_sets = static_cast<int>(sizeof(attr_sets) / sizeof(attr_sets[0]));
-
-  // Prefer native display size when the caller asked for fullscreen — exclusive
-  // modes that do not match the panel (common on R36S 640x480 + KMSDRM) often
-  // fail with "Could not create EGL window surface".
-  int req_w = size.width();
-  int req_h = size.height();
-  if (fullscreen)
+  for (auto const& attributes : attr_sets)
   {
-    SDL_DisplayMode const* mode = SDL_GetDesktopDisplayMode(SDL_GetPrimaryDisplay());
-    if (mode && mode->w > 0 && mode->h > 0)
-    {
-      print_err("OpenGLFramebuffer: desktop mode {}x{} @{}Hz",
-                mode->w, mode->h, mode->refresh_rate);
-      if (req_w != mode->w || req_h != mode->h)
-      {
-        print_err("OpenGLFramebuffer: adjusting {}x{} -> desktop {}x{}",
-                  req_w, req_h, mode->w, mode->h);
-        req_w = mode->w;
-        req_h = mode->h;
-      }
-    }
-    else
-    {
-      print_err("OpenGLFramebuffer: SDL_GetDesktopDisplayMode failed: {}",
-                SDL_GetError());
-    }
-  }
-
-  // Attempt order matters on embedded GLES (ArkOS/R36S, mali, KMSDRM):
-  // 1) fullscreen  2) windowed. SDL3 creates SDL_WINDOW_FULLSCREEN windows
-  // as borderless desktop-size fullscreen; an exclusive mode would have to
-  // be set afterwards with SDL_SetWindowFullscreenMode().
-  struct Attempt {
-    char const* name;
-    SDL_WindowFlags flags;
-  };
-  Attempt attempts[3];
-  int n_attempts = 0;
-#ifdef ANDROID
-  attempts[n_attempts++] = Attempt{"android-fullscreen",
-                                   SDL_WINDOW_OPENGL | SDL_WINDOW_FULLSCREEN};
-  (void)fullscreen;
-  (void)resizable;
+    attributes.apply();
+    print_err("OpenGLFramebuffer: GL attrs [{}]", attributes.name);
+#if PINGUS_GL_ES && !defined(ANDROID)
+    constexpr bool allow_windowed_fallback = true;
 #else
-#  if PINGUS_GL_ES
-  if (fullscreen)
-  {
-    attempts[n_attempts++] = Attempt{"fullscreen",
-                                     SDL_WINDOW_OPENGL | SDL_WINDOW_FULLSCREEN};
-  }
-  attempts[n_attempts++] = Attempt{"windowed",
-                                   SDL_WINDOW_OPENGL |
-                                   (resizable && !fullscreen ? SDL_WINDOW_RESIZABLE : 0)};
-#  else
-  if (fullscreen)
-  {
-    attempts[n_attempts++] = Attempt{"fullscreen",
-                                     SDL_WINDOW_OPENGL | SDL_WINDOW_FULLSCREEN};
-  }
-  else
-  {
-    attempts[n_attempts++] = Attempt{"windowed",
-                                     SDL_WINDOW_OPENGL |
-                                     (resizable ? SDL_WINDOW_RESIZABLE : 0)};
-  }
-#  endif
+    constexpr bool allow_windowed_fallback = false;
 #endif
-
-  std::string last_error;
-  bool window_owned = true;
-  char const* ok_attr = nullptr;
-  char const* ok_attempt = nullptr;
-  for (int a = 0; a < n_attr_sets && !m_window; ++a)
-  {
-    attr_sets[a].apply();
-    print_err("OpenGLFramebuffer: GL attrs [{}]", attr_sets[a].name);
-    for (int i = 0; i < n_attempts; ++i)
-    {
-      SDL_ClearError();
-      print_err("OpenGLFramebuffer: SDL_CreateWindow try[{}+{}] {}x{} flags=0x{:x}",
-                attr_sets[a].name, attempts[i].name, req_w, req_h,
-                static_cast<unsigned long long>(attempts[i].flags));
-      m_window = SDL_CreateWindow("Pingus " PROJECT_VERSION,
-                                  req_w, req_h,
-                                  attempts[i].flags);
-      if (m_window)
-      {
-        ok_attr = attr_sets[a].name;
-        ok_attempt = attempts[i].name;
-        print_err("OpenGLFramebuffer: window ok id={} via {}+{}",
-                  SDL_GetWindowID(m_window), ok_attr, ok_attempt);
-        break;
-      }
-      last_error = SDL_GetError();
-      print_err("OpenGLFramebuffer: SDL_CreateWindow FAILED ({}+{}): {}",
-                attr_sets[a].name, attempts[i].name, last_error);
-    }
+    if (window.open(SDL_WINDOW_OPENGL, allow_windowed_fallback))
+      break;
   }
-
+  m_window = window.handle();
   if (!m_window)
-  {
-#ifdef ANDROID
-    // Same process already owns the single Android window (e.g. main re-entered
-    // or a previous create left Android_Window set). Reuse it.
-    if (last_error.find("Android only supports one window") != std::string::npos)
-    {
-      m_window = SDL_GetWindowFromID(1);
-      if (m_window)
-      {
-        window_owned = false;
-        print_err("OpenGLFramebuffer: reusing existing Android window id={}",
-                  SDL_GetWindowID(m_window));
-      }
-    }
-#endif
-    if (!m_window)
-    {
-      print_err("OpenGLFramebuffer: all SDL_CreateWindow attempts failed: {}",
-                last_error);
-      // So a subsequent SDLFramebuffer attempt is not treated as GLES/EGL.
-      SDL_GL_ResetAttributes();
-      SDL_ClearError();
-      return false;
-    }
-  }
+    return false;
 
-  {
-    SDL_Surface* icon = IMG_Load(Pathname("images/icons/pingus.png", Pathname::DATA_PATH).get_sys_path().c_str());
-    if (icon)
-    {
-      SDL_SetWindowIcon(m_window, icon);
-      SDL_DestroySurface(icon);
-    }
-  }
-
-#ifndef __ANDROID__
-  // SDL2 delivered text input events by default on desktop, SDL3 needs it
-  // switched on per window. The editor's input boxes rely on them. Android
-  // is left out, as this would pop up the on-screen keyboard.
-  if (!SDL_StartTextInput(m_window))
-    log_warn("SDL_StartTextInput failed: {}", SDL_GetError());
-#endif
-
-  print_err("OpenGLFramebuffer: SDL_GL_CreateContext...");
-  m_glcontext = SDL_GL_CreateContext(m_window);
+  m_glcontext.reset(SDL_GL_CreateContext(m_window));
   if (!m_glcontext)
   {
     print_err("OpenGLFramebuffer: SDL_GL_CreateContext FAILED: {}", SDL_GetError());
-    if (window_owned)
-      SDL_DestroyWindow(m_window);
-    m_window = nullptr;
     return false;
   }
   print_err("OpenGLFramebuffer: context ok");
@@ -463,46 +273,20 @@ OpenGLFramebuffer::set_video_mode(geom::isize const& size, bool fullscreen, bool
   glEnable(GL_BLEND);
   glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
 
-  // On Android (and high-DPI), the drawable size can differ from the
-  // requested window size. Ortho/viewport must match the drawable or the
-  // UI is vertically shifted/clipped (e.g. 1024x768 request vs 1024x528 surface).
-  int dw = req_w;
-  int dh = req_h;
-  SDL_GetWindowSizeInPixels(m_window, &dw, &dh);
-  if (dw <= 0 || dh <= 0)
-    SDL_GetWindowSize(m_window, &dw, &dh);
-  set_ortho(dw, dh);
   glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
   glClear(GL_COLOR_BUFFER_BIT);
 
-  {
-    char const* vendor = reinterpret_cast<char const*>(glGetString(GL_VENDOR));
-    char const* renderer = reinterpret_cast<char const*>(glGetString(GL_RENDERER));
-    char const* version = reinterpret_cast<char const*>(glGetString(GL_VERSION));
-    log_info("OpenGL framebuffer ready (ES={} requested={}x{} drawable={}x{})",
-             PINGUS_GL_ES, size.width(), size.height(), dw, dh);
-    log_info("OpenGL: vendor='{}' renderer='{}' version='{}'",
-             vendor ? vendor : "?",
-             renderer ? renderer : "?",
-             version ? version : "?");
-    print_err("OpenGLFramebuffer: ready ES={} requested={}x{} drawable={}x{} "
-              "vendor='{}' renderer='{}' version='{}'",
-              PINGUS_GL_ES, size.width(), size.height(), dw, dh,
-              vendor ? vendor : "?", renderer ? renderer : "?", version ? version : "?");
-  }
+  print_err("OpenGLFramebuffer: ready ES={} vendor='{}' renderer='{}' version='{}'",
+            PINGUS_GL_ES, reinterpret_cast<char const*>(glGetString(GL_VENDOR)),
+            reinterpret_cast<char const*>(glGetString(GL_RENDERER)),
+            reinterpret_cast<char const*>(glGetString(GL_VERSION)));
   return true;
 }
 
-bool
-OpenGLFramebuffer::is_fullscreen() const
+void
+OpenGLFramebuffer::resize(geom::isize const& size)
 {
-  return (SDL_GetWindowFlags(m_window) & SDL_WINDOW_FULLSCREEN) != 0;
-}
-
-bool
-OpenGLFramebuffer::is_resizable() const
-{
-  return (SDL_GetWindowFlags(m_window) & SDL_WINDOW_RESIZABLE) != 0;
+  set_ortho(size.width(), size.height());
 }
 
 void
@@ -695,13 +479,7 @@ OpenGLFramebuffer::fill_rect_pixels(geom::irect const& rect, Color const& color)
 geom::isize
 OpenGLFramebuffer::get_size() const
 {
-  int w = 0;
-  int h = 0;
-  // Prefer drawable size so layout matches the GL viewport/ortho.
-  SDL_GetWindowSizeInPixels(m_window, &w, &h);
-  if (w <= 0 || h <= 0)
-    SDL_GetWindowSize(m_window, &w, &h);
-  return geom::isize(w, h);
+  return {m_width, m_height};
 }
 
 } // namespace pingus

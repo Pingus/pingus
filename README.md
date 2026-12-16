@@ -87,6 +87,15 @@ click above or below it to move a page. The same controls work inside
 a levelset. **Back** returns to your place in the levelset list.
 
 
+Window and fullscreen
+---------------------
+
+Press **F11** or **Alt+Enter** to toggle fullscreen. The default **Desktop**
+resolution keeps the current monitor mode. Select a resolution in Options
+or pass `-R WIDTHxHEIGHT` to request an exclusive mode. The window size
+(`-g WIDTHxHEIGHT`, initially 1024×768) is independent.
+
+
 Interface size
 --------------
 

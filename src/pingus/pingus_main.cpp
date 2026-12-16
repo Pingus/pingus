@@ -276,9 +276,9 @@ PingusMain::parse_args(int argc, char** argv)
     .add_option('r', "renderer", "RENDERER",
                 _("Use the given renderer (default: sdl)"))
     .add_option('g', "geometry", "WIDTHxHEIGHT",
-                _("Set the window resolution for pingus (default: 800x600)"))
+                _("Set the window size (default 1024x768)"))
     .add_option('R', "fullscreen-resolution", "WIDTHxHEIGHT",
-                _("Set the resolution used in fullscreen mode (default: 800x600)"))
+                _("Set the fullscreen resolution (default desktop)"))
     .add_option(371, {}, "ui-scale", "PERCENT",
                 _("Scale the interface from 100 to 300 in steps of 25 (default: 100)"))
     .add_option(346, {}, "software-cursor", "",
@@ -619,21 +619,11 @@ PingusMain::print_greeting_message()
   std::cout << "fullscreen:              ";
   if (cmd_options.fullscreen.is_set() && cmd_options.fullscreen.get())
   {
-    // Prefer -R; fall back to -g so "0x0" is not printed when only --fullscreen is given.
-    if (cmd_options.fullscreen_resolution.is_set())
-    {
-      std::cout << cmd_options.fullscreen_resolution.get().width() << "x"
-                << cmd_options.fullscreen_resolution.get().height();
-    }
-    else if (cmd_options.geometry.is_set())
-    {
-      std::cout << cmd_options.geometry.get().width() << "x"
-                << cmd_options.geometry.get().height() << " (from --geometry)";
-    }
+    auto const resolution = cmd_options.fullscreen_resolution.get();
+    if (resolution.width() > 0 && resolution.height() > 0)
+      std::cout << resolution.width() << "x" << resolution.height();
     else
-    {
-      std::cout << "enabled (default size)";
-    }
+      std::cout << "desktop";
     std::cout << std::endl;
   }
   else
@@ -703,18 +693,13 @@ PingusMain::run(int argc, char** argv)
 
     Size screen_size(1024, 768);
 #ifdef ANDROID
-    // Fullscreen is forced in OpenGLFramebuffer. Exact size is taken from
+    // Android uses fullscreen. Exact size is taken from
     // the drawable after window creation (surface is often not 1024x768).
     fullscreen = true;
     resizable = false;
 #else
-    // -R sets fullscreen resolution; -g is used for windowed size and as a
-    // fallback when -f is given without -R (common on handhelds).
-    if (cmd_options.fullscreen_resolution.is_set())
-    {
-      screen_size = cmd_options.fullscreen_resolution.get();
-    }
-    else if (cmd_options.geometry.is_set())
+    // Window geometry is independent of the optional fullscreen mode.
+    if (cmd_options.geometry.is_set())
     {
       screen_size = cmd_options.geometry.get();
     }

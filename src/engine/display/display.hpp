@@ -19,7 +19,6 @@
 
 #include <memory>
 #include <vector>
-#include <SDL3/SDL.h>
 
 #include <geom/rect.hpp>
 #include <geom/size.hpp>
@@ -31,10 +30,12 @@ namespace pingus {
 
 class Color;
 class Framebuffer;
+class SDLWindow;
 
 class Display
 {
 private:
+  static std::unique_ptr<SDLWindow> s_window;
   static std::unique_ptr<Framebuffer> s_framebuffer;
   static int s_requested_scale;
   static void update_layout();
@@ -51,7 +52,9 @@ public:
 
   /** @return true on success (does not throw on video-mode failure). */
   static bool create_window(FramebufferType framebuffer_type, geom::isize const& size, bool fullscreen, bool resizable);
-  static void set_video_mode(geom::isize const& size, bool fullscreen, bool resizable);
+  static void shutdown();
+  static bool set_fullscreen(bool enabled, geom::isize resolution);
+  static bool set_grab(bool enabled);
   static void resize(geom::isize const& size);
 
   static bool is_fullscreen();
@@ -60,8 +63,7 @@ public:
 
   static Framebuffer* get_framebuffer();
 
-  static geom::isize find_closest_fullscreen_video_mode(geom::isize const& size);
-  static std::vector<SDL_DisplayMode> get_fullscreen_video_modes();
+  static std::vector<geom::isize> get_fullscreen_video_modes();
 
 private:
   Display();

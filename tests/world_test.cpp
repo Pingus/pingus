@@ -212,7 +212,7 @@ TEST_F(WorldTest, rejected_action_returns_false_and_preserves_inventory)
 
 TEST_F(WorldTest, scaled_ui_keeps_native_viewport_and_drag_precision)
 {
-  Display::set_video_mode(Size(1600, 1200), false, false);
+  Display::resize(Size(1600, 1200));
   Display::set_ui_scale(200);
   EXPECT_EQ(Display::get_size(), Size(800, 600));
 
@@ -238,7 +238,7 @@ TEST_F(WorldTest, scaled_ui_keeps_native_viewport_and_drag_precision)
   Display::resize(Size(1600, 1200));
   EXPECT_EQ(Display::get_ui_scale().percent(), 200);
   Display::set_ui_scale(100);
-  Display::set_video_mode(Size(640, 480), false, false);
+  Display::resize(Size(640, 480));
 }
 
 /* EOF */

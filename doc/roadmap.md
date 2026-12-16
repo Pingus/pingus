@@ -26,9 +26,10 @@ to check against the current tree. Many predate SDL3 and the
 
 ## 2. Graphics and camera
 
-- Separate SDL3 window management, input and lifecycle from rendering.
+- [x] Separate SDL3 window management, input and lifecycle from rendering.
   Test live fullscreen toggling, desktop mode restoration, resizing and
-  Alt-Tab before changing the default backend.
+  Alt-Tab under X11 with both backends. Repeat on Windows and real devices
+  before retiring the fallback.
   [#106](https://github.com/Pingus/pingus/issues/106),
   [#215](https://github.com/Pingus/pingus/issues/215)
 - Keep GL resources and shader details behind the engine's drawing API.

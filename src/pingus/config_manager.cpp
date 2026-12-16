@@ -119,10 +119,8 @@ ConfigManager::set_fullscreen_resolution(Size const& size)
 
   if (size != get_fullscreen_resolution())
   {
-    if (Display::is_fullscreen())
-    {
-      Display::set_video_mode(size, Display::is_fullscreen(), false);
-    }
+    if (Display::is_fullscreen() && !Display::set_fullscreen(true, size))
+      return;
     on_fullscreen_resolution_change(size);
   }
 
@@ -142,7 +140,11 @@ ConfigManager::set_fullscreen(bool v)
 
   if (v != get_fullscreen())
   {
-    Display::set_video_mode(Display::get_pixel_size(), v, false);
+    if (!Display::set_fullscreen(v, get_fullscreen_resolution()))
+    {
+      on_fullscreen_change(get_fullscreen());
+      return;
+    }
     on_fullscreen_change(v);
   }
 
@@ -193,7 +195,8 @@ ConfigManager::set_mouse_grab(bool v)
 
   if (v != get_mouse_grab())
   {
-    SDL_SetWindowMouseGrab(SDL_GL_GetCurrentWindow(), v);
+    if (!Display::set_grab(v))
+      return;
     on_mouse_grab_change(v);
   }
 
@@ -203,7 +206,7 @@ ConfigManager::set_mouse_grab(bool v)
 bool
 ConfigManager::get_mouse_grab() const
 {
-  return SDL_GetWindowMouseGrab(SDL_GL_GetCurrentWindow());
+  return Display::has_grab();
 }
 
 void
@@ -328,11 +331,12 @@ ConfigManager::apply(Options const& opts)
   if (opts.music_volume.is_set())
     set_music_volume(opts.music_volume.get());
 
-  if (opts.fullscreen_resolution.is_set())
-    set_fullscreen_resolution(opts.fullscreen_resolution.get());
-
-  if (opts.fullscreen.is_set())
-    set_fullscreen(opts.fullscreen.get());
+  // Startup can fall back to a window on embedded drivers. Use the
+  // actual mode and apply exclusive resolution only when requested.
+  m_opts.fullscreen.set(Display::is_fullscreen());
+  if (Display::is_fullscreen() && opts.fullscreen_resolution.is_set() &&
+      !Display::set_fullscreen(true, opts.fullscreen_resolution.get()))
+    m_opts.fullscreen_resolution.set(Size(0, 0));
 
   if (opts.ui_scale.is_set())
     set_ui_scale(opts.ui_scale.get());

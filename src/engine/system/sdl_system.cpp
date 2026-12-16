@@ -36,6 +36,7 @@ SDLSystem::SDLSystem()
   else
   {
     atexit(SDL_Quit);
+    atexit(Display::shutdown);
   }
 }
 

@@ -21,10 +21,12 @@
 
 namespace pingus {
 
+class SDLWindow;
+
 class SDLFramebuffer : public Framebuffer
 {
 private:
-  SDL_Window* m_window;
+  geom::isize m_size;
   SDL_Renderer* m_renderer;
   std::vector<SDL_Rect> cliprect_stack;
 
@@ -36,10 +38,8 @@ public:
 
   Surface make_screenshot() const override;
 
-  bool set_video_mode(geom::isize const& size, bool fullscreen, bool resizable) override;
-  bool is_fullscreen() const override;
-  bool is_resizable() const override;
-  bool has_grab() const override;
+  bool initialize(SDLWindow& window);
+  void resize(geom::isize const& size) override;
   void flip() override;
   void update_rects(std::vector<geom::irect> const& rects);
 

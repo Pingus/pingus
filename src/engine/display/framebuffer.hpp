@@ -50,11 +50,8 @@ public:
 
   virtual Surface make_screenshot() const =0;
 
-  /** @return true on success. Must not throw on failure (R36S builds may lack working exceptions). */
-  virtual bool set_video_mode(geom::isize const& size, bool fullscreen, bool resizable) =0;
-  virtual bool is_fullscreen() const =0;
-  virtual bool is_resizable() const =0;
-  virtual bool has_grab() const { return false; }
+  /** Match the drawable after a pixel-size change. */
+  virtual void resize(geom::isize const& size) =0;
   virtual void flip() =0;
 
   UIScale scale() const { return m_scale; }

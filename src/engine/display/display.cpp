@@ -18,21 +18,17 @@
 
 #include "util/print.hpp"
 
-#include <stdexcept>
-#include <algorithm>
-#include <sstream>
-#include <iostream>
-
-#include <geom/io.hpp>
-#include <logmich/log.hpp>
+#include <cassert>
 
 #include "engine/display/sdl_framebuffer.hpp"
+#include "engine/display/sdl_window.hpp"
 #include "engine/screen/screen_manager.hpp"
 #include "engine/display/opengl/opengl_framebuffer.hpp"
 #include "engine/display/null_framebuffer.hpp"
 
 namespace pingus {
 
+std::unique_ptr<SDLWindow> Display::s_window;
 std::unique_ptr<Framebuffer> Display::s_framebuffer;
 int Display::s_requested_scale = UIScale::minimum;
 
@@ -89,96 +85,95 @@ Display::get_pixel_size()
 }
 
 void
-Display::resize(geom::isize const& size_)
+Display::resize(geom::isize const& size)
 {
-  // Limit Window size so some reasonable minimum
-  geom::isize size(size_.width() < 640 ? 640 : size_.width(),
-            size_.height() < 480 ? 480 : size_.height());
-
-  Display::set_video_mode(size, is_fullscreen(), true);
+  if (size.width() <= 0 || size.height() <= 0 || size == get_pixel_size())
+    return;
+  s_framebuffer->resize(size);
+  update_layout();
 }
 
 bool
 Display::is_fullscreen()
 {
-  return s_framebuffer->is_fullscreen();
+  return s_window && s_window->fullscreen();
 }
 
 bool
 Display::is_resizable()
 {
-  return s_framebuffer->is_resizable();
+  return s_window && s_window->resizable();
 }
 
 bool
 Display::has_grab()
 {
-  return s_framebuffer->has_grab();
+  return s_window && s_window->has_grab();
 }
 
 bool
-Display::create_window(FramebufferType framebuffer_type, geom::isize const& size, bool fullscreen, bool resizable)
+Display::set_grab(bool enabled)
 {
-  assert(!s_framebuffer.get());
+  return s_window && s_window->set_grab(enabled);
+}
 
-  log_info("{} {} {}", FramebufferType_to_string(framebuffer_type), (size), (fullscreen?"fullscreen":"window"));
-  // Always print to stderr so handheld/port builds show this without log level tweaks.
-  print_err("Display::create_window: type={} size={}x{} fullscreen={} resizable={}",
-            FramebufferType_to_string(framebuffer_type),
-            size.width(), size.height(),
-            fullscreen ? "yes" : "no", resizable ? "yes" : "no");
+bool
+Display::create_window(FramebufferType type, geom::isize const& size, bool fullscreen, bool resizable)
+{
+  assert(!s_framebuffer);
+  print_err("Display: {} {}x{} fullscreen={} resizable={}",
+            FramebufferType_to_string(type), size.width(), size.height(), fullscreen, resizable);
 
-  // Build into a local first so a failed set_video_mode does not leave a
-  // half-initialized framebuffer in s_framebuffer. The SDL fallback path in
-  // PingusMain::run() calls create_window again; without this reset the
-  // assert above aborts (seen on R36S/ArkOS when GLES context creation fails).
-  std::unique_ptr<Framebuffer> fb;
-  switch (framebuffer_type)
+  // Only publish the pair after initialization succeeds. Destroy a failed
+  // backend before its window so a subsequent attempt starts cleanly.
+  std::unique_ptr<SDLWindow> window;
+  if (type != FramebufferType::NULL_FRAMEBUFFER)
+    window = std::make_unique<SDLWindow>(size, fullscreen, resizable);
+
+  switch (type)
   {
     case FramebufferType::OPENGL:
-      fb = std::unique_ptr<Framebuffer>(new OpenGLFramebuffer());
+    {
+      auto fb = std::make_unique<OpenGLFramebuffer>();
+      if (!fb->initialize(*window))
+        return false;
+      s_framebuffer = std::move(fb);
       break;
-
-    case FramebufferType::NULL_FRAMEBUFFER:
-      fb = std::unique_ptr<Framebuffer>(new NullFramebuffer());
-      break;
-
+    }
     case FramebufferType::SDL:
-      fb = std::unique_ptr<Framebuffer>(new SDLFramebuffer());
+    {
+      auto fb = std::make_unique<SDLFramebuffer>();
+      if (!fb->initialize(*window))
+        return false;
+      s_framebuffer = std::move(fb);
       break;
-
-    default:
-      assert(false && "Unknown framebuffer_type");
+    }
+    case FramebufferType::NULL_FRAMEBUFFER:
+      s_framebuffer = std::make_unique<NullFramebuffer>();
       break;
   }
-
-  if (!fb->set_video_mode(size, fullscreen, resizable))
-  {
-    print_err("Display::create_window: set_video_mode failed for {}",
-              FramebufferType_to_string(framebuffer_type));
-    fb.reset();
-    return false;
-  }
-  s_framebuffer = std::move(fb);
+  s_window = std::move(window);
+  s_framebuffer->resize(s_window ? s_window->pixel_size() : size);
   update_layout();
-  print_err("Display::create_window: ok");
   return true;
 }
 
 void
-Display::set_video_mode(geom::isize const& size, bool fullscreen, bool resizable)
+Display::shutdown()
 {
-  if (fullscreen)
-  {
-    geom::isize new_size = find_closest_fullscreen_video_mode(size);
-    s_framebuffer->set_video_mode(new_size, fullscreen, resizable);
-  }
-  else
-  {
-    s_framebuffer->set_video_mode(size, fullscreen, resizable);
-  }
+  s_framebuffer.reset();
+  s_window.reset();
+}
 
-  update_layout();
+bool
+Display::set_fullscreen(bool enabled, geom::isize resolution)
+{
+  if (!s_window || !s_window->set_fullscreen(enabled, resolution))
+    return false;
+
+  // Some drivers resize immediately. Others report a pixel-size event later.
+  resize(s_window->pixel_size());
+  return true;
 }
 
 Framebuffer*
@@ -187,54 +182,10 @@ Display::get_framebuffer()
   return s_framebuffer.get();
 }
 
-geom::isize
-Display::find_closest_fullscreen_video_mode(geom::isize const& size)
-{
-  SDL_DisplayMode closest;
-  if (!SDL_GetClosestFullscreenDisplayMode(SDL_GetPrimaryDisplay(),
-                                           size.width(), size.height(),
-                                           0.0f, false, &closest))
-  {
-    log_error("couldn't find video mode matching {}x{}: {}",
-              size.width(), size.height(), SDL_GetError());
-    return size;
-  }
-  else
-  {
-    return {closest.w, closest.h};
-  }
-}
-
-std::vector<SDL_DisplayMode>
+std::vector<geom::isize>
 Display::get_fullscreen_video_modes()
 {
-  std::vector<SDL_DisplayMode> video_modes;
-
-  int num_displays = 0;
-  SDL_DisplayID* displays = SDL_GetDisplays(&num_displays);
-  log_info("number of displays: {}", num_displays);
-
-  for(int display = 0; display < num_displays; ++display)
-  {
-    int num_modes = 0;
-    SDL_DisplayMode** modes = SDL_GetFullscreenDisplayModes(displays[display], &num_modes);
-    if (!modes)
-    {
-      log_error("failed to get display modes: {}", SDL_GetError());
-      continue;
-    }
-
-    for (int i = 0; i < num_modes; ++i)
-    {
-      SDL_DisplayMode const& mode = *modes[i];
-      log_debug("{}x{}@{} {}", mode.w, mode.h, mode.refresh_rate, SDL_GetPixelFormatName(mode.format));
-      video_modes.push_back(mode);
-    }
-    SDL_free(modes);
-  }
-  SDL_free(displays);
-
-  return video_modes;
+  return s_window ? s_window->fullscreen_sizes() : std::vector<geom::isize>{};
 }
 
 } // namespace pingus

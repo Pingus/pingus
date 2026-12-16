@@ -110,25 +110,21 @@ OptionMenu::OptionMenu() :
 
   auto resolution_box = std::make_unique<ChoiceBox>(Rect());
   {
-    std::vector<SDL_DisplayMode> resolutions = Display::get_fullscreen_video_modes();
-    Size fullscreen = config_manager.get_fullscreen_resolution();
-
-    int choice = static_cast<int>(resolutions.size()) - 1;
-    for (auto it = resolutions.begin(); it != resolutions.end(); ++it)
+    auto const resolutions = Display::get_fullscreen_video_modes();
+    Size const fullscreen = config_manager.get_fullscreen_resolution();
+    resolution_box->add_choice(_("Desktop"));
+    int choice = 0;
+    for (size_t i = 0; i < resolutions.size(); ++i)
     {
-      // add resolution to the box
-      std::ostringstream ostr;
-      ostr << it->w << "x" << it->h << "@" << it->refresh_rate;
-      resolution_box->add_choice(ostr.str());
-
-      // FIXME: ignoring refresh_rate
-      if (fullscreen.width() == it->w &&
-          fullscreen.height() == it->h)
-      {
-        choice = static_cast<int>(it - resolutions.begin());
-      }
+      auto const& size = resolutions[i];
+      resolution_box->add_choice(std::to_string(size.width()) + "x" + std::to_string(size.height()));
+      if (size == fullscreen)
+        choice = static_cast<int>(i + 1);
     }
-
+    C(resolution_box->on_change.connect([box = resolution_box.get(), resolutions](std::string const&) {
+      auto const index = static_cast<size_t>(box->get_current_choice());
+      config_manager.set_fullscreen_resolution(index == 0 ? Size(0, 0) : resolutions.at(index - 1));
+    }));
     resolution_box->set_current_choice(choice);
   }
 
@@ -207,7 +203,6 @@ OptionMenu::OptionMenu() :
   C(music_volume_box->on_change.connect(std::bind(&OptionMenu::on_music_volume_change, this, std::placeholders::_1)));
 
   C(language_box->on_change.connect(std::bind(&OptionMenu::on_language_change, this, std::placeholders::_1)));
-  C(resolution_box->on_change.connect(std::bind(&OptionMenu::on_resolution_change, this, std::placeholders::_1)));
   C(renderer_box->on_change.connect(std::bind(&OptionMenu::on_renderer_change, this, std::placeholders::_1)));
 
   x_pos = 0;
@@ -468,26 +463,6 @@ OptionMenu::on_language_change(const std::string &str)
   {
     m_language = it->second;
     config_manager.set_language(it->second);
-  }
-}
-
-void
-OptionMenu::on_resolution_change(std::string const& str)
-{
-  int w;
-  int h;
-  int refresh_rate;
-  if (sscanf(str.c_str(), "%dx%d@%d", &w, &h, &refresh_rate) != 3)
-  {
-    log_error("failed to parse: {}", str);
-  }
-  else
-  {
-#ifdef OLD_SDL1
-    // FIXME: ignoring refresh rate here
-#endif
-
-    config_manager.set_fullscreen_resolution(Size(w, h));
   }
 }
 

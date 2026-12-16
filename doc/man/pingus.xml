@@ -147,7 +147,7 @@
           <term>-g, --geometry=WIDTHxHEIGHT</term>
           <listitem>
             <para>Set the window resolution for pingus (default:
-            800x600). Note that <option>--geometry</option> only
+            1024x768). Note that <option>--geometry</option> only
             applies to the window resolution, for the fullscreen
             resolution
             use <option>--fullscreen-resolution</option></para>
@@ -157,7 +157,7 @@
         <varlistentry>
           <term>-R, --fullscreen-resolution=WIDTHxHEIGHT</term>
           <listitem>
-            <para>Set the resolution used in fullscreen mode (default: 800x600)</para>
+            <para>Request an exclusive fullscreen resolution. By default Pingus uses the desktop resolution.</para>
           </listitem>
         </varlistentry>
 
