@@ -18,8 +18,10 @@
 
 #include "modplug_sound_file.hpp"
 
-#include <iostream>
+#include <limits>
 #include <vector>
+
+#include "sound_error.hpp"
 
 namespace wstsound {
 
@@ -31,13 +33,21 @@ ModplugSoundFile::ModplugSoundFile(std::unique_ptr<std::istream> istream) :
 {
   // get the file size
   m_istream->seekg(0, std::ios::end);
-  size_t file_size = static_cast<size_t>(m_istream->tellg());
+  std::streamoff const file_size = m_istream->tellg();
+  if (file_size <= 0 || file_size > std::numeric_limits<int>::max()) {
+    throw SoundError("Invalid module size");
+  }
   m_istream->seekg(0, std::ios::beg);
 
-  std::vector<char> buffer(file_size);
-  m_istream->read(buffer.data(), buffer.size());
+  std::vector<char> buffer(static_cast<size_t>(file_size));
+  if (!m_istream->read(buffer.data(), file_size)) {
+    throw SoundError("Incomplete module");
+  }
 
-  m_file = ModPlug_Load(buffer.data(), static_cast<int>(m_istream->gcount()));
+  m_file = ModPlug_Load(buffer.data(), static_cast<int>(file_size));
+  if (!m_file) {
+    throw SoundError("Could not decode module");
+  }
 
   ModPlug_Settings settings;
   ModPlug_GetSettings(&settings);

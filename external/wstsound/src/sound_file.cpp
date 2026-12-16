@@ -71,7 +71,8 @@ SoundFile::from_stream(std::unique_ptr<std::istream> istream)
       return std::make_unique<OggSoundFile>(std::move(istream));
 #endif
 #if defined(WSTSOUND_WITH_MODPLUG)
-    } else if (strncmp(reinterpret_cast<char*>(magic), "IMPM", 4) == 0) {
+    } else if (memcmp(magic, "IMPM", 4) == 0 || // Impulse Tracker
+               (magic[29] == 0x10 && memcmp(magic + 44, "SCRM", 4) == 0)) { // Scream Tracker 3
       return std::make_unique<ModplugSoundFile>(std::move(istream));
 #endif
     } else {
