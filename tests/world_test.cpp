@@ -107,6 +107,28 @@ TEST_F(WorldTest, pingus_walk_on_floor)
   EXPECT_GT(pingu->get_pos().x(), 100.0f);
 }
 
+TEST_F(WorldTest, blocker_at_top_of_walkable_step)
+{
+  auto world = make_world("");
+  run(*world, 280);
+  for (int x = 170; x <= 220; ++x)
+    for (int y = 145; y < 150; ++y)
+      world->get_colmap()->put(x, y);
+
+  Pingu* blocker = world->get_pingus()->get_pingu(0);
+  Pingu* walker = world->get_pingus()->get_pingu(1);
+  ASSERT_NE(blocker, nullptr);
+  ASSERT_NE(walker, nullptr);
+  blocker->set_pos(220, 144);
+  ASSERT_TRUE(blocker->request_set_action(ActionName::BLOCKER));
+  walker->set_pos(240, 149);
+  walker->direction().left();
+  run(*world, 30);
+  EXPECT_EQ(blocker->get_action(), ActionName::BLOCKER);
+  EXPECT_GT(walker->get_x(), blocker->get_x());
+  EXPECT_TRUE(walker->direction().is_right());
+}
+
 TEST_F(WorldTest, miner_exiting_wall_keeps_visible_and_solid_terrain_aligned)
 {
   for (bool left : {false, true})

@@ -28,8 +28,6 @@ private:
   DirectionalAnimationClock walker_clock;
   DirectionalAnimationClock floaterlayer_clock;
 
-  enum { max_steps = 5 }; // max nr. of pixels that pingu can walk up/down
-
 public:
   Walker (Pingu*);
 

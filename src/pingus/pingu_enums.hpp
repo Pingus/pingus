@@ -24,6 +24,7 @@ namespace pingus {
 const float deadly_velocity   = 10.4f;
 const float terminal_velocity = 11.0f;
 const int   pingu_height      = 26;
+constexpr int max_walk_step = 5; // Largest rise or drop a walker can take in one tick.
 
 } // namespace pingus
 

@@ -22,6 +22,7 @@
 #include "pingus/globals.hpp"
 #include "pingus/groundtype.hpp"
 #include "pingus/pingu.hpp"
+#include "pingus/pingu_enums.hpp"
 
 namespace pingus::actions {
 
@@ -122,7 +123,7 @@ Walker::update()
     int y_inc = 0;
     int possible_y_step = 0;
     bool found_next_step = false;
-    for (y_inc = -max_steps; y_inc <= max_steps; ++y_inc)
+    for (y_inc = -max_walk_step; y_inc <= max_walk_step; ++y_inc)
     {// up/down-hill scan
       if ((  rel_getpixel(1, y_inc)     == Groundtype::GP_NOTHING
              || rel_getpixel(1, y_inc)     == Groundtype::GP_BRIDGE) // FIXME: This causes a rather huge step
@@ -181,7 +182,7 @@ Walker::update()
   }
 
   /*
-    for(int y_inc=1; y_inc <= max_steps; ++y_inc)
+    for(int y_inc=1; y_inc <= max_walk_step; ++y_inc)
     {
     if (rel_getpixel(1, -y_inc) == ColMap::WATER)
     {

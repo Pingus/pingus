@@ -18,6 +18,7 @@
 
 #include "engine/display/scene_context.hpp"
 #include "pingus/pingu.hpp"
+#include "pingus/pingu_enums.hpp"
 #include "pingus/pingu_holder.hpp"
 #include "pingus/world.hpp"
 
@@ -72,7 +73,8 @@ Blocker::catch_pingu(Pingu* target)
     if (target->get_x() > pingu->get_x() - 16
         && target->get_x() < pingu->get_x() + 16
         && target->get_y() > pingu->get_y() - 32
-        && target->get_y() < pingu->get_y() + 5
+        // Catch a walker before it steps up onto the blocker pixel.
+        && target->get_yi() <= pingu->get_yi() + max_walk_step
       )
     {
       if (target->get_x() > pingu->get_x()) {

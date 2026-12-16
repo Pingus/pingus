@@ -89,7 +89,8 @@ to check against the current tree. Many predate SDL3 and the
 - [x] Reproduce miner mask discrepancies on leaving a wall in both
   directions and compare the visible terrain against the collision map.
   [#118](https://github.com/Pingus/pingus/issues/118)
-- [ ] Reproduce blocker tunneling in a small level.
+- [x] Reproduce blocker tunneling in a small level. A walker approaching
+  from the right could pass a blocker at the top of a five-pixel step.
   [#28](https://github.com/Pingus/pingus/issues/28)
 - [ ] Reproduce jumper reversals on uneven ground in a small level.
   [#123](https://github.com/Pingus/pingus/issues/123)
