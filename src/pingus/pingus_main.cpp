@@ -578,7 +578,7 @@ PingusMain::init_path_finder()
 }
 
 void
-PingusMain::print_greeting_message()
+PingusMain::print_greeting_message(FramebufferType renderer)
 {
   std::string greeting = "Welcome to Pingus " PROJECT_VERSION;
   greeting += "!";
@@ -592,6 +592,7 @@ PingusMain::print_greeting_message()
   std::cout << "cachedir:                " << System::get_cachedir() << std::endl;
   std::cout << "userdir:                 " << System::get_userdir() << std::endl;
   std::cout << "datadir:                 " << g_path_manager.get_path() << std::endl;
+  std::cout << "renderer:                " << FramebufferType_to_string(renderer) << std::endl;
   std::cout << "language:                "
             << dictionary_manager.get_language().get_name()
             << " ("
@@ -674,10 +675,8 @@ PingusMain::run(int argc, char** argv)
     read_rc_file();
     apply_args(); // here set language if arg -l is specified
 
-    print_greeting_message();
-
     // init the display
-    FramebufferType const fbtype = cmd_options.framebuffer_type.is_set() ?
+    FramebufferType fbtype = cmd_options.framebuffer_type.is_set() ?
       cmd_options.framebuffer_type.get() : FramebufferType::OPENGL;
 
     bool fullscreen = cmd_options.fullscreen.is_set() ? cmd_options.fullscreen.get() : false;
@@ -708,12 +707,15 @@ PingusMain::run(int argc, char** argv)
         raise_error("couldn't create display window");
 
       print_err("PingusMain: falling back to SDL renderer");
-      if (!system.create_window(FramebufferType::SDL, screen_size, fullscreen, resizable))
+      fbtype = FramebufferType::SDL;
+      if (!system.create_window(fbtype, screen_size, fullscreen, resizable))
         raise_error("couldn't create SDL fallback window");
 
       // Keep Options in sync with the renderer that actually started.
-      cmd_options.framebuffer_type.set(FramebufferType::SDL);
+      cmd_options.framebuffer_type.set(fbtype);
     }
+
+    print_greeting_message(fbtype);
 
 #ifdef __EMSCRIPTEN__
     // These singletons must live beyond registration of the browser loop.

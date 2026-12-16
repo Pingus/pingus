@@ -40,7 +40,7 @@ private:
   void apply_args();
   void read_rc_file(void);
 
-  void print_greeting_message();
+  void print_greeting_message(FramebufferType renderer);
 
   void init_path_finder();
 

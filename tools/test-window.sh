@@ -69,6 +69,7 @@ xdotool key F11
 expect_size 1280x900
 wmctrl -ic "$window"
 wait "$app"
+grep -Eq "^renderer: +$renderer$" "$profile/run.log"
 case "$renderer" in
   opengl) grep -q 'OpenGLFramebuffer: ready' "$profile/run.log" ;;
   sdl) grep -q 'SDLFramebuffer: renderer=' "$profile/run.log" ;;

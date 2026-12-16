@@ -1,5 +1,6 @@
 Pingus 0.8.0 (unreleased)
 =========================
+* Show the active renderer in the startup summary, including SDL fallback.
 * Play the bundled Scream Tracker music in Hall of Illusion and
   The Ice Tower. Reject modules the decoder cannot load.
 * Check level music in pingus-level-resource-check and return a failure
