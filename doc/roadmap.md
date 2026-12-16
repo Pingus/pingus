@@ -38,7 +38,7 @@ to check against the current tree. Many predate SDL3 and the
   GLES2 and the SDL fallback.
 - [ ] Verify GL 3.3 Core and GLES2 across Linux, Windows, Android, WASM and
   R36S before retiring SDL_Renderer. Keep headless rendering available.
-  Linux passed on Mesa. The Windows x64 package ran under Wine with
+  Linux passed on Mesa. The Windows x86 and x64 packages ran under Wine with
   tutorial zoom and fullscreen switching. Chromium ran the WebGL 1 build.
   The dual-ABI Android APK and R36S PortMaster ZIP cross-built and passed
   archive integrity checks. Native Windows and device checks remain open.
@@ -149,7 +149,11 @@ Pingus-operated service should be required.
 - [x] Check CMake instructions with the vendored libraries and a staged
   install. Validate desktop and AppStream metadata offline. Keep the
   original component ID for software centers.
-- [ ] Verify Windows archives and device builds.
+- [x] Validate both Windows ZIPs at `dbd4188fb`. Checked CRCs and PE
+  architectures, ran the extracted executables under Wine, switched
+  fullscreen and compared resume files across restarts. The old 0.7.6
+  installer report concerns a different artifact.
+- [ ] Verify native Windows and device builds on hardware.
 - [x] [Review the Ubuntu Touch contribution](ubuntu-touch.md) against the current tree.
 - [ ] Recheck old reports against current binaries before closing them.
 - [ ] Tag a tested release after the remaining checks.

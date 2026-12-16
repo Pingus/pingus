@@ -16,8 +16,8 @@ land or scope changes.
 - [x] Add `AGENTS.md` (coding standards, git-bundle handoffs, AI attribution)
 - [x] Clarify handoffs: **only** `git bundle` + `git pull`; never `git fetch` /
       `git cherry-pick` as a substitute for stacking
-- [x] Flake Windows outputs under **host** system (`pingus-win32-x64` /
-      `pingus-win32-x86`), not `packages.*-windows`
+- [x] Flake Windows outputs under **host** system (`pingus-win64` /
+      `pingus-win32`), not `packages.*-windows`
 - [x] Drop `x86_64-darwin` from `eachSystem` (nixpkgs unstable dropped it)
 
 ### `external/` subtrees
@@ -363,7 +363,7 @@ everywhere. Floats stay where they don't feed back into game logic
 ```sh
 # Packages
 nix build .#pingus
-nix build .#pingus-win32-x64
+nix build .#pingus-win64
 nix build .#wasm-sdl3 .#wasm-sdl3-image  # SDL stack only
 nix build .#pingus-wasm            # full wasm app (WIP)
 nix build .#arkos-sysroot
