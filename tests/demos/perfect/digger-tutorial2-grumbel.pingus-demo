@@ -1,0 +1,3 @@
+(level (name "tutorial/digger-tutorial2-grumbel"))
+(pingu-action (time 295) (id 0) (raw-x "00c06944") (raw-y "00001f44") (action "digger"))
+(end (time 1957))

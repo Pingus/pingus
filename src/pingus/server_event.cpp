@@ -147,8 +147,8 @@ ServerEvent::make_pingu_action_event(int t, unsigned int id, Vector2f const& pos
   return event;
 }
 
-void
-ServerEvent::send(Server* server)
+bool
+ServerEvent::send(Server* server) const
 {
   switch(type)
   {
@@ -167,26 +167,24 @@ ServerEvent::send(Server* server)
     case PINGU_ACTION_EVENT:
     {
       Pingu* pingu = server->get_world()->get_pingus()->get_pingu(pingu_id);
-      if (pingu)
-      {
-        if (pos.x() != pingu->get_pos().x() ||
-            pos.y() != pingu->get_pos().y())
-        {
-          log_error("DemoFile inconsistent with world, pingu {} is at the wrong position", pingu_id);
-        }
-
-        server->send_pingu_action_event(pingu, pingu_action);
-      }
-      else
+      if (!pingu)
       {
         log_error("DemoFile inconsistent with world, pingu {} missing", pingu_id);
+        return false;
       }
+      bool const matches = pos.x() == pingu->get_pos().x() && pos.y() == pingu->get_pos().y();
+      if (!matches)
+        log_error("DemoFile inconsistent with world, pingu {} is at the wrong position", pingu_id);
+
+      // Continue playing old recordings even when positions have drifted.
+      return server->send_pingu_action_event(pingu, pingu_action) && matches;
     }
-    break;
 
     default:
       assert(false && "Unknown type");
+      return false;
   }
+  return true;
 }
 
 } // namespace pingus

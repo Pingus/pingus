@@ -600,6 +600,7 @@ except Exception:
             packages = (with pkgs; [
               cmake
               ninja
+              desktop-file-utils
               gdb
               ccache
               pkg-config

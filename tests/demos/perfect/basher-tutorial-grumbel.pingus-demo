@@ -1,0 +1,5 @@
+(level (name "tutorial/basher-tutorial-grumbel"))
+(pingu-action (time 501) (id 0) (raw-x "08a40344") (raw-y "b26df843") (action "basher"))
+(pingu-action (time 1392) (id 0) (raw-x "08e47d44") (raw-y "d9360644") (action "basher"))
+(pingu-action (time 1856) (id 0) (raw-x "04b2a544") (raw-y "d9760444") (action "basher"))
+(end (time 3364))

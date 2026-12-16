@@ -266,6 +266,8 @@ well (`pingus-headless -s DIR -T TICKS`).
    - [x] `extra/pingus-headless` (demos + levels with armageddon,
          offscreen screenshots)
    - [x] Hook into ctest (`test_pingus_headless`, tutorial levels)
+   - [x] Replay winning and perfect demos twice in CI. Reject timeouts,
+         action mismatches, missed targets and differing state hashes.
    - [ ] CI job
 3. Shared object schema
    - [x] `ObjectSchema` / `ObjectData` describe all level object types

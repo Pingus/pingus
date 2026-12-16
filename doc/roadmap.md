@@ -78,9 +78,11 @@ to check against the current tree. Many predate SDL3 and the
 
 ## 4. Gameplay and regression levels
 
-- Record winning demos and run them with `pingus-headless` in CI. Start
-  with the tutorials and disputed Halloween levels. Verify required rescue
-  counts separately from claims that every Pingu can be saved.
+- [x] Record [winning demos](../tests/demos/) and run them twice with
+  `pingus-headless` in CI. Check the rescue goal for wins and require every
+  Pingu for perfect runs. The first recordings cover nine tutorials and
+  Halloween 2007 levels 1, 2 and 4. Level 2 requires one rescue. Its demo
+  meets that target and leaves the all-15 question open.
   [#114](https://github.com/Pingus/pingus/issues/114),
   [#164](https://github.com/Pingus/pingus/issues/164)
 - Reproduce blocker tunneling, miner mask discrepancies and jumper

@@ -61,8 +61,9 @@ public:
 
   void write(std::ostream& out) const;
 
-  /** Send this event to the server */
-  void send(Server*);
+  /** Replay the event. Return false for a missing or displaced Pingu
+      or an action the simulation rejected. */
+  bool send(Server*) const;
 
   // Pseudo constructors
 

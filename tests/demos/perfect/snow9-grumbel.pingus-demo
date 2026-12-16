@@ -1,0 +1,6 @@
+(level (name "tutorial/snow9-grumbel"))
+(pingu-action (time 269) (id 0) (raw-x "00802644") (raw-y "00002844") (action "digger"))
+(pingu-action (time 657) (id 0) (raw-x "00403f44") (raw-y "00404844") (action "basher"))
+(pingu-action (time 1047) (id 0) (raw-x "00c07744") (raw-y "00405344") (action "basher"))
+(pingu-action (time 1287) (id 0) (raw-x "00a09144") (raw-y "00405344") (action "basher"))
+(end (time 3364))

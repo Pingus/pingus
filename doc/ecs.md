@@ -241,9 +241,22 @@ Every result line ends with `hash=`, a hash of the final game state
 (time, gameplay random state, action pool, live pingus, terrain; see
 `src/pingus/state_hash.hpp`).
 
-ctest runs the tutorial levels through it (`test_pingus_headless`). Unit
-tests for the registry, the schema, `AnimationClock` and `Random` are in
-`tests/`.
+Configure with `-DBUILD_TESTS=ON -DBUILD_EXTRA=ON` and run `ctest` from
+the build directory. The simulation workflow runs these tests on pushes
+and pull requests. The tutorial smoke test still runs without input.
+Add new solution recordings to one of the following directories.
+
+- `tests/demos/wins/` uses `--require-win` to check the level rescue goal.
+- `tests/demos/perfect/` uses `--require-all` to check the entire population.
+
+Both tests play each recording twice, compare final hashes and fail on
+timeouts, rejected actions, changed positions and missed events. The
+ordinary trace mode still accepts old recordings for diagnosis. To
+check a single solution from the repository root, run
+
+```sh
+build/extra/pingus-headless --require-win --repeat 2 tests/demos/wins/halloween2-grumbel.pingus-demo
+```
 
 During the conversion, every step was checked by diffing simulation
 results for all 682 demos and levels, and renderings of 21 levels

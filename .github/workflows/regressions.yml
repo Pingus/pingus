@@ -1,0 +1,23 @@
+# SPDX-FileCopyrightText: 2026 Ingo Ruhnke <grumbel@gmail.com>
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+name: Simulation regressions
+on: [push, pull_request]
+permissions:
+  contents: read
+
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: cachix/install-nix-action@f0447bf06aa65bf41cbcb8dc59be1676534b620c # v32
+      - name: Build and replay with the pinned development tools
+        run: |
+          nix develop -c bash -eu <<'SCRIPT'
+          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug -DBUILD_TESTS=ON -DBUILD_EXTRA=ON -DWERROR=ON
+          cmake --build build --target test_pingus pingus-headless --parallel 3
+          ctest --test-dir build --output-on-failure
+          SCRIPT

@@ -412,6 +412,15 @@ if(BUILD_TESTS)
     add_test(NAME test_pingus_headless
       WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}
       COMMAND pingus-headless ${PINGUS_HEADLESS_LEVELS})
+
+    file(GLOB WINNING_DEMOS CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/tests/demos/wins/*.pingus-demo")
+    file(GLOB PERFECT_DEMOS CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/tests/demos/perfect/*.pingus-demo")
+    add_test(NAME winning_demos
+      WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}
+      COMMAND pingus-headless --require-win --repeat 2 ${WINNING_DEMOS})
+    add_test(NAME perfect_demos
+      WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}
+      COMMAND pingus-headless --require-all --repeat 2 ${PERFECT_DEMOS})
   endif()
 endif(BUILD_TESTS)
 

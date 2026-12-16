@@ -38,6 +38,7 @@
 #include "engine/display/surface.hpp"
 #include "engine/system/sdl_system.hpp"
 #include "engine/sound/sound.hpp"
+#include "engine/sound/sound_dummy.hpp"
 #include "pingus/fonts.hpp"
 #include "pingus/path_manager.hpp"
 #include "pingus/pingu_holder.hpp"
@@ -55,8 +56,11 @@ using namespace pingus;
 
 namespace {
 
+enum class Requirement { none, win, all };
+
 struct RunOptions
 {
+  Requirement requirement = Requirement::none;
   int armageddon_tick = 6000;
   int max_ticks = 100000;
 
@@ -165,7 +169,10 @@ bool run(Server& server, Pathname const& path, std::vector<ServerEvent> events, 
 
     while (!events.empty() && events.back().time_stamp <= server.get_time())
     {
-      events.back().send(&server);
+      auto const& event = events.back();
+      bool const accepted = event.send(&server);
+      if (opts.requirement != Requirement::none && (!accepted || event.time_stamp != server.get_time()))
+        throw std::runtime_error("inconsistent demo event at tick " + std::to_string(event.time_stamp));
       events.pop_back();
     }
 
@@ -181,6 +188,8 @@ bool run(Server& server, Pathname const& path, std::vector<ServerEvent> events, 
       write_trace(*trace, server, opts);
     }
   }
+  if (opts.requirement != Requirement::none && !events.empty())
+    throw std::runtime_error("simulation ended before the last demo event");
   return true;
 }
 
@@ -205,6 +214,8 @@ RunResult process_file(Pathname const& path, RunOptions const& opts, bool quiet,
 
   std::vector<ServerEvent> events;
   std::unique_ptr<PingusLevel> plf;
+  if (!is_demo && opts.requirement != Requirement::none)
+    throw std::runtime_error("rescue checks require a .pingus-demo recording");
   if (is_demo) {
     PingusDemo demo(path);
     events = demo.get_events();
@@ -221,6 +232,14 @@ RunResult process_file(Pathname const& path, RunOptions const& opts, bool quiet,
   RunResult const result{finished, final_hash(server)};
   if (!quiet) {
     print_result(path, server, result);
+  }
+  if (opts.requirement != Requirement::none) {
+    if (!finished)
+      throw std::runtime_error("demo timed out");
+    int const target = opts.requirement == Requirement::all ?
+      plf->get_number_of_pingus() : plf->get_number_to_save();
+    if (server.get_world()->get_pingus()->get_number_of_exited() < target)
+      throw std::runtime_error("expected at least " + std::to_string(target) + " rescued");
   }
   return result;
 }
@@ -270,6 +289,8 @@ int main(int argc, char** argv)
     .add_option('T', "screenshot-ticks", "LIST", "Comma separated ticks for --screenshot (default: 1,500,2000)")
     .add_option('H', "trace", "DIR", "Write a hash of the game state for every tick to DIR/FILE.trace")
     .add_option('P', "trace-pingus", "", "Include the state of every live pingu in the trace")
+    .add_option('w', "require-win", "", "Require demos to finish and meet each level rescue goal")
+    .add_option('A', "require-all", "", "Require demos to rescue every Pingu")
     .add_option('r', "repeat", "N", "Run each file N times and report differing results (default: 1)");
 
   for (auto const& opt : argp.parse_args(argc, argv))
@@ -306,6 +327,14 @@ int main(int argc, char** argv)
 
       case 'P':
         opts.trace_pingus = true;
+        break;
+
+      case 'w':
+        opts.requirement = Requirement::win;
+        break;
+
+      case 'A':
+        opts.requirement = Requirement::all;
         break;
 
       case 'r':
@@ -348,7 +377,7 @@ int main(int argc, char** argv)
     Display::create_window(FramebufferType::SDL, geom::isize(4096, 2048), false, false);
   }
   fonts::init();
-  sound::PingusSound::init();
+  sound::PingusSound::init(std::make_unique<sound::PingusSoundDummy>());
 
   if (!opts.trace_dir.empty()) {
     std::filesystem::create_directories(opts.trace_dir);
