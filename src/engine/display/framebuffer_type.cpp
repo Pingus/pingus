@@ -35,7 +35,7 @@ std::string FramebufferType_to_string(FramebufferType type)
 
     default:
       log_error("unknown FramebufferType: {}", static_cast<int>(type));
-      return "sdl";
+      return "opengl";
   }
 }
 
@@ -55,8 +55,8 @@ FramebufferType FramebufferType_from_string(std::string_view text)
   }
   else
   {
-    log_error("unknown FramebufferType '{}', default to 'sdl'", text);
-    return FramebufferType::SDL;
+    log_error("unknown FramebufferType '{}', default to 'opengl'", text);
+    return FramebufferType::OPENGL;
   }
 }
 

@@ -90,6 +90,10 @@ a levelset. **Back** returns to your place in the levelset list.
 Window and fullscreen
 ---------------------
 
+New profiles use OpenGL 3.3 Core by default, or OpenGL ES 2.0 on GLES
+builds. Existing renderer preferences still apply. Use `-r opengl` to
+try the shader backend or `-r sdl` to select the SDL fallback.
+
 Press **F11** or **Alt+Enter** to toggle fullscreen. The default **Desktop**
 resolution keeps the current monitor mode. Select a resolution in Options
 or pass `-R WIDTHxHEIGHT` to request an exclusive mode. The window size

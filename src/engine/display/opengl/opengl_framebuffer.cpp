@@ -13,6 +13,7 @@
 #include <cstdlib>
 #include <memory>
 #include <sstream>
+#include <stdexcept>
 #include <string>
 #include <iostream>
 
@@ -360,7 +361,15 @@ OpenGLFramebuffer::initialize(SDLWindow& window)
 #endif
   glGenBuffers(1, &m_vbo);
 
-  m_programs.init();
+  try
+  {
+    m_programs.init();
+  }
+  catch (std::runtime_error const& err)
+  {
+    log_error("Cannot initialize GL programs: {}", err.what());
+    return false;
+  }
   print_err("OpenGLFramebuffer: programs ready");
 
   glDisable(GL_DEPTH_TEST);

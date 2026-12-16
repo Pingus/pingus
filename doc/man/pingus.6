@@ -52,28 +52,10 @@ Start in Window Mode
 Start in Fullscreen
 .TP 
 -r, --renderer=RENDERER
-Use the given renderer, defaults to sdl. Available renderers are:
-.RS 
-.TP 
-sdl
-A simple software renderer based on SDL, this
-is the default and the safest options.
-.TP 
-opengl
-The OpenGL renderer will use hardware
-acceleration to render the graphics, it is much
-faster then the SDL renderer and recommended when
-the hardware supports OpenGL.
-.TP 
-delta
-The delta renderer uses SDL for rendering and
-doesn't use hardware acceleration, it will however
-try to increase rendering performance by only re
-rendering screen elements that have changed. Using
-the delta renderer will disable some effects such
-as scrolling background to allow maximum
-benefits.
-.RE
+Choose opengl (default), sdl or null. The OpenGL backend
+uses OpenGL 3.3 Core or OpenGL ES 2.0 depending on the build.
+SDL is available as a fallback. The null backend disables drawing
+for debugging.
 .TP 
 -g, --geometry=WIDTHxHEIGHT
 Set the window resolution for pingus (default:

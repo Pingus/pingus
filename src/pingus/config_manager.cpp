@@ -317,10 +317,8 @@ ConfigManager::apply(Options const& opts)
 {
   m_opts.merge(opts);
 
-  if (m_opts.framebuffer_type.is_set())
-    set_renderer(m_opts.framebuffer_type.get());
-  else
-    set_renderer(FramebufferType::SDL);
+  if (!m_opts.framebuffer_type.is_set())
+    set_renderer(FramebufferType::OPENGL);
 
   if (opts.master_volume.is_set())
     set_master_volume(opts.master_volume.get());

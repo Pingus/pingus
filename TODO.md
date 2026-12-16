@@ -205,7 +205,7 @@ OpenAL EFX on mobile.
 
 - [x] Request ES 2.0 context via SDL when `PINGUS_USE_GLES` / Emscripten
 - [x] Compile-time `PINGUS_DEFAULT_DATADIR` from CMake `DATA_PREFIX` (wasm preload at `/data`)
-- [x] **Shader-based OpenGL path** shared by **OpenGL 3.3 Core** (desktop GL)
+- [x] **Shader-based OpenGL path** shared by **OpenGL 3.3 Core** (desktop default)
       and **OpenGL ES 2.0** (`PINGUS_USE_GLES` / Emscripten): `opengl_program.*`,
       VBO draws, no fixed-function / no legacy GL emulation
 - [x] Desktop GL 3.3 Core and GLES 2.0 under Xvfb (Mesa, `tools/test-window.sh`)

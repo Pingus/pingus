@@ -274,7 +274,7 @@ PingusMain::parse_args(int argc, char** argv)
     .add_option('f', "fullscreen", "",
                 _("Start in Fullscreen"))
     .add_option('r', "renderer", "RENDERER",
-                _("Use the given renderer (default: sdl)"))
+                _("Use the given renderer (default: opengl)"))
     .add_option('g', "geometry", "WIDTHxHEIGHT",
                 _("Set the window size (default 1024x768)"))
     .add_option('R', "fullscreen-resolution", "WIDTHxHEIGHT",
@@ -340,8 +340,8 @@ PingusMain::parse_args(int argc, char** argv)
         if (opt.argument == "help")
         {
           std::cout << "Available renderers: " << std::endl;
-          std::cout << "     sdl: Software rendering" << std::endl;
-          std::cout << "  opengl: Hardware accelerated graphics" << std::endl;
+          std::cout << "     sdl: SDL fallback renderer" << std::endl;
+          std::cout << "  opengl: OpenGL 3.3 Core or GLES2 (default)" << std::endl;
           std::cout << "    null: No rendering at all, for debugging" << std::endl;
           exit(EXIT_SUCCESS);
         }
@@ -676,17 +676,8 @@ PingusMain::run(int argc, char** argv)
     print_greeting_message();
 
     // init the display
-    FramebufferType fbtype = FramebufferType::SDL;
-#if defined(__EMSCRIPTEN__) || defined(ANDROID) || defined(PINGUS_USE_GLES)
-    // GLES2 builds (WASM, Android NDK, desktop -DPINGUS_USE_GLES) use the
-    // OpenGL framebuffer path. SDL_Renderer can leave a black canvas on some
-    // platforms / drivers.
-    fbtype = FramebufferType::OPENGL;
-#endif
-    if (cmd_options.framebuffer_type.is_set())
-    {
-      fbtype = cmd_options.framebuffer_type.get();
-    }
+    FramebufferType const fbtype = cmd_options.framebuffer_type.is_set() ?
+      cmd_options.framebuffer_type.get() : FramebufferType::OPENGL;
 
     bool fullscreen = cmd_options.fullscreen.is_set() ? cmd_options.fullscreen.get() : false;
     bool resizable  = cmd_options.resizable.is_set()  ? cmd_options.resizable.get()  : true;
@@ -709,48 +700,25 @@ PingusMain::run(int argc, char** argv)
               screen_size.width(), screen_size.height(),
               fullscreen ? "yes" : "no", resizable ? "yes" : "no");
 
-#ifdef __EMSCRIPTEN__
-    // Same lifetime issue as Application: main-loop unwind must not destroy
-    // singletons that the game still uses (SavegameManager / StatManager).
-    SDLSystem* system = new SDLSystem();
-    if (!system->create_window(fbtype, screen_size, fullscreen, resizable))
-    {
-      print_err("PingusMain: create_window failed for {}",
-                FramebufferType_to_string(fbtype));
-      if (fbtype == FramebufferType::SDL)
-      {
-        raise_error("couldn't create SDL window");
-      }
-      log_error("couldn't create window, falling back to SDL");
-      print_err("PingusMain: falling back to SDL renderer");
-      if (!system->create_window(FramebufferType::SDL, screen_size, fullscreen, resizable))
-      {
-        raise_error("couldn't create SDL fallback window");
-      }
-      config_manager.set_renderer(FramebufferType::SDL);
-    }
-
-    new SavegameManager("savegames/savegames.scm");
-    new StatManager("savegames/variables.scm");
-#else
     SDLSystem system;
     if (!system.create_window(fbtype, screen_size, fullscreen, resizable))
     {
-      print_err("PingusMain: create_window failed for {}",
-                FramebufferType_to_string(fbtype));
-      if (fbtype == FramebufferType::SDL)
-      {
-        raise_error("couldn't create SDL window");
-      }
-      log_error("couldn't create window, falling back to SDL");
+      if (fbtype != FramebufferType::OPENGL)
+        raise_error("couldn't create display window");
+
       print_err("PingusMain: falling back to SDL renderer");
       if (!system.create_window(FramebufferType::SDL, screen_size, fullscreen, resizable))
-      {
         raise_error("couldn't create SDL fallback window");
-      }
-      config_manager.set_renderer(FramebufferType::SDL);
+
+      // Keep Options in sync with the renderer that actually started.
+      cmd_options.framebuffer_type.set(FramebufferType::SDL);
     }
 
+#ifdef __EMSCRIPTEN__
+    // These singletons must live beyond registration of the browser loop.
+    new SavegameManager("savegames/savegames.scm");
+    new StatManager("savegames/variables.scm");
+#else
 #ifdef ANDROID
     {
       Size actual = Display::get_size();
