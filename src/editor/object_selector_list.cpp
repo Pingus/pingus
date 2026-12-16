@@ -23,6 +23,7 @@
 #include "editor/object_selector.hpp"
 #include "editor/object_selector_set.hpp"
 #include "editor/viewport.hpp"
+#include "pingus/gettext.h"
 
 namespace pingus::editor {
 
@@ -137,14 +138,17 @@ ObjectSelectorList::on_primary_button_release (int x, int y)
 
         p += geom::ioffset(set->get_objects()[static_cast<size_t>(current_object)]->sprite.get_offset().as_vec());
 
-        LevelObjPtr obj = set->get_objects()[static_cast<size_t>(current_object)]->create(p);
-        if (obj)
+        try
         {
-          editor->get_level()->add_object(obj);
+          auto obj = set->get_objects()[static_cast<size_t>(current_object)]->create(p);
+          if (obj)
+            editor->get_level()->add_object(obj);
+          else
+            log_error("ObjectSelectorList::Object: create() not implemented");
         }
-        else
+        catch (std::exception const& err)
         {
-          log_error("ObjectSelectorList::Object: create() not implemented");
+          editor->show_file_error(_("Could not add object"), err);
         }
       }
     }

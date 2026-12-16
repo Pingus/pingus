@@ -121,14 +121,9 @@ EditorLevel::from_level_file(Pathname const& pathname)
     level->impl->music = "";
   }
 
-  // Get the objects
-  ReaderCollection const& objects = plf.get_objects();
-  for (auto const& reader_object : objects.get_objects()) {
-    LevelObjPtr obj = LevelObjFactory::create(reader_object);
-    if (obj) {
-      level->add_object(obj);
-    }
-  }
+  LevelObjFactory const factory;
+  for (auto const& object : plf.get_objects().get_objects())
+    level->add_object(factory.create(object));
 
   level->sort();
 
@@ -151,19 +146,14 @@ EditorLevel::from_prefab_file(Pathname const& pathname)
 
   // FIXME: overrides are getting ignored
 
-  // Get the objects
-  auto const& objs = prefab.get_objects().get_objects();
-  for (auto i = objs.begin(); i != objs.end(); i++)
+  LevelObjFactory const factory;
+  for (auto const& object : prefab.get_objects().get_objects())
   {
-    LevelObjPtr obj = LevelObjFactory::create(*i);
-    if (obj)
-    {
-      // move origin of the level to the center of it
-      obj->set_pos(obj->get_pos() + geom::foffset(static_cast<float>(level->impl->size.width())/2.0f,
-                                                  static_cast<float>(level->impl->size.height())/2.0f));
-
-      level->add_object(obj);
-    }
+    auto obj = factory.create(object);
+    // Move the prefab origin to the center of the level.
+    obj->set_pos(obj->get_pos() + geom::foffset(static_cast<float>(level->impl->size.width())/2.0f,
+                                                static_cast<float>(level->impl->size.height())/2.0f));
+    level->add_object(obj);
   }
 
   level->sort();

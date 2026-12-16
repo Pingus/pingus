@@ -27,9 +27,6 @@ namespace pingus::editor {
 
 class GroupLevelObj : public LevelObj
 {
-public:
-  static std::shared_ptr<GroupLevelObj> from_prefab(std::string const& name);
-
 private:
   /** unnamed Groups are saved as (group ...) named ones are
       considered prefabs and will be saved as (prefab ...) */
@@ -54,7 +51,7 @@ private:
   std::string m_direction;
 
 public:
-  GroupLevelObj();
+  explicit GroupLevelObj(std::string const& name = {});
   ~GroupLevelObj() override;
 
   bool is_prefab() const { return !m_name.empty(); }

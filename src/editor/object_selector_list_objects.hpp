@@ -19,6 +19,7 @@
 
 #include <strut/to_string.hpp>
 
+#include "editor/level_obj_factory.hpp"
 #include "pingus/resource.hpp"
 
 namespace pingus::editor {
@@ -398,11 +399,8 @@ public:
   }
 
   LevelObjPtr create(Vector2i const& pos) override {
-    std::shared_ptr<GroupLevelObj> group = GroupLevelObj::from_prefab(m_name);
-    if (group)
-    {
-      group->set_pos(Vector2f(static_cast<float>(pos.x()), static_cast<float>(pos.y())));
-    }
+    auto group = LevelObjFactory{}.create_prefab(m_name);
+    group->set_pos(Vector2f(pos));
     return group;
   }
 };

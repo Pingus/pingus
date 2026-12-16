@@ -66,6 +66,8 @@ In the editor, **Save As** asks before replacing a level or prefab.
 Press **Escape** to cancel the replacement and return to the file dialog.
 If opening or saving fails, dismiss the error to retry. **Save** keeps
 using the last successfully opened or saved file.
+Missing or recursive prefabs prevent the new document from opening.
+Fix the reference and retry to keep the level intact.
 
 
 Browsing levelsets

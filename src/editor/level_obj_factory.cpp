@@ -16,33 +16,49 @@
 
 #include "editor/level_obj_factory.hpp"
 
+#include <algorithm>
+
 #include "editor/generic_level_obj.hpp"
 #include "editor/group_level_obj.hpp"
 #include "pingus/object_schema.hpp"
+#include "pingus/prefab_file.hpp"
 #include "util/raise_exception.hpp"
 #include "util/reader.hpp"
 
 namespace pingus::editor {
 
+std::shared_ptr<GroupLevelObj>
+LevelObjFactory::create_prefab(std::string const& name) const
+{
+  if (name.empty())
+    raise_error("Missing prefab name");
+
+  // Only ancestors count. Siblings may legitimately use the same prefab.
+  if (std::ranges::find(m_ancestors, name) != m_ancestors.end())
+    raise_error("Recursive prefab reference: " << name);
+
+  auto const prefab = PrefabFile::from_resource(name);
+  auto group = std::make_shared<GroupLevelObj>(name);
+  auto children = *this;
+  children.m_ancestors.push_back(name);
+  for (auto const& object : prefab.get_objects().get_objects())
+    group->add_child(children.create(object));
+
+  group->set_overrides(prefab.get_overrides());
+  return group;
+}
+
 LevelObjPtr
-LevelObjFactory::create(ReaderObject const& reader_object)
+LevelObjFactory::create(ReaderObject const& reader_object) const
 {
   if (reader_object.get_name() == "group")
   {
-    std::shared_ptr<GroupLevelObj> group = std::make_shared<GroupLevelObj>();
-
+    auto group = std::make_shared<GroupLevelObj>();
     ReaderMapping reader = reader_object.get_mapping();
     ReaderCollection collection;
     reader.read("objects", collection);
-    std::vector<ReaderObject> objects = collection.get_objects();
-    for(auto it = objects.begin(); it != objects.end(); ++it)
-    {
-      LevelObjPtr obj = create(*it);
-      if (obj)
-      {
-        group->add_child(obj);
-      }
-    }
+    for (auto const& object : collection.get_objects())
+      group->add_child(create(object));
     return group;
   }
   else if (reader_object.get_name() == "prefab")
@@ -51,29 +67,21 @@ LevelObjFactory::create(ReaderObject const& reader_object)
 
     std::string name;
     reader.read("name", name);
+    auto group = create_prefab(name);
 
     Vector2f p;
     float z_index = 0.0f;
     InVector2fZ in_vec{p, z_index};
     reader.read("position", in_vec);
 
-    std::shared_ptr<GroupLevelObj> group = GroupLevelObj::from_prefab(name);
-    if (!group)
-    {
-      return LevelObjPtr();
-    }
-    else
-    {
-      ReaderMapping overrides;
-      if (reader.read("overrides", overrides))
-        group->set_overrides(overrides);
+    ReaderMapping overrides;
+    if (reader.read("overrides", overrides))
+      group->set_overrides(overrides);
 
-      group->set_orig_pos(p);
-      group->set_pos(p);
-      group->set_z_index(z_index);
-
-      return group;
-    }
+    group->set_orig_pos(p);
+    group->set_pos(p);
+    group->set_z_index(z_index);
+    return group;
   }
   else
   {

@@ -68,7 +68,6 @@ private:
   bool show_help;
 
   void save(Pathname const& file);
-  void show_file_error(std::string const& title, std::exception const& error);
 
 public:
   /** Default constructor */
@@ -110,6 +109,8 @@ public:
 
   /** Closes the file dialog box */
   void cancel();
+
+  void show_file_error(std::string const& title, std::exception const& error);
 
   /** Confirm replacement before saving under a chosen filename. */
   void save_as(Pathname const& file);

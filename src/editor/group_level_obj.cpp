@@ -18,46 +18,12 @@
 
 #include <stdexcept>
 
-#include <logmich/log.hpp>
-
-#include "pingus/prefab_file.hpp"
-#include "editor/level_obj_factory.hpp"
 #include "util/reader.hpp"
 
 namespace pingus::editor {
 
-std::shared_ptr<GroupLevelObj>
-GroupLevelObj::from_prefab(std::string const& name)
-{
-  try
-  {
-    PrefabFile prefab = PrefabFile::from_resource(name);
-
-    std::shared_ptr<GroupLevelObj> group = std::make_shared<GroupLevelObj>();
-
-    group->m_name = name;
-    for(auto const& obj_desc : prefab.get_objects().get_objects())
-    {
-      LevelObjPtr obj = LevelObjFactory::create(obj_desc);
-      if (obj)
-      {
-        group->add_child(obj);
-      }
-    }
-
-    group->set_overrides(prefab.get_overrides());
-
-    return group;
-  }
-  catch(std::exception const& err)
-  {
-    log_error("{}", err.what());
-    return std::shared_ptr<GroupLevelObj>();
-  }
-}
-
-GroupLevelObj::GroupLevelObj() :
-  m_name(),
+GroupLevelObj::GroupLevelObj(std::string const& name) :
+  m_name(name),
   m_objects(),
   m_pos(),
   m_orig_pos(),
@@ -276,9 +242,8 @@ GroupLevelObj::set_property(std::string_view name, PropertyValue const& value)
 LevelObjPtr
 GroupLevelObj::duplicate(Vector2i const& offset) const
 {
-  std::shared_ptr<GroupLevelObj> group = std::make_shared<GroupLevelObj>();
+  auto group = std::make_shared<GroupLevelObj>(m_name);
 
-  group->m_name = m_name;
   group->m_pos = Vector2f(m_pos.as_vec() + Vector2f(offset).as_vec());
   group->m_orig_pos = m_orig_pos + geom::foffset(geom::ioffset(offset.x(), offset.y()));
 

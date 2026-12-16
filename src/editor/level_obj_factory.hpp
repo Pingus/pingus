@@ -19,18 +19,23 @@
 
 #include "editor/level_obj_ptr.hpp"
 
+#include <string>
+#include <vector>
+
 #include <prio/fwd.hpp>
 
 namespace pingus::editor {
 
+class GroupLevelObj;
+
 class LevelObjFactory
 {
 public:
-  static LevelObjPtr create(prio::ReaderObject const& reader_object);
+  LevelObjPtr create(prio::ReaderObject const& reader_object) const;
+  std::shared_ptr<GroupLevelObj> create_prefab(std::string const& name) const;
 
 private:
-  LevelObjFactory(LevelObjFactory const&);
-  LevelObjFactory& operator=(LevelObjFactory const&);
+  std::vector<std::string> m_ancestors;
 };
 
 } // namespace pingus::editor
