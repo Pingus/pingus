@@ -60,6 +60,9 @@ public:
   int  get_height() const;
   int  get_width() const;
 
+  /** Sample the visible terrain independently of its collision map. */
+  Color get_pixel(int x, int y) const;
+
   /** Put the gives surface provider onto the given coordinates */
   void put(Surface const&, int x, int y);
 

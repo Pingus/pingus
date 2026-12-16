@@ -86,10 +86,12 @@ to check against the current tree. Many predate SDL3 and the
   meets that target and leaves the all-15 question open.
   [#114](https://github.com/Pingus/pingus/issues/114),
   [#164](https://github.com/Pingus/pingus/issues/164)
-- Reproduce blocker tunneling, miner mask discrepancies and jumper
-  reversals in small levels before changing the physics.
-  [#28](https://github.com/Pingus/pingus/issues/28),
-  [#118](https://github.com/Pingus/pingus/issues/118),
+- [x] Reproduce miner mask discrepancies on leaving a wall in both
+  directions and compare the visible terrain against the collision map.
+  [#118](https://github.com/Pingus/pingus/issues/118)
+- [ ] Reproduce blocker tunneling in a small level.
+  [#28](https://github.com/Pingus/pingus/issues/28)
+- [ ] Reproduce jumper reversals on uneven ground in a small level.
   [#123](https://github.com/Pingus/pingus/issues/123)
 - [x] Track fastest win and most rescued independently. Replaying a level
   should never erase a better record.

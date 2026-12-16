@@ -14,6 +14,7 @@
 #include "engine/display/display.hpp"
 #include "engine/gui/gui_manager.hpp"
 #include "engine/sound/sound.hpp"
+#include "engine/sound/sound_dummy.hpp"
 #include "pingus/collision_map.hpp"
 #include "pingus/collision_mask.hpp"
 #include "pingus/components/button_panel.hpp"
@@ -48,7 +49,7 @@ protected:
       Display::create_window(FramebufferType::NULL_FRAMEBUFFER, geom::isize(640, 480), false, false);
       initialized = true;
     }
-    sound::PingusSound::init();
+    sound::PingusSound::init(std::make_unique<sound::PingusSoundDummy>());
   }
 
   static void TearDownTestSuite()
@@ -104,6 +105,40 @@ TEST_F(WorldTest, pingus_walk_on_floor)
   EXPECT_EQ(pingu->get_action(), ActionName::WALKER);
   EXPECT_EQ(pingu->get_pos().y(), 149.0f);
   EXPECT_GT(pingu->get_pos().x(), 100.0f);
+}
+
+TEST_F(WorldTest, miner_exiting_wall_keeps_visible_and_solid_terrain_aligned)
+{
+  for (bool left : {false, true})
+  {
+    SCOPED_TRACE(left);
+    auto world = make_world("", 1);
+    run(*world, 250);
+    Surface wall(80, 60);
+    ASSERT_TRUE(SDL_FillSurfaceRect(wall.get_surface(), nullptr, 0xffffffff));
+    auto* ground = world->get_gfx_map();
+    auto* map = world->get_colmap();
+    ground->put(wall, 200, 90);
+    for (int y = 90; y < 150; ++y)
+      for (int x = 200; x < 280; ++x)
+        map->put(x, y);
+
+    Pingu* miner = world->get_pingus()->get_pingu(0);
+    ASSERT_NE(miner, nullptr);
+    miner->set_pos(240, 89);
+    if (left) miner->direction().left();
+    ASSERT_TRUE(miner->request_set_action(ActionName::MINER));
+    run(*world, 170);
+    EXPECT_NE(miner->get_action(), ActionName::MINER);
+    EXPECT_EQ(map->getpixel(240, 90), Groundtype::GP_NOTHING);
+    EXPECT_EQ(map->getpixel(240, 149), Groundtype::GP_GROUND);
+    int mismatches = 0;
+    for (int y = 90; y < 150; ++y)
+      for (int x = 200; x < 280; ++x)
+        if ((ground->get_pixel(x, y).a != 0) != (map->getpixel(x, y) != Groundtype::GP_NOTHING))
+          ++mismatches;
+    EXPECT_EQ(mismatches, 0);
+  }
 }
 
 TEST_F(WorldTest, indexed_ground_preserves_transparent_pixels)

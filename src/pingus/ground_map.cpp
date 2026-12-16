@@ -41,6 +41,10 @@ public:
   void put(Surface const&, int x, int y);
 
   Sprite const& get_sprite();
+  Color get_pixel(int x, int y) const
+  {
+    return surface ? surface.get_pixel(x, y) : Color(0, 0, 0, 0);
+  }
 };
 
 MapTile::MapTile() :
@@ -179,6 +183,16 @@ int
 GroundMap::get_height() const
 {
   return height;
+}
+
+Color
+GroundMap::get_pixel(int x, int y) const
+{
+  if (x < 0 || y < 0 || x >= width || y >= height)
+    return Color(0, 0, 0, 0);
+
+  int const size = globals::tile_size;
+  return tiles[(y / size) * tile_width + (x / size)]->get_pixel(x % size, y % size);
 }
 
 void
