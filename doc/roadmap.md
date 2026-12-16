@@ -150,7 +150,7 @@ Pingus-operated service should be required.
   install. Validate desktop and AppStream metadata offline. Keep the
   original component ID for software centers.
 - [ ] Verify Windows archives and device builds.
-- [ ] Review the Ubuntu Touch contribution.
+- [x] [Review the Ubuntu Touch contribution](ubuntu-touch.md) against the current tree.
 - [ ] Recheck old reports against current binaries before closing them.
 - [ ] Tag a tested release after the remaining checks.
 [#197](https://github.com/Pingus/pingus/issues/197),
