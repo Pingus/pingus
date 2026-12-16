@@ -11,7 +11,7 @@
       margin: 0; padding: 0; height: 100%;
       background: #0a0a12; color: #c8d0e0;
       font-family: system-ui, sans-serif;
-      overflow: hidden;
+      overflow-x: hidden; overflow-y: auto;
     }
     #wrap {
       display: flex; flex-direction: column;
@@ -250,20 +250,6 @@
     }
 
 
-    /* Canvas always tracks the layout box; Pingus resizes its framebuffer to match. */
-    function stNotifyCanvasResize() {
-      var c = document.getElementById('canvas');
-      if (!c) return;
-      var r = c.getBoundingClientRect();
-      var w = Math.max(16, Math.round(r.width));
-      var h = Math.max(16, Math.round(r.height));
-      c.width = w;
-      c.height = h;
-      if (typeof Module !== 'undefined' && typeof Module._st_emscripten_canvas_resize === 'function') {
-        try { Module._st_emscripten_canvas_resize(w, h); } catch (e) { console.warn(e); }
-      }
-    }
-
     function stToggleFullscreen() {
       var wrap = document.getElementById('wrap');
       var fs = document.fullscreenElement || document.webkitFullscreenElement;
@@ -280,7 +266,9 @@
       var fs = document.fullscreenElement || document.webkitFullscreenElement;
       var btn = document.getElementById('btn-display-fullscreen');
       if (btn) btn.className = fs ? 'active' : '';
-      setTimeout(stNotifyCanvasResize, 50);
+      // Fullscreen changes the CSS slot even if the viewport stays the
+      // same. Let SDL update the canvas, input mapping and GL viewport.
+      requestAnimationFrame(function() { window.dispatchEvent(new Event('resize')); });
     }
 
 
@@ -354,8 +342,8 @@
       if (bfs) bfs.onclick = function() { stToggleFullscreen(); };
       document.addEventListener('fullscreenchange', stOnFullscreenChange);
       document.addEventListener('webkitfullscreenchange', stOnFullscreenChange);
-      window.addEventListener('resize', stNotifyCanvasResize);
-      setTimeout(stNotifyCanvasResize, 0);
+      // Synchronize the initial SDL window with the page layout too.
+      stOnFullscreenChange();
     }
 
     function stEnableBackupButtons() {

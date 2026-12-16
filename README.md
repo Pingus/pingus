@@ -179,11 +179,9 @@ Scaffolding adapted from SuperTux Milestone 1. These packages live under the
     nix build .#pingus-android           # APK (SDL layer + NDK)
     nix build .#pingus-wasm              # emscripten + preloaded data/
 
-**Status:** Nix packaging plus CMake hooks for Emscripten (`SDL3_DIR`,
-`PINGUS_USE_GLES`, `PINGUS_ENABLE_SOUND`, html suffix / link flags) and R36S
-sysroot builds. WASM defaults to dummy audio (no wstsound). Full GLES2 /
-WebGL rendering and NDK builds of `external/` are still incomplete — expect
-compile errors in the OpenGL fixed-function path until that is ported.
-Prefer desktop `.#pingus` and Windows cross for day-to-day builds.
+The WASM package runs on WebGL 1 with the GLES2 shaders and preloads
+the game data. Click inside the game to start music and sound effects.
+The canvas follows the page and fullscreen layout. Below 800×600 the
+browser scales the game down so the menus and editor remain usable.
 
 See `mk/r36s/CROSSCOMPILE.md`, `mk/android/README.md`, `mk/wasm/README.md`.

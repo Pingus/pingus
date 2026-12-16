@@ -1,5 +1,7 @@
 Pingus 0.8.0 (unreleased)
 =========================
+* Keep the browser canvas, menus and pointer aligned when loading,
+  resizing and switching fullscreen.
 * Reduce CPU usage on idle menus and paused levels. Input wakes the
   native frame loop immediately.
 * Editor text fields require focus. Typing no longer triggers mapped

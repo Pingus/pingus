@@ -22,7 +22,7 @@ public:
 
   bool open(SDL_WindowFlags flags, bool allow_windowed_fallback);
   SDL_Window* handle() const { return m_window; }
-  geom::isize pixel_size() const;
+  geom::isize sync_pixel_size();
   bool fullscreen() const;
   bool resizable() const;
   bool set_fullscreen(bool enabled, geom::isize resolution);

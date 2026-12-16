@@ -82,10 +82,18 @@ SDLWindow::open(SDL_WindowFlags flags, bool allow_windowed_fallback)
 }
 
 geom::isize
-SDLWindow::pixel_size() const
+SDLWindow::sync_pixel_size()
 {
   int w = 0;
   int h = 0;
+#ifdef PINGUS_EMSCRIPTEN
+  // SDL follows the CSS box even below the window minimum on the web.
+  // Keep the 4:3 menu usable and let SDL scale pointer events from CSS
+  // coordinates into the backing store.
+  if (SDL_GetWindowSize(m_window, &w, &h) && w > 0 && h > 0 &&
+      (w < 800 || h < 600) && !SDL_SetWindowSize(m_window, 800, 600))
+    log_warn("Cannot set canvas resolution: {}", SDL_GetError());
+#endif
   if (!SDL_GetWindowSizeInPixels(m_window, &w, &h) || w <= 0 || h <= 0)
     SDL_GetWindowSize(m_window, &w, &h);
   return {w, h};

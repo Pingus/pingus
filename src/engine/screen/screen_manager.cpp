@@ -308,7 +308,7 @@ ScreenManager::process_events()
         break;
 
       case SDL_EVENT_WINDOW_PIXEL_SIZE_CHANGED:
-        Display::resize(Size(event.window.data1, event.window.data2));
+        Display::sync_window_size();
         break;
 
       case SDL_EVENT_MOUSE_WHEEL:

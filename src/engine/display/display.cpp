@@ -85,6 +85,14 @@ Display::get_pixel_size()
 }
 
 void
+Display::sync_window_size()
+{
+  // More than one resize event can be queued for the same window.
+  if (s_window)
+    resize(s_window->sync_pixel_size());
+}
+
+void
 Display::resize(geom::isize const& size)
 {
   if (size.width() <= 0 || size.height() <= 0 || size == get_pixel_size())
@@ -153,7 +161,7 @@ Display::create_window(FramebufferType type, geom::isize const& size, bool fulls
       break;
   }
   s_window = std::move(window);
-  s_framebuffer->resize(s_window ? s_window->pixel_size() : size);
+  s_framebuffer->resize(s_window ? s_window->sync_pixel_size() : size);
   update_layout();
   return true;
 }
@@ -172,7 +180,7 @@ Display::set_fullscreen(bool enabled, geom::isize resolution)
     return false;
 
   // Some drivers resize immediately. Others report a pixel-size event later.
-  resize(s_window->pixel_size());
+  sync_window_size();
   return true;
 }
 

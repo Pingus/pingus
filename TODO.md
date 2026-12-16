@@ -83,7 +83,7 @@ land or scope changes.
 - [x] Replace `{fmt}` with `std::format` / `std::vformat` (C++20) in Pingus,
       logmich, and priocpp
 - [x] Replace libsigc++ with the small `pingus::Signal` (`src/util/signal.hpp`)
-- [ ] Provide **glm** for Emscripten (`EXTRA_PREFIX_PATH`)
+- [x] Provide **glm** for Emscripten (`EXTRA_PREFIX_PATH`)
       and confirm `find_package` / pkg-config under FIND_ROOT BOTH
 
 
@@ -94,8 +94,8 @@ land or scope changes.
 - [x] ~~Legacy GL emulation~~ superseded by real GLES2 shaders (`FULL_ES2` only)
 - [x] Soften `mk/wasm/shell.html` when optional `_st_emscripten_*` symbols
       are absent (guards already present; exports no longer require them)
-- [ ] Get a full `emcmake` + link of `pingus` past compile/link errors
-- [ ] Runtime: main loop / filesystem (`data/` preload at `/data`), canvas
+- [x] Get a full `emcmake` + link of `pingus` past compile/link errors
+- [x] Runtime: main loop / filesystem (`data/` preload at `/data`), canvas
       resize, input
 - [x] **wstsound on Emscripten OpenAL** (see section below) — not SDL2_mixer
 
@@ -142,7 +142,8 @@ future asset needs them.
 - [x] wstsound builds under emscripten against `-lopenal` (EFX stubbed)
 - [x] `wstsound-wasm` flake output for isolated testing
 - [x] Wire `.#pingus-wasm` with `enableSound=true` + preload music/sounds
-- [ ] Runtime: music + SFX after user gesture; greeting reflects real backend
+- [x] Chromium starts Web Audio after a click. Observed non-silent music and
+      menu effect buffers with the sound backend enabled.
 - [x] Detect `.s3m` magic in `SoundFile::from_stream` (SCRM) so
       `gd-giirm.s3m` routes to ModPlug
 
@@ -209,7 +210,8 @@ OpenAL EFX on mobile.
       and **OpenGL ES 2.0** (`PINGUS_USE_GLES` / Emscripten): `opengl_program.*`,
       VBO draws, no fixed-function / no legacy GL emulation
 - [x] Desktop GL 3.3 Core and GLES 2.0 under Xvfb (Mesa, `tools/test-window.sh`)
-- [ ] Runtime verification on wasm GLES2 and Android GLES2
+- [x] WASM GLES2 startup, input, editor and fullscreen in Chromium WebGL 1
+- [ ] Runtime verification on Android GLES2
 - [ ] Runtime verification of data path (`DATA_PREFIX` / preload) on each port
 
 ### Flake / packaging polish

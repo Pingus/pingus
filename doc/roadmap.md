@@ -38,6 +38,9 @@ to check against the current tree. Many predate SDL3 and the
   GLES2 and the SDL fallback.
 - [ ] Verify GL 3.3 Core and GLES2 across Linux, Windows, Android, WASM and
   R36S before retiring SDL_Renderer. Keep headless rendering available.
+  Linux passed on Mesa. The Windows x64 package ran under Wine with
+  tutorial zoom and fullscreen switching. Chromium ran the WebGL 1 build.
+  Native Windows and device checks remain open.
 - [x] Share a 2D camera between playfield and editor. Anchor wheel zoom at the
   pointer, support reset and fit, and keep HUD scaling independent. Check
   picking, dragging, camera limits and minimap alignment at different
@@ -61,7 +64,10 @@ to check against the current tree. Many predate SDL3 and the
   with Mesa llvmpipe, the native debug build went from 47% to 16% of one
   core on the main menu and from 41% to 6% during paused play. These are
   local measurements, not performance targets.
-- [ ] Test the browser build and translated text.
+- [x] Test the browser build. Chromium loaded the preloaded data, played
+  audio after a gesture and entered the editor. Checked the GL viewport
+  at startup, on resize, below 800×600 and across fullscreen changes.
+- [ ] Test translated text.
 
 [#52](https://github.com/Pingus/pingus/issues/52),
 [#82](https://github.com/Pingus/pingus/issues/82),

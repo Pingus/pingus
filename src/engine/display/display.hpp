@@ -55,6 +55,7 @@ public:
   static void shutdown();
   static bool set_fullscreen(bool enabled, geom::isize resolution);
   static bool set_grab(bool enabled);
+  static void sync_window_size();
   static void resize(geom::isize const& size);
 
   static bool is_fullscreen();
