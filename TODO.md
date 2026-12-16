@@ -212,6 +212,8 @@ OpenAL EFX on mobile.
       and **OpenGL ES 2.0** (`PINGUS_USE_GLES` / Emscripten): `opengl_program.*`,
       VBO draws, no fixed-function / no legacy GL emulation
 - [x] Desktop GL 3.3 Core and GLES 2.0 under Xvfb (Mesa, `tools/test-window.sh`)
+- [x] X11 exclusive mode and desktop restoration with nested Xephyr
+      (`tools/test-window.sh build/pingus opengl --exclusive`, also tested with SDL)
 - [x] WASM GLES2 startup, input, editor and fullscreen in Chromium WebGL 1
 - [ ] Runtime verification on Android GLES2
 - [ ] Runtime verification of data path (`DATA_PREFIX` / preload) on each port

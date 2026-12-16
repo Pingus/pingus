@@ -30,6 +30,9 @@ to check against the current tree. Many predate SDL3 and the
   Test live fullscreen toggling, desktop mode restoration, resizing and
   Alt-Tab under X11 with both backends. Repeat on Windows and real devices
   before retiring the fallback.
+  The [window test](../tools/test-window.sh) uses Xvfb for desktop mode.
+  Pass `--exclusive` after the renderer to run inside Xephyr. Verified
+  1280×900 → 1024×768 → 1280×900 on toggle and exit with GL, GLES and SDL.
   [#106](https://github.com/Pingus/pingus/issues/106),
   [#215](https://github.com/Pingus/pingus/issues/215)
 - [x] Keep GL resources and shader details behind the engine's drawing API.
