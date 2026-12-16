@@ -401,6 +401,7 @@
         packages =
           {
             default = pingusNative;
+            pingus-community = pkgs.callPackage ./nix/community.nix { pingus = pingusNative; };
             pingus = pingusNative;
             pingus-gles2 = pingusGles2;
           }

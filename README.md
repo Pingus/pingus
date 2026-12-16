@@ -114,6 +114,15 @@ or pass `-R WIDTHxHEIGHT` to request an exclusive mode. The window size
 (`-g WIDTHxHEIGHT`, initially 1024×768) is independent.
 
 
+Community levels
+----------------
+
+The optional [Nostr companion](doc/community-levels.md) browses public
+NIP-29 groups, previews and installs levels for offline play and offers
+to publish a saved editor file. Run `nix run .#pingus-community -- --help`.
+No relay or account is required to run Pingus.
+
+
 Personal records
 ----------------
 

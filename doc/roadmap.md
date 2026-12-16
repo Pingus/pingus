@@ -126,23 +126,23 @@ A relay enforces each group's rules. Identify a source by relay and group ID,
 allow multiple sources and handle migrations and forks explicitly. No
 Pingus-operated service should be required.
 
-1. Evaluate sharing Xanatoo's relay client, event signing and verification,
-   NIP-11 relay identity checks and group discovery as an optional library.
-   Keep networking asynchronous. Start with account-free browsing of public
-   groups, local previews and offline play of installed levels.
-2. Validate content before loading. Bound compressed and expanded sizes,
-   object counts and dimensions. Allow only bundled resources at first.
-   Reject unsafe paths, missing assets and incompatible versions. Generate
-   thumbnails locally. Keep installed levels separate from disposable cache.
-3. Prototype editor publishing to one chosen group. Check relay limits and
-   accepted kinds before settling on a versioned signed event containing
-   compressed level data, title, author key, license, difficulty, tags,
-   checksum, asset version and optional prior revision. Include the group
-   `h` tag and handle relay authentication, membership, timeline references
-   and rejection. Test against two independent relays.
-4. Consider curated lists, ratings, comments and optional solution demos
-   after the publish, discover, install and play cycle works offline after
-   download.
+See [community levels](community-levels.md) for usage, protocol and limits.
+
+- [x] Evaluate Xanatoo reuse. Keep the prototype in a separate optional
+  tool with asynchronous public browsing and explicit relay selection.
+  Track each relay and group separately and show signed migration hints.
+- [x] Check signatures, payload sizes, version, dimensions, object counts
+  and bundled resources before loading. Generate local terrain thumbnails.
+  Keep installed levels and signed events independent of the cache.
+- [x] Prototype publishing an editor file to one selected public group.
+  Check signed metadata, membership, supported kinds and relay limits.
+  Test NIP-42, timeline references, rejection and forks with two local
+  TLS relays. Round-trip all 21 tutorials and play an installed level
+  with the relay shut down.
+- [x] Consider curated lists, ratings, comments and solution demos.
+  Keep them separate until the basic format has interoperability data.
+- [ ] Verify interoperability with independent public relay implementations
+  before treating the format as stable.
 
 ## 7. Release and experiments
 
