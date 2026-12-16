@@ -1,5 +1,6 @@
 Pingus 0.8.0 (unreleased)
 =========================
+* Jumpers keep their direction when landing against a walkable step.
 * Blockers stop walkers climbing a five-pixel step from below.
 * Miner tunnels now show the exact terrain that remains walkable.
 * Fit long translated titles and descriptions to the level chalkboard.

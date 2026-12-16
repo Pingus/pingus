@@ -163,6 +163,51 @@ TEST_F(WorldTest, miner_exiting_wall_keeps_visible_and_solid_terrain_aligned)
   }
 }
 
+TEST_F(WorldTest, jumper_landing_on_walkable_step)
+{
+  // Move the step one pixel at a time across the landing point.
+  for (int direction : {-1, 1})
+  {
+    SCOPED_TRACE(direction);
+    for (int distance = 179; distance <= 186; ++distance)
+    {
+      SCOPED_TRACE(distance);
+      auto world = make_world("", 1);
+      run(*world, 250);
+      for (int offset = distance; offset < 240; ++offset)
+        for (int y = 145; y < 150; ++y)
+          world->get_colmap()->put(320 + direction * offset, y);
+
+      Pingu* jumper = world->get_pingus()->get_pingu(0);
+      ASSERT_NE(jumper, nullptr);
+      jumper->set_pos(320, 149);
+      if (direction < 0) jumper->direction().left();
+      ASSERT_TRUE(jumper->request_set_action(ActionName::JUMPER));
+      run(*world, 60);
+      EXPECT_EQ(jumper->get_action(), ActionName::WALKER);
+      EXPECT_EQ(static_cast<int>(jumper->direction()), direction);
+      EXPECT_EQ(jumper->get_yi(), 144);
+    }
+  }
+}
+
+TEST_F(WorldTest, jumper_still_bounces_off_high_wall)
+{
+  auto world = make_world("", 1);
+  run(*world, 250);
+  for (int y = 90; y < 150; ++y)
+    world->get_colmap()->put(282, y);
+
+  Pingu* jumper = world->get_pingus()->get_pingu(0);
+  ASSERT_NE(jumper, nullptr);
+  jumper->set_pos(100, 149);
+  ASSERT_TRUE(jumper->request_set_action(ActionName::JUMPER));
+  run(*world, 60);
+  EXPECT_EQ(jumper->get_action(), ActionName::WALKER);
+  EXPECT_TRUE(jumper->direction().is_left());
+  EXPECT_LT(jumper->get_x(), 282);
+}
+
 TEST_F(WorldTest, indexed_ground_preserves_transparent_pixels)
 {
   auto world = make_world(

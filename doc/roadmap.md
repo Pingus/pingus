@@ -92,7 +92,8 @@ to check against the current tree. Many predate SDL3 and the
 - [x] Reproduce blocker tunneling in a small level. A walker approaching
   from the right could pass a blocker at the top of a five-pixel step.
   [#28](https://github.com/Pingus/pingus/issues/28)
-- [ ] Reproduce jumper reversals on uneven ground in a small level.
+- [x] Reproduce jumper reversals on uneven ground. Check both directions
+  across a range of landing positions and retain the high-wall bounce.
   [#123](https://github.com/Pingus/pingus/issues/123)
 - [x] Track fastest win and most rescued independently. Replaying a level
   should never erase a better record.

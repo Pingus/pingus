@@ -36,6 +36,25 @@ Faller::Faller (Pingu* p) :
 Faller::~Faller() { }
 
 void
+Faller::land_at_step()
+{
+  // On descent the side of a step can be hit just before the floor.
+  // Count both the remaining drop and the rise above the current feet.
+  int drop = 0;
+  while (drop < max_walk_step && rel_getpixel(0, -drop - 1) == Groundtype::GP_NOTHING)
+    ++drop;
+
+  for (int rise = 1; rise + drop <= max_walk_step; ++rise)
+  {
+    if (rel_getpixel(1, rise) == Groundtype::GP_NOTHING)
+    {
+      pingu->set_y(pingu->get_y() + static_cast<float>(drop));
+      return;
+    }
+  }
+}
+
+void
 Faller::update()
 {
   if (is_tumbling())
@@ -72,11 +91,14 @@ Faller::update()
   // If the Pingu collided with something...
   if (collided)
   {
-    if (rel_getpixel(0, -1) == Groundtype::GP_NOTHING &&
+    int const ahead = rel_getpixel(1, 0);
+    bool const hit_side = ahead != Groundtype::GP_NOTHING && ahead != Groundtype::GP_BRIDGE;
+    if (hit_side && velocity.y > 0.0f)
+      land_at_step();
+
+    if (hit_side && rel_getpixel(0, -1) == Groundtype::GP_NOTHING &&
         rel_getpixel(0, -2) == Groundtype::GP_NOTHING &&
-        rel_getpixel(0, -3) == Groundtype::GP_NOTHING &&
-        rel_getpixel(1, 0)  != Groundtype::GP_NOTHING &&
-        rel_getpixel(1, 0)  != Groundtype::GP_BRIDGE)
+        rel_getpixel(0, -3) == Groundtype::GP_NOTHING)
     {
       // Make Pingu bounce off wall
       velocity.x = -(velocity.x / 3.0f);
@@ -107,8 +129,6 @@ Faller::update()
       }
       else
       {
-        // This is where the jumper bug happens
-        //log_info("Reached the unreachable: " << pingu->get_velocity().y);
         if (pingu->get_previous_action() == ActionName::BLOCKER)
           pingu->set_action(pingu->get_previous_action());
         else

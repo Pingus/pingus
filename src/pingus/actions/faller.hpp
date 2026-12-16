@@ -41,6 +41,8 @@ public:
   bool is_tumbling() const;
 
 private:
+  void land_at_step();
+
   Faller (Faller const&);
   Faller& operator= (Faller const&);
 };
