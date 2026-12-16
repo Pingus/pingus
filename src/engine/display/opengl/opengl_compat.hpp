@@ -32,6 +32,11 @@ extern PFNGLACTIVETEXTUREPROC              pingus_glActiveTexture;
 extern PFNGLATTACHSHADERPROC               pingus_glAttachShader;
 extern PFNGLBINDBUFFERPROC                 pingus_glBindBuffer;
 extern PFNGLBINDVERTEXARRAYPROC            pingus_glBindVertexArray;
+extern PFNGLBINDFRAMEBUFFERPROC            pingus_glBindFramebuffer;
+extern PFNGLCHECKFRAMEBUFFERSTATUSPROC     pingus_glCheckFramebufferStatus;
+extern PFNGLDELETEFRAMEBUFFERSPROC         pingus_glDeleteFramebuffers;
+extern PFNGLFRAMEBUFFERTEXTURE2DPROC       pingus_glFramebufferTexture2D;
+extern PFNGLGENFRAMEBUFFERSPROC            pingus_glGenFramebuffers;
 extern PFNGLBUFFERDATAPROC                 pingus_glBufferData;
 extern PFNGLCOMPILESHADERPROC              pingus_glCompileShader;
 extern PFNGLCREATEPROGRAMPROC              pingus_glCreateProgram;
@@ -62,6 +67,11 @@ extern PFNGLVERTEXATTRIBPOINTERPROC        pingus_glVertexAttribPointer;
 #define glAttachShader             pingus_glAttachShader
 #define glBindBuffer               pingus_glBindBuffer
 #define glBindVertexArray          pingus_glBindVertexArray
+#define glBindFramebuffer          pingus_glBindFramebuffer
+#define glCheckFramebufferStatus   pingus_glCheckFramebufferStatus
+#define glDeleteFramebuffers       pingus_glDeleteFramebuffers
+#define glFramebufferTexture2D     pingus_glFramebufferTexture2D
+#define glGenFramebuffers          pingus_glGenFramebuffers
 #define glBufferData               pingus_glBufferData
 #define glCompileShader            pingus_glCompileShader
 #define glCreateProgram            pingus_glCreateProgram

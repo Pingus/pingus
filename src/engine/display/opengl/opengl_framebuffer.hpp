@@ -24,6 +24,7 @@ class SDLWindow;
 class OpenGLFramebuffer : public Framebuffer
 {
 private:
+  friend class OpenGLFrameLayer;
   SDL_Window* m_window;
   std::unique_ptr<SDL_GLContextState, decltype(&SDL_GL_DestroyContext)> m_glcontext;
   std::vector<geom::irect> cliprect_stack;
@@ -47,6 +48,7 @@ public:
 
   FramebufferSurface create_surface(Surface const& surface) override;
 
+  std::unique_ptr<FrameLayer> capture_layer(DrawingContext& source) override;
   Surface make_screenshot() const override;
 
   bool initialize(SDLWindow& window);

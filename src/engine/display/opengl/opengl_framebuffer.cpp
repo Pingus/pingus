@@ -6,6 +6,7 @@
 #include "engine/display/opengl/opengl_framebuffer.hpp"
 
 #include <SDL3/SDL.h>
+#include "engine/display/drawing_context.hpp"
 #include "engine/display/sdl_window.hpp"
 #include <algorithm>
 #include <cstring>
@@ -41,6 +42,100 @@ void mat4_ortho(float* out, float left, float right, float bottom, float top, fl
 }
 
 } // namespace
+
+class OpenGLFrameLayer final : public FrameLayer
+{
+public:
+  explicit OpenGLFrameLayer(OpenGLFramebuffer& target) : m_target(target)
+  {
+    glGenTextures(1, &m_texture);
+  }
+
+  ~OpenGLFrameLayer() override
+  {
+    glDeleteTextures(1, &m_texture);
+  }
+
+  bool capture(DrawingContext& source)
+  {
+    struct Binding
+    {
+      GLint previous = 0;
+      GLuint fbo = 0;
+      Binding()
+      {
+        glGetIntegerv(GL_FRAMEBUFFER_BINDING, &previous);
+        glGenFramebuffers(1, &fbo);
+        glBindFramebuffer(GL_FRAMEBUFFER, fbo);
+      }
+      ~Binding()
+      {
+        glBindFramebuffer(GL_FRAMEBUFFER, static_cast<GLuint>(previous));
+        glDeleteFramebuffers(1, &fbo);
+      }
+    } binding;
+
+    auto const size = m_target.get_size();
+    glBindTexture(GL_TEXTURE_2D, m_texture);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, size.width(), size.height(), 0,
+                 GL_RGBA, GL_UNSIGNED_BYTE, nullptr);
+    glBindTexture(GL_TEXTURE_2D, 0);
+    glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, m_texture, 0);
+    auto const status = glCheckFramebufferStatus(GL_FRAMEBUFFER);
+    if (status != GL_FRAMEBUFFER_COMPLETE)
+    {
+      log_warn("Cannot capture {}x{} layer, framebuffer status {}", size.width(), size.height(), status);
+      return false;
+    }
+    glClear(GL_COLOR_BUFFER_BIT);
+    source.render(m_target, source.get_rect());
+    return true;
+  }
+
+  void composite(Effect effect, float progress) const override
+  {
+    auto const& programs = m_target.m_programs;
+    programs.layer.use();
+    float const params[] = {progress, effect == Effect::Erase ? 1.f : 0.f, 0.f, 0.f};
+    glUniform4fv(programs.layer_u_effect, 1, params);
+    glUniform1i(programs.layer_u_tex, 0);
+    glActiveTexture(GL_TEXTURE0);
+    glBindTexture(GL_TEXTURE_2D, m_texture);
+#if !PINGUS_GL_ES
+    glBindVertexArray(m_target.m_vao);
+#endif
+    float const vertices[] = {-1.f, -1.f, 1.f, -1.f, -1.f, 1.f, 1.f, 1.f};
+    glBindBuffer(GL_ARRAY_BUFFER, m_target.m_vbo);
+    glBufferData(GL_ARRAY_BUFFER, sizeof(vertices), vertices, GL_STREAM_DRAW);
+    auto const pos = static_cast<GLuint>(programs.layer_a_pos);
+    glEnableVertexAttribArray(pos);
+    glVertexAttribPointer(pos, 2, GL_FLOAT, GL_FALSE, 0, nullptr);
+    glDrawArrays(GL_TRIANGLE_STRIP, 0, 4);
+    glDisableVertexAttribArray(pos);
+    glBindBuffer(GL_ARRAY_BUFFER, 0);
+#if !PINGUS_GL_ES
+    glBindVertexArray(0);
+#endif
+    glBindTexture(GL_TEXTURE_2D, 0);
+    glUseProgram(0);
+  }
+
+private:
+  OpenGLFramebuffer& m_target;
+  GLuint m_texture = 0;
+};
+
+std::unique_ptr<FrameLayer>
+OpenGLFramebuffer::capture_layer(DrawingContext& source)
+{
+  auto layer = std::make_unique<OpenGLFrameLayer>(*this);
+  if (!layer->capture(source)) return {};
+  return layer;
+}
 
 OpenGLFramebuffer::OpenGLFramebuffer() :
   m_window(nullptr),

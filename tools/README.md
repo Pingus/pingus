@@ -47,3 +47,12 @@ The script uses Xvfb, xauth, Bash, xdotool, ImageMagick 7 and GNU coreutils.
 It compares the level and fixed controls before and after wheel zoom,
 reset and fit in play and edit modes at 100% and 200% UI scale. Each run
 uses an isolated profile and compares pixels within the same renderer.
+
+Offscreen layer test
+--------------------
+
+Configure with `BUILD_TESTS=ON` and build the `frame_layer_test` target.
+From the repository root, run `xvfb-run -a /path/to/build/test/frame_layer_test opengl`
+or pass `sdl`. The test renders an asymmetric frame offscreen, composites
+it over a second frame and samples actual pixels. It checks orientation,
+crossfade opacity and, on GL and GLES, the chalkboard wipe.

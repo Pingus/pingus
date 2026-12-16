@@ -116,6 +116,44 @@ void main() {
 )";
 #endif
 
+// Draw a captured framebuffer in GL coordinates. Both surfaces have
+// their origin at the bottom left, unlike sprites loaded from disk.
+#if PINGUS_GL_ES
+#define LAYER_VERTEX "#version 100\nattribute vec2 a_pos; varying vec2 uv;\n"
+#define LAYER_FRAGMENT "#version 100\nprecision mediump float; varying vec2 uv;\n#define sample_frame texture2D\n#define pixel gl_FragColor\n"
+#else
+#define LAYER_VERTEX "#version 330 core\nin vec2 a_pos; out vec2 uv;\n"
+#define LAYER_FRAGMENT "#version 330 core\nin vec2 uv; out vec4 pixel;\n#define sample_frame texture\n"
+#endif
+
+char const* LAYER_VERT = LAYER_VERTEX R"(
+void main() {
+  gl_Position = vec4(a_pos, 0.0, 1.0);
+  uv = 0.5 * (a_pos + 1.0);
+}
+)";
+
+char const* LAYER_FRAG = LAYER_FRAGMENT R"(
+uniform sampler2D u_tex;
+uniform vec4 u_effect;
+void main() {
+  float t = u_effect.x;
+  vec3 color = sample_frame(u_tex, uv).rgb;
+  float opacity = 1.0 - t;
+  if (u_effect.y > 0.5) {
+    // Stagger the strokes of a tilted chalkboard eraser. A fine,
+    // stationary grain breaks up the leading edge without flickering.
+    float row = floor(uv.y * 11.0);
+    float stroke = 0.034 * sin(row * 2.4) + 0.012 * sin(uv.y * 140.0);
+    float grain = fract(52.982 * fract(dot(gl_FragCoord.xy, vec2(0.0671, 0.00584))));
+    float edge = uv.x + 0.11 * uv.y + stroke + 0.018 * grain - mix(-0.1, 1.22, t);
+    opacity = smoothstep(-0.025, 0.025, edge);
+    color += vec3(0.26, 0.25, 0.21) * grain * (1.0 - smoothstep(0.0, 0.04, abs(edge)));
+  }
+  pixel = vec4(color, opacity);
+}
+)";
+
 } // namespace
 
 OpenGLProgram::OpenGLProgram() :
@@ -177,6 +215,10 @@ OpenGLPrograms::init()
 {
   textured.build(TEXTURED_VERT, TEXTURED_FRAG);
   solid.build(SOLID_VERT, SOLID_FRAG);
+  layer.build(LAYER_VERT, LAYER_FRAG);
+  layer_a_pos = layer.attrib("a_pos");
+  layer_u_tex = layer.uniform("u_tex");
+  layer_u_effect = layer.uniform("u_effect");
 
   textured_u_mvp = textured.uniform("u_mvp");
   textured_u_tex = textured.uniform("u_tex");

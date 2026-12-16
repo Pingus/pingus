@@ -32,9 +32,11 @@ to check against the current tree. Many predate SDL3 and the
   before retiring the fallback.
   [#106](https://github.com/Pingus/pingus/issues/106),
   [#215](https://github.com/Pingus/pingus/issues/215)
-- Keep GL resources and shader details behind the engine's drawing API.
+- [x] Keep GL resources and shader details behind the engine's drawing API.
   Support batched sprites, transforms, clipping and offscreen composition.
-  Verify GL 3.3 Core and GLES2 across Linux, Windows, Android, WASM and
+  Exercise layer blending with `test/frame_layer_test.cpp` on desktop GL,
+  GLES2 and the SDL fallback.
+- [ ] Verify GL 3.3 Core and GLES2 across Linux, Windows, Android, WASM and
   R36S before retiring SDL_Renderer. Keep headless rendering available.
 - [x] Share a 2D camera between playfield and editor. Anchor wheel zoom at the
   pointer, support reset and fit, and keep HUD scaling independent. Check

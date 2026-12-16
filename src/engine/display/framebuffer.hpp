@@ -19,12 +19,14 @@
 
 #include <SDL3/SDL.h>
 #include <cstddef>
+#include <memory>
 #include <vector>
 
 #include <geom/point.hpp>
 #include <geom/size.hpp>
 #include <geom/rect.hpp>
 
+#include "engine/display/frame_layer.hpp"
 #include "engine/display/framebuffer_surface.hpp"
 #include "engine/display/pixel_transform.hpp"
 #include "engine/display/ui_scale.hpp"
@@ -33,6 +35,7 @@
 namespace pingus {
 
 class Surface;
+class DrawingContext;
 
 /** One blit from a shared FramebufferSurface (both rectangles in pixels). */
 struct SurfaceBlit
@@ -48,6 +51,10 @@ public:
   virtual ~Framebuffer() {}
 
   virtual FramebufferSurface create_surface(Surface const& surface) =0;
+
+  // Backends without offscreen targets (including headless) can skip
+  // optional effects. The drawing context is consumed synchronously.
+  virtual std::unique_ptr<FrameLayer> capture_layer(DrawingContext&) { return {}; }
 
   virtual Surface make_screenshot() const =0;
 

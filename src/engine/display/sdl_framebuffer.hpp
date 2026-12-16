@@ -36,6 +36,7 @@ public:
 
   FramebufferSurface create_surface(Surface const& surface) override;
 
+  std::unique_ptr<FrameLayer> capture_layer(DrawingContext& source) override;
   Surface make_screenshot() const override;
 
   bool initialize(SDLWindow& window);

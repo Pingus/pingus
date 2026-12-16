@@ -16,6 +16,7 @@
 
 #include "engine/display/sdl_framebuffer.hpp"
 
+#include "engine/display/drawing_context.hpp"
 #include "engine/display/sdl_window.hpp"
 #include <sstream>
 #include <iostream>
@@ -30,6 +31,48 @@
 namespace pingus {
 
 namespace {
+
+class SDLFrameLayer final : public FrameLayer
+{
+public:
+  SDLFrameLayer(SDL_Renderer* renderer, geom::isize size) :
+    m_renderer(renderer),
+    m_texture(SDL_CreateTexture(renderer, SDL_PIXELFORMAT_RGBA32, SDL_TEXTUREACCESS_TARGET,
+                                size.width(), size.height()), SDL_DestroyTexture)
+  {}
+
+  bool capture(Framebuffer& target, DrawingContext& source)
+  {
+    auto* previous = SDL_GetRenderTarget(m_renderer);
+    if (!m_texture || !SDL_SetTextureBlendMode(m_texture.get(), SDL_BLENDMODE_BLEND) ||
+        !SDL_SetRenderTarget(m_renderer, m_texture.get()))
+    {
+      log_warn("Cannot capture SDL layer: {}", SDL_GetError());
+      return false;
+    }
+    struct Restore
+    {
+      SDL_Renderer* renderer;
+      SDL_Texture* texture;
+      ~Restore() { SDL_SetRenderTarget(renderer, texture); }
+    } restore{m_renderer, previous};
+    SDL_SetRenderDrawColor(m_renderer, 0, 0, 0, 255);
+    SDL_RenderClear(m_renderer);
+    source.render(target, source.get_rect());
+    return true;
+  }
+
+  void composite(Effect, float progress) const override
+  {
+    // The fallback renderer supports a uniform fade for both effects.
+    SDL_SetTextureAlphaModFloat(m_texture.get(), 1.f - progress);
+    SDL_RenderTexture(m_renderer, m_texture.get(), nullptr, nullptr);
+  }
+
+private:
+  SDL_Renderer* m_renderer;
+  std::unique_ptr<SDL_Texture, decltype(&SDL_DestroyTexture)> m_texture;
+};
 
 SDL_Rect Intersection(SDL_Rect* r1, SDL_Rect* r2)
 {
@@ -61,6 +104,14 @@ FramebufferSurface
 SDLFramebuffer::create_surface(Surface const& surface)
 {
   return FramebufferSurface(new SDLFramebufferSurfaceImpl(m_renderer, surface.get_surface()));
+}
+
+std::unique_ptr<FrameLayer>
+SDLFramebuffer::capture_layer(DrawingContext& source)
+{
+  auto layer = std::make_unique<SDLFrameLayer>(m_renderer, get_size());
+  if (!layer->capture(*this, source)) return {};
+  return layer;
 }
 
 Surface

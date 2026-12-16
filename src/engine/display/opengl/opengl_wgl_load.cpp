@@ -16,6 +16,11 @@
 #undef glAttachShader
 #undef glBindBuffer
 #undef glBindVertexArray
+#undef glBindFramebuffer
+#undef glCheckFramebufferStatus
+#undef glDeleteFramebuffers
+#undef glFramebufferTexture2D
+#undef glGenFramebuffers
 #undef glBufferData
 #undef glCompileShader
 #undef glCreateProgram
@@ -46,6 +51,11 @@ PFNGLACTIVETEXTUREPROC              pingus_glActiveTexture = nullptr;
 PFNGLATTACHSHADERPROC               pingus_glAttachShader = nullptr;
 PFNGLBINDBUFFERPROC                 pingus_glBindBuffer = nullptr;
 PFNGLBINDVERTEXARRAYPROC            pingus_glBindVertexArray = nullptr;
+PFNGLBINDFRAMEBUFFERPROC            pingus_glBindFramebuffer = nullptr;
+PFNGLCHECKFRAMEBUFFERSTATUSPROC     pingus_glCheckFramebufferStatus = nullptr;
+PFNGLDELETEFRAMEBUFFERSPROC         pingus_glDeleteFramebuffers = nullptr;
+PFNGLFRAMEBUFFERTEXTURE2DPROC       pingus_glFramebufferTexture2D = nullptr;
+PFNGLGENFRAMEBUFFERSPROC            pingus_glGenFramebuffers = nullptr;
 PFNGLBUFFERDATAPROC                 pingus_glBufferData = nullptr;
 PFNGLCOMPILESHADERPROC              pingus_glCompileShader = nullptr;
 PFNGLCREATEPROGRAMPROC              pingus_glCreateProgram = nullptr;
@@ -94,6 +104,11 @@ void opengl_load_procs()
   pingus_glAttachShader = load_proc<PFNGLATTACHSHADERPROC>("glAttachShader");
   pingus_glBindBuffer = load_proc<PFNGLBINDBUFFERPROC>("glBindBuffer");
   pingus_glBindVertexArray = load_proc<PFNGLBINDVERTEXARRAYPROC>("glBindVertexArray");
+  pingus_glBindFramebuffer = load_proc<PFNGLBINDFRAMEBUFFERPROC>("glBindFramebuffer");
+  pingus_glCheckFramebufferStatus = load_proc<PFNGLCHECKFRAMEBUFFERSTATUSPROC>("glCheckFramebufferStatus");
+  pingus_glDeleteFramebuffers = load_proc<PFNGLDELETEFRAMEBUFFERSPROC>("glDeleteFramebuffers");
+  pingus_glFramebufferTexture2D = load_proc<PFNGLFRAMEBUFFERTEXTURE2DPROC>("glFramebufferTexture2D");
+  pingus_glGenFramebuffers = load_proc<PFNGLGENFRAMEBUFFERSPROC>("glGenFramebuffers");
   pingus_glBufferData = load_proc<PFNGLBUFFERDATAPROC>("glBufferData");
   pingus_glCompileShader = load_proc<PFNGLCOMPILESHADERPROC>("glCompileShader");
   pingus_glCreateProgram = load_proc<PFNGLCREATEPROGRAMPROC>("glCreateProgram");

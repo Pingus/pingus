@@ -33,6 +33,10 @@ struct OpenGLPrograms
 {
   OpenGLProgram textured;
   OpenGLProgram solid;
+  OpenGLProgram layer;
+  GLint layer_a_pos = -1;
+  GLint layer_u_tex = -1;
+  GLint layer_u_effect = -1;
   GLint textured_u_mvp;
   GLint textured_u_tex;
   GLint textured_u_color;
