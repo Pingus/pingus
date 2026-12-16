@@ -288,6 +288,16 @@ GameSession::on_action_axis_move (float move)
 }
 
 void
+GameSession::on_suspend()
+{
+  // Key and button releases may go to the overlay while we are hidden.
+  set_fast_forward(false);
+  single_step = false;
+  playfield->cancel_drag();
+  small_map->cancel_drag();
+}
+
+void
 GameSession::on_startup()
 {
   if (globals::developer_mode)

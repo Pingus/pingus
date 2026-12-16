@@ -89,7 +89,9 @@ ScreenManager::ScreenManager(pingus::input::Manager& arg_input_manager,
   display_gc(new DrawingContext()),
   fps_counter(),
   cursor(),
-  screens(),
+  screens(Display::get_size()),
+  presented(),
+  transition(),
   mouse_pos(),
   record_input(false),
   playback_input(false),
@@ -187,86 +189,64 @@ ScreenManager::run_one_frame()
   if (globals::software_cursor)
     cursor.update(previous_frame_time);
 
-#ifdef __EMSCRIPTEN__
-  {
-    static int frame_n = 0;
-    if (frame_n < 5) {
-      std::fprintf(stderr,
-        "[pingus] frame %d: dt=%.4f screens=%zu events=%zu\n",
-        frame_n, previous_frame_time, screens.size(), events.size());
-      ++frame_n;
-    }
-  }
-  // Never drop the frame on WASM: a long first dt (loading) would otherwise
-  // leave the canvas black until the next short frame.
-  if (previous_frame_time > 1.0f) {
-    if (globals::developer_mode)
-      log_warn("ScreenManager: clamping long frame ({} sec.)", previous_frame_time);
-    previous_frame_time = 1.0f / globals::desired_fps;
-  }
-  update(previous_frame_time, events);
-#else
-  // previous frame took more than one second
-  if (previous_frame_time > 1.0f)
-  {
-    if (globals::developer_mode)
-      log_warn("ScreenManager: previous frame took longer than 1 second ({} sec.), ignoring and doing frameskip", previous_frame_time);
-  }
-  else
-  {
-    update(previous_frame_time, events);
+  // Loading and app suspension can take seconds. Do not lose input or
+  // advance the simulation by the entire stall on the first frame back.
+  float const interval = 1.0f / globals::desired_fps;
+  update(previous_frame_time > 1.f ? interval : previous_frame_time, events);
 
-    // Cap framerate on native builds. On Emscripten, requestAnimationFrame
-    // already paces frames; SDL_Delay would busy-wait without ASYNCIFY.
-    float current_frame_time = float(SDL_GetTicks() - last_ticks) / 1000.0f;
-    if (current_frame_time < 1.0f / globals::desired_fps) {
-      Uint32 sleep_time = static_cast<Uint32>(1000 *((1.0f / globals::desired_fps) - current_frame_time));
-      SDL_Delay(sleep_time);
-    }
-  }
+#ifndef __EMSCRIPTEN__
+  // requestAnimationFrame already paces the browser loop.
+  auto const elapsed = static_cast<float>(SDL_GetTicks() - last_ticks) / 1000.f;
+  if (elapsed < interval)
+    SDL_Delay(static_cast<Uint32>(1000.f * (interval - elapsed)));
 #endif
 }
 
 void
 ScreenManager::update(float delta, std::vector<pingus::input::Event> const& events)
 {
-  pingus::sound::PingusSound::update(delta);
+  sound::PingusSound::update(delta);
+  for (auto const& event : events)
+    if (event.type == input::POINTER_EVENT_TYPE && event.pointer.name == STANDARD_POINTER)
+      mouse_pos = Vector2i(static_cast<int>(event.pointer.x), static_cast<int>(event.pointer.y));
 
-  ScreenPtr last_screen = get_current_screen();
-
-  // Will be triggered when pop_all_screens() is called by pressing window close button
-  if (!last_screen)
-    return;
-
-  for(std::vector<pingus::input::Event>::const_iterator i = events.begin(); i != events.end(); ++i)
+  // Poll the OS and move the cursor throughout the transition, but keep
+  // both simulations still and discard clicks intended for the old view.
+  if (transition.active())
   {
-    if (i->type == pingus::input::POINTER_EVENT_TYPE && i->pointer.name == STANDARD_POINTER)
-      mouse_pos = Vector2i(static_cast<int>(i->pointer.x),
-                           static_cast<int>(i->pointer.y));
-
-    last_screen->update_input(*i);
-
-    if (last_screen != get_current_screen())
-    {
-      fade_over(last_screen, get_current_screen());
-      return;
-    }
+    transition.advance(delta);
+    if (!transition.active())
+      input_manager.refresh();
+  }
+  else if (!presented || presented == screens.current())
+  {
+    screens.update(delta, events);
   }
 
-  last_screen->update(delta);
-  if (last_screen != get_current_screen())
+  auto const current = screens.current();
+  if (!current) return;
+  if (presented && presented != current)
   {
-    fade_over(last_screen, get_current_screen());
-    return;
+    presented->draw(*display_gc);
+    transition.start(Display::get_framebuffer()->capture_layer(*display_gc), next_effect);
+    display_gc->clear();
+    if (!transition.active())
+      input_manager.refresh();
   }
+  presented = current;
+  draw_frame();
+}
 
-  // Draw screen to DrawingContext
-  get_current_screen()->draw(*display_gc);
+void
+ScreenManager::draw_frame()
+{
+  presented->draw(*display_gc);
 
   // Render the DrawingContext to the screen
   display_gc->render(*Display::get_framebuffer(), geom::irect(geom::ipoint(0,0), Size(Display::get_width(),
                                                                            Display::get_height())));
   display_gc->clear();
+  transition.draw();
 
   // Draw the mouse pointer
   if (globals::software_cursor)
@@ -347,10 +327,7 @@ ScreenManager::process_events()
 ScreenPtr
 ScreenManager::get_current_screen()
 {
-  if (screens.empty())
-    return ScreenPtr();
-  else
-    return screens.back();
+  return screens.current();
 }
 
 ScreenManager*
@@ -362,105 +339,41 @@ ScreenManager::instance()
 void
 ScreenManager::push_screen(ScreenPtr const& screen)
 {
-  screens.push_back(screen);
-  screen->on_startup();
+  next_effect = FrameLayer::Effect::Fade;
+  screens.push(screen);
 }
 
 void
 ScreenManager::pop_screen()
 {
-  screens.pop_back();
-
-  if (!screens.empty())
-  {
-    if (screens.back()->get_size() != Display::get_size())
-      screens.back()->resize(Display::get_size());
-    screens.back()->on_startup();
-  }
+  next_effect = FrameLayer::Effect::Fade;
+  screens.pop();
 }
 
 void
 ScreenManager::pop_all_screens()
 {
+  transition.cancel();
   screens.clear();
+  presented.reset();
 }
 
 void
 ScreenManager::replace_screen(ScreenPtr screen)
 {
-  screens.back() = std::move(screen);
-
-  if (screens.back()->get_size() != Display::get_size())
-  {
-    screens.back()->resize(Display::get_size());
-  }
-
-  screens.back()->on_startup();
-}
-
-void
-ScreenManager::fade_over(ScreenPtr const& old_screen, ScreenPtr const& new_screen)
-{
-  if (!old_screen.get() || !new_screen.get())
-    return;
-
-#ifdef __EMSCRIPTEN__
-  // Nested blocking fade + SDL_Delay would freeze the browser main loop
-  // (and busy-wait without ASYNCIFY). Skip the animation; the next frame
-  // draws the new screen normally.
-  input_manager.refresh();
-  return;
-#else
-  Uint64 fade_start_ticks = SDL_GetTicks();
-  float progress = 0.0f;
-  Framebuffer& fb = *Display::get_framebuffer();
-  while (progress <= 1.0f)
-  {
-    float p = progress; //0.5f + progress * 0.1f;
-    int border_x = static_cast<int>(static_cast<float>(Display::get_width()/2)  * (1.0f - p)); // NOLINT
-    int border_y = static_cast<int>(static_cast<float>(Display::get_height()/2) * (1.0f - p)); // NOLINT
-
-    old_screen->draw(*display_gc);
-    display_gc->render(fb, geom::irect(geom::ipoint(0,0), Size(Display::get_width(),
-                                                    Display::get_height())));
-    display_gc->clear();
-
-    Size clip_size(Display::get_width()  - 2*border_x,
-                   Display::get_height() - 2*border_y);
-
-    if (clip_size != Size(0, 0))
-    {
-      // skip drawing the second screen when the cliprect
-      fb.push_cliprect(geom::irect(geom::ipoint(0 + border_x, 0 + border_y),
-                            clip_size));
-
-      new_screen->draw(*display_gc);
-      display_gc->render(*Display::get_framebuffer(), geom::irect(geom::ipoint(0,0), Size(Display::get_width(),
-                                                                               Display::get_height())));
-      display_gc->clear();
-
-      fb.pop_cliprect();
-    }
-
-    fb.flip();
-    display_gc->clear();
-
-    progress = static_cast<float>(SDL_GetTicks() - fade_start_ticks)/1000.0f * 2.0f;
-    SDL_Delay(10);
-  }
-
-  input_manager.refresh();
-#endif
+  next_effect = FrameLayer::Effect::Erase;
+  screens.replace(std::move(screen));
 }
 
 void
 ScreenManager::resize(Size const& size)
 {
-  display_gc->set_rect(geom::irect(geom::ipoint(0, 0), size));
-
-  // The other screens will get resized when they become the current screen
-  if (auto screen = get_current_screen())
-    screen->resize(size);
+  // An old layer has the previous drawable dimensions and UI scale.
+  transition.cancel();
+  presented.reset();
+  display_gc->set_rect(geom::irect(size));
+  screens.resize(size);
+  input_manager.refresh();
 }
 
 void

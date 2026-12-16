@@ -54,6 +54,7 @@ private:
 public:
   SmallMap(Server*, Playfield*, Rect const& rect);
   ~SmallMap() override;
+  void cancel_drag() { scroll_mode = false; }
 
   /*{ @name Stuff called from the GUIManager */
   void on_primary_button_press(int x, int y) override;

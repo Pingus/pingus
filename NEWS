@@ -1,5 +1,7 @@
 Pingus 0.8.0 (unreleased)
 =========================
+* Windows stay responsive while screens crossfade or wipe like a
+  chalkboard. Gameplay waits until the transition finishes.
 * Keep and display the fastest win and most Pingus saved independently
   for each level. Existing progress files remain compatible.
 * Zoom into a level with the mouse wheel during play and in the editor.

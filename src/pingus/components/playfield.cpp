@@ -219,10 +219,7 @@ Playfield::on_primary_button_release(int x, int y)
   (void)x;
   (void)y;
   if (primary_scroll_drag)
-  {
-    mouse_scrolling = false;
-    primary_scroll_drag = false;
-  }
+    cancel_drag();
 }
 
 void
@@ -239,6 +236,12 @@ Playfield::on_secondary_button_press(int, int)
 
 void
 Playfield::on_secondary_button_release (int /* x */, int /* y */)
+{
+  cancel_drag();
+}
+
+void
+Playfield::cancel_drag()
 {
   mouse_scrolling = false;
   primary_scroll_drag = false;

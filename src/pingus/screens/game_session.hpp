@@ -75,6 +75,7 @@ public:
 
   // Overloaded GUIScreen stuff
   void on_startup() override;
+  void on_suspend() override;
 
   void on_pause_press() override;
   void on_single_step_press() override;

@@ -47,11 +47,17 @@ to check against the current tree. Many predate SDL3 and the
 
 ## 3. Screens and input
 
-Separate the frame loop, screen stack and transition effects. Advance
-transitions once per frame, including on the web. Define who receives
-input and which simulations advance during a transition or pause overlay.
-Try crossfades and a chalkboard wipe. Test translated text, keyboard focus
-in editor fields, and idle CPU usage.
+- [x] Separate the frame loop, screen stack and transition effects. Advance
+  transitions once per frame on the shared native and web update path.
+  Crossfade when pushing and popping screens. Use a chalkboard wipe for
+  replacements on GL and GLES.
+- [x] Give input and simulation ticks only to the top screen. While a
+  transition is active, pause both simulations and discard gameplay input.
+  Keep polling window events, updating audio and drawing the pointer.
+  Resume the top screen after the last transition frame.
+- [ ] Test the browser build, translated text, keyboard focus in editor
+  fields and idle CPU usage.
+
 [#52](https://github.com/Pingus/pingus/issues/52),
 [#82](https://github.com/Pingus/pingus/issues/82),
 [#109](https://github.com/Pingus/pingus/issues/109),

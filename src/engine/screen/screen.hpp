@@ -47,6 +47,9 @@ public:
       screen */
   virtual void on_startup() {}
 
+  /** Cancel held controls before another screen takes input. */
+  virtual void on_suspend() {}
+
   virtual void resize(Size const& s) { size = s; }
 
   virtual Size get_size() const { return size; }

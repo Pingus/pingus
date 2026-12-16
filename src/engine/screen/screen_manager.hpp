@@ -22,13 +22,13 @@
 #include <geom/fwd.hpp>
 
 #include "engine/input/controller.hpp"
+#include "engine/screen/screen_stack.hpp"
+#include "engine/screen/screen_transition.hpp"
 #include "engine/display/sprite.hpp"
 #include "math/vector2f.hpp"
 #include "fwd.hpp"
 
 namespace pingus {
-
-typedef std::shared_ptr<Screen> ScreenPtr;
 
 class ScreenManager
 {
@@ -44,10 +44,10 @@ private:
   std::unique_ptr<FPSCounter> fps_counter;
   Sprite cursor;
 
-  /** Screen stack (first is the screen, second is delete_screen,
-      which tells if the screen should be deleted onces it got poped
-      or replaced) */
-  std::vector<ScreenPtr> screens;
+  ScreenStack screens;
+  ScreenPtr presented;
+  ScreenTransition transition;
+  FrameLayer::Effect next_effect = FrameLayer::Effect::Fade;
 
   Vector2i mouse_pos;
 
@@ -93,8 +93,7 @@ private:
   /** Run a single frame (input, update, draw, optional delay). */
   void run_one_frame();
 
-  /** FadeOver test*/
-  void fade_over(ScreenPtr const& old_screen, ScreenPtr const& new_screen);
+  void draw_frame();
 
 #ifdef __EMSCRIPTEN__
   static void emscripten_main_loop(void* arg);
