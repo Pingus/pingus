@@ -111,8 +111,10 @@ to check against the current tree. Many predate SDL3 and the
   resume paused. Exercise a synthetic SDL background event, short writes
   and [window close and editor playtests](../tools/test-resume.sh).
   Mobile OS suspension still needs a device test.
-- [ ] Reuse snapshots in a bounded history with timestamped inputs for
-  undo, rewind and time controls.
+- [x] Reuse snapshots in a bounded history with timestamped inputs for
+  undo, five-second rewind and single-tick stepping in either direction.
+  Store up to 30 snapshots at 100-tick intervals with a 32 MiB limit on
+  snapshot data. Undo preserves earlier inputs on the same tick.
 [#99](https://github.com/Pingus/pingus/issues/99)
 
 ## 6. Community levels over Nostr

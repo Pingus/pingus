@@ -69,6 +69,30 @@ close_window
 grep -q 'Resumed tutorial/snow10-grumbel at tick ' "$profile/run.log"
 cmp "$profile/original" "$profile/resume.dat"
 
+# Take a step, rewind one tick, then undo armageddon on that tick.
+launch
+xdotool key s
+sleep .5
+xdotool key shift+BackSpace
+sleep .5
+xdotool key a
+sleep .3
+xdotool key ctrl+z
+sleep .5
+close_window
+test "$(grep -c 'Rewound to tick ' "$profile/run.log")" = 2
+cmp "$profile/original" "$profile/resume.dat"
+
+# A seek beyond the start of this session stops at the loaded game.
+launch
+xdotool key p
+sleep 1
+xdotool key BackSpace
+sleep .5
+close_window
+grep -q 'Rewound to tick ' "$profile/run.log"
+cmp "$profile/original" "$profile/resume.dat"
+
 launch
 xdotool key s
 sleep .5
@@ -89,4 +113,4 @@ launch
 close_window
 grep -q 'Cannot resume game' "$profile/run.log"
 test "$(cat "$profile/resume.dat")" = truncated
-echo "Passed close, editor playtest, paused resume, step, abort and bad save ($renderer)"
+echo "Passed close, editor playtest, paused resume, rewind, undo, step, abort and bad save ($renderer)"

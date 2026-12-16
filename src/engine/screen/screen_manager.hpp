@@ -74,7 +74,7 @@ public:
   void update(float delta, std::vector<pingus::input::Event> const& events);
 
   /** Replace the current screen */
-  void replace_screen(ScreenPtr screen);
+  void replace_screen(ScreenPtr screen, bool animate = true);
 
   /** Add a screen on top of another screen */
   void push_screen(ScreenPtr const& screen);

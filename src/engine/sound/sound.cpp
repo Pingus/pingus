@@ -29,6 +29,13 @@
 
 namespace pingus::sound {
 
+namespace {
+thread_local unsigned silence_depth = 0;
+}
+
+SilenceEffects::SilenceEffects() { ++silence_depth; }
+SilenceEffects::~SilenceEffects() { --silence_depth; }
+
 std::unique_ptr<PingusSoundImpl> PingusSound::sound;
 
 void
@@ -76,7 +83,7 @@ void
 PingusSound::play_sound(std::string const& name, float volume, float panning)
 {
   assert(sound);
-  sound->real_play_sound(name, volume, panning);
+  if (!silence_depth) sound->real_play_sound(name, volume, panning);
 }
 
 std::unique_ptr<SoundLoop>

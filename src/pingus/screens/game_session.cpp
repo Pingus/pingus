@@ -31,6 +31,7 @@
 #include "pingus/components/time_display.hpp"
 #include "pingus/event_name.hpp"
 #include "pingus/globals.hpp"
+#include "pingus/game_time.hpp"
 #include "pingus/pingu_holder.hpp"
 #include "pingus/resume_state.hpp"
 #include "pingus/savegame_manager.hpp"
@@ -58,6 +59,9 @@ GameSession::GameSession(std::unique_ptr<Server> simulation, bool show_result) :
   single_step(false)
 {
   log_debug("GameSession");
+  // Developer tools can directly paint terrain and spawn Pingus outside
+  // the input stream. Such changes cannot be replayed between snapshots.
+  if (!globals::developer_mode) server->enable_history();
 
   playfield = gui_manager->create<Playfield>(get_server(), this, *gui_manager);
 
@@ -244,8 +248,16 @@ GameSession::update_input(pingus::input::Event const& event)
       break;
 
     case pingus::input::KEYBOARD_EVENT_TYPE:
-      if (event.keyboard.state && event.keyboard.keysym.sym == SDLK_Z)
-        playfield->reset_zoom((event.keyboard.keysym.mod & SDL_KMOD_SHIFT) != 0);
+      if (event.keyboard.state)
+      {
+        auto const& key = event.keyboard.keysym;
+        if (key.sym == SDLK_Z && (key.mod & (SDL_KMOD_CTRL | SDL_KMOD_GUI)))
+          seek(0);
+        else if (key.sym == SDLK_BACKSPACE)
+          seek((key.mod & SDL_KMOD_SHIFT) ? 1 : GameTime::seconds_to_ticks(5));
+        else if (key.sym == SDLK_Z)
+          playfield->reset_zoom((key.mod & SDL_KMOD_SHIFT) != 0);
+      }
       break;
 
     case pingus::input::TEXT_INPUT_EVENT_TYPE:
@@ -255,6 +267,35 @@ GameSession::update_input(pingus::input::Event const& event)
       // unhandled event
       log_info("unhandled event: {}", static_cast<int>(event.type));
       break;
+  }
+}
+
+void
+GameSession::seek(int ticks)
+{
+  try
+  {
+    auto restored = ticks == 0 ? server->undo() : server->rewind(ticks);
+    if (!restored)
+    {
+      sound::PingusSound::play_sound("chink", 0.35f);
+      return;
+    }
+
+    // Rebuild the widgets with the replacement world. The old playfield
+    // can still hold a pointer to a Pingu that no longer exists.
+    auto game = std::make_shared<GameSession>(std::move(restored), show_result_screen);
+    game->playfield->restore_view(playfield->get_camera().view());
+    game->button_panel->restore_selection(get_action_name());
+    game->owns_resume = owns_resume;
+    game->keep_music = true;
+    game->set_pause(true);
+    log_info("Rewound to tick {}", game->server->get_time());
+    ScreenManager::instance()->replace_screen(game, false);
+  }
+  catch (std::exception const& error)
+  {
+    log_error("Cannot rewind game: {}", error.what());
   }
 }
 
@@ -340,6 +381,12 @@ GameSession::on_suspend()
 void
 GameSession::on_startup()
 {
+  if (keep_music)
+  {
+    keep_music = false;
+    return;
+  }
+
   if (globals::developer_mode)
     log_info("Starting Music: {}", server->get_plf().get_music());
 

@@ -175,6 +175,70 @@ TEST_F(WorldTest, invalid_snapshots_leave_live_server_untouched)
   EXPECT_TRUE(server.save_snapshot() == restored->save_snapshot());
 }
 
+TEST_F(WorldTest, undo_only_removes_the_last_accepted_input)
+{
+  PingusLevel level(Pathname("levels/tutorial/snow10-grumbel.pingus"));
+  auto server = std::make_unique<Server>(level, false);
+  server->enable_history();
+  for (int i = 0; i < 587; ++i) server->update();
+  EXPECT_FALSE(server->undo());
+  auto const before = server->save_snapshot();
+  Pingu* pingu = server->get_world()->get_pingus()->get_pingu(1);
+  ASSERT_NE(pingu, nullptr);
+  ASSERT_TRUE(server->send_pingu_action_event(pingu, ActionName::BASHER));
+  auto const first = server->save_snapshot();
+  server->send_armageddon_event();
+  EXPECT_FALSE(server->send_pingu_action_event(pingu, ActionName::CLIMBER));
+  for (int i = 0; i < 140; ++i) server->update();
+
+  server = server->undo();
+  ASSERT_TRUE(server);
+  EXPECT_TRUE(first == server->save_snapshot());
+  server = server->undo();
+  ASSERT_TRUE(server);
+  EXPECT_TRUE(before == server->save_snapshot());
+  EXPECT_FALSE(server->undo());
+}
+
+TEST_F(WorldTest, rewind_replays_inputs_and_discards_the_future)
+{
+  PingusLevel level(Pathname("levels/tutorial/snow10-grumbel.pingus"));
+  auto server = std::make_unique<Server>(level, false);
+  server->enable_history();
+  for (int i = 0; i < 587; ++i) server->update();
+  auto const before = server->save_snapshot();
+  auto* pingu = server->get_world()->get_pingus()->get_pingu(1);
+  ASSERT_NE(pingu, nullptr);
+  ASSERT_TRUE(server->send_pingu_action_event(pingu, ActionName::BASHER));
+  for (int i = 0; i < 9; ++i) server->update();
+  auto const expected = server->save_snapshot();
+  for (int i = 0; i < 250; ++i) server->update();
+  server->send_armageddon_event();
+  server = server->rewind(250);
+  ASSERT_TRUE(server);
+  EXPECT_TRUE(expected == server->save_snapshot());
+  server = server->undo();
+  ASSERT_TRUE(server);
+  EXPECT_TRUE(before == server->save_snapshot());
+  server->send_armageddon_event();
+  for (int i = 0; i < 300; ++i) server->update();
+  server = server->undo();
+  ASSERT_TRUE(server);
+  EXPECT_TRUE(before == server->save_snapshot());
+  EXPECT_FALSE(server->undo());
+}
+
+TEST_F(WorldTest, rewind_stops_at_oldest_retained_checkpoint)
+{
+  PingusLevel level(Pathname("levels/tutorial/snow10-grumbel.pingus"));
+  Server server(level, false);
+  server.enable_history();
+  for (int i = 0; i < 3150; ++i) server.update();
+  auto restored = server.rewind(5000);
+  ASSERT_TRUE(restored);
+  EXPECT_EQ(restored->get_time(), 200);
+}
+
 TEST_F(WorldTest, background_event_checkpoints_before_the_next_frame)
 {
   struct Session final : Screen

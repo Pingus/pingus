@@ -29,6 +29,7 @@ class Pingu;
 class World;
 class DemoRecorder;
 class GoalManager;
+class GameHistory;
 
 /** A abstract server-like class */
 class Server
@@ -42,12 +43,19 @@ protected:
 
   std::unique_ptr<GoalManager>  goal_manager;
   std::unique_ptr<std::ostream> demostream;
+  std::unique_ptr<GameHistory> history;
 
 public:
   Server(PingusLevel const& arg_plf, bool record_demo);
   ~Server();
 
   void update();
+
+  /** Interactive play only. A successful seek transfers the history to
+      the returned simulation and ends the original demo recording. */
+  void enable_history();
+  std::unique_ptr<Server> undo();
+  std::unique_ptr<Server> rewind(int ticks);
 
   /** Restore into an independent server. Reject mismatched or damaged
       snapshots before replacing a live simulation. */
@@ -74,6 +82,7 @@ public:
 
 private:
   void record(ServerEvent const& event);
+  void update_history(ServerEvent const* event = nullptr);
 
   Server (Server const&);
   Server& operator= (Server const&);

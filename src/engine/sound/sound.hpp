@@ -26,6 +26,16 @@ namespace pingus::sound {
 
 class PingusSoundImpl;
 
+/** Suppress one-shot effects while replaying past simulation ticks. */
+class SilenceEffects
+{
+public:
+  SilenceEffects();
+  ~SilenceEffects();
+  SilenceEffects(SilenceEffects const&) = delete;
+  SilenceEffects& operator=(SilenceEffects const&) = delete;
+};
+
 class PingusSound
 {
 private:

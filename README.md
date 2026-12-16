@@ -124,6 +124,23 @@ opens the menu and leaves the file in place. The browser build has no
 persistent resume slot.
 
 
+Undo and rewind
+---------------
+
+During play or an editor playtest, use **Ctrl+Z** (or **Command+Z**) to
+return to just before the last accepted action or armageddon. Press
+**Backspace** to rewind five seconds, or **Shift+Backspace** to step
+back one tick. Each command pauses play, keeps your view and discards
+later inputs. Use **S** to step forward or **P** to continue.
+
+History starts when you enter or resume a level and lasts up to about a
+minute at normal speed. Large terrain changes can shorten it. History
+is disabled in developer mode because its terrain edits and Pingu spawns
+are outside the recorded controls. Automatic demo recording ends on
+the first rewind or close. A resumed or rewound session can still save
+progress and personal records.
+
+
 Level zoom
 ----------
 

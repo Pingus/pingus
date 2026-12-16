@@ -21,6 +21,7 @@
 
 #include <logmich/log.hpp>
 
+#include "pingus/game_history.hpp"
 #include "pingus/goal_manager.hpp"
 #include "pingus/pingu.hpp"
 #include "pingus/world.hpp"
@@ -108,29 +109,76 @@ Server::update()
 {
   world->update();
   goal_manager->update();
+  if (history) update_history();
 }
 
 void
 Server::send_armageddon_event()
 {
-  record(ServerEvent::make_armageddon_event(get_time()));
-
+  auto const event = ServerEvent::make_armageddon_event(get_time());
+  record(event);
   world->armageddon();
+  if (history) update_history(&event);
 }
 
 bool
 Server::send_pingu_action_event (Pingu* pingu, ActionName::Enum action)
 {
-  record(ServerEvent::make_pingu_action_event(get_time(), pingu->get_id(), pingu->get_pos(), action));
+  auto const event = ServerEvent::make_pingu_action_event(get_time(), pingu->get_id(), pingu->get_pos(), action);
 
   if (action_holder.pop_action(action))
   {
     if (pingu->request_set_action(action))
+    {
+      record(event);
+      if (history) update_history(&event);
       return true;
+    }
 
     action_holder.push_action(action);
   }
   return false;
+}
+
+void
+Server::enable_history()
+{
+  if (history) return;
+  history = std::make_unique<GameHistory>();
+  update_history();
+}
+
+void
+Server::update_history(ServerEvent const* event)
+{
+  try
+  {
+    if (event) history->record(*event);
+    else history->checkpoint(*this);
+  }
+  catch (std::exception const& error)
+  {
+    log_warn("Disabling rewind: {}", error.what());
+    history.reset();
+  }
+}
+
+std::unique_ptr<Server>
+Server::undo()
+{
+  if (!history) return {};
+  auto result = history->undo(plf);
+  if (result) result->history = std::move(history);
+  return result;
+}
+
+std::unique_ptr<Server>
+Server::rewind(int ticks)
+{
+  if (!history || ticks <= 0) return {};
+  auto result = history->rewind(plf, get_time() - ticks);
+  if (result) result->history = std::move(history);
+  return result;
 }
 
 void

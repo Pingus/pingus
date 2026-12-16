@@ -34,6 +34,7 @@ class GameSession : public GUIScreen
 private:
   bool show_result_screen;
   bool owns_resume = false;
+  bool keep_music = false;
 
   /// The server
   std::unique_ptr<Server> server;
@@ -99,6 +100,7 @@ public:
   void resize(Size const&) override;
 
 private:
+  void seek(int ticks);
   void process_scroll_event (pingus::input::ScrollEvent const&);
   void process_axis_event (pingus::input::AxisEvent const&);
 

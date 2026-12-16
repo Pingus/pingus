@@ -411,8 +411,13 @@ ScreenManager::pop_all_screens()
 }
 
 void
-ScreenManager::replace_screen(ScreenPtr screen)
+ScreenManager::replace_screen(ScreenPtr screen, bool animate)
 {
+  if (!animate)
+  {
+    transition.cancel();
+    presented.reset();
+  }
   next_effect = FrameLayer::Effect::Erase;
   screens.replace(std::move(screen));
 }

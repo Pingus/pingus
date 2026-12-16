@@ -41,17 +41,7 @@ GoalManager::is_finished()
     case GT_OUT_OF_TIME:
     case GT_NO_PINGUS_IN_WORLD:
     case GT_ARMAGEDDON:
-      if (exit_time == 0)
-      {
-        // we are finished, now wait a few second so that everybody can
-        // see the particles, etc.
-        exit_time = server->get_time() + 125;
-        return false;
-      }
-      else
-      {
-        return (exit_time < server->get_time());
-      }
+      return exit_time < server->get_time();
 
     default:
       assert(false && "GoalManager: unknown goal state");
@@ -82,6 +72,10 @@ GoalManager::update()
     {
       goal = GT_OUT_OF_TIME;
     }
+
+    // Start the final particle delay on the tick the goal changes,
+    // independent of frame rate, fast-forward and replay polling.
+    if (goal != GT_NONE) exit_time = server->get_time() + 125;
   }
 }
 

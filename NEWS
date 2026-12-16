@@ -1,5 +1,7 @@
 Pingus 0.8.0 (unreleased)
 =========================
+* Use Ctrl+Z to undo an action, Backspace to rewind five seconds and
+  Shift+Backspace to step back one tick.
 * Close a level and launch Pingus again to resume paused, with the
   same view, selected action and simulation state.
 * Jumpers keep their direction when landing against a walkable step.
