@@ -3,7 +3,25 @@
 
 #include "pingus/screens/playback.hpp"
 
+#include <algorithm>
+#include <cmath>
+
+#include "pingus/globals.hpp"
+
 namespace pingus {
+
+int
+Playback::advance(float seconds, int delay_ms)
+{
+  if (m_mode == Paused) return 0;
+  // --speed 0 means fastest. A zero tick duration cannot consume time.
+  int const delay = std::clamp(delay_ms, 1, 1000);
+  int const scale = m_mode == FastForward ? globals::fast_forward_time_scale : 1;
+  m_tick_fraction += static_cast<double>(std::lround(seconds * 1000)) * scale / delay;
+  int const ticks = static_cast<int>(m_tick_fraction);
+  m_tick_fraction -= ticks;
+  return ticks;
+}
 
 void
 Playback::set_mode(Mode mode)

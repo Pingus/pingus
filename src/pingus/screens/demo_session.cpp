@@ -30,6 +30,7 @@
 #include "pingus/components/playfield.hpp"
 #include "pingus/components/smallmap.hpp"
 #include "pingus/components/button_panel.hpp"
+#include "pingus/globals.hpp"
 #include "pingus/pingus_demo.hpp"
 #include "pingus/server.hpp"
 #include "pingus/world.hpp"
@@ -104,6 +105,8 @@ DemoSession::DemoSession(Pathname const& pathname_) :
 
   server   = std::unique_ptr<Server>(new Server(plf, false));
 
+  update_demo(); // Include actions assigned while paused at tick zero.
+
   // Create GUI
   pcounter = gui_manager->create<PingusCounter>(server.get());
   gui_manager->create<ButtonPanel>(server.get(), Vector2i(0, (size.height() - 100)/2));
@@ -138,23 +141,11 @@ DemoSession::update(float delta)
   }
   else
   {
-    // FIXME: Duplicate all timing code here?!
-
-    if (!is_pause())
+    int const ticks = playback.advance(delta, globals::game_speed);
+    for (int i = 0; i < ticks && !server->is_finished(); ++i)
     {
-      if (fast_forward)
-      {
-        for (int i = 0; i < 4; ++i)
-        {
-          server->update();
-          update_demo();
-        }
-      }
-      else
-      {
-        server->update();
-        update_demo();
-      }
+      server->update();
+      update_demo();
     }
   }
 }

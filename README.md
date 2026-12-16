@@ -133,6 +133,11 @@ return to just before the last accepted action or armageddon. Press
 back one tick. Each command pauses play, keeps your view and discards
 later inputs. Use **S** to step forward or **P** to continue.
 
+Use keypad **+** and **−** to change playback speed in games and demos.
+Keypad **Enter** resets it. The `--speed` option sets milliseconds per tick
+from 1 to 1000, with 20 as the default. Zero selects the fastest setting.
+The game clock and personal records always use 50 ticks per second.
+
 History starts when you enter or resume a level and lasts up to about a
 minute at normal speed. Large terrain changes can shorten it. History
 is disabled in developer mode because its terrain edits and Pingu spawns

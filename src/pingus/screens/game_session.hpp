@@ -39,8 +39,6 @@ private:
   /// The server
   std::unique_ptr<Server> server;
 
-  int world_delay; ///< how many milliseconds is the world behind the actual time
-
   // -- Client stuff
   ButtonPanel*   button_panel;
   PingusCounter* pcounter;

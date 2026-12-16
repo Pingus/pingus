@@ -139,7 +139,9 @@ Uses the controller given in FILE
 Enables some special features for developers
 .TP 
 -t, --speed=SPEED
-Set the game speed (0=fastest, >0=slower)
+Set milliseconds per tick (1 to 1000, default 20). Zero selects
+the fastest setting. Keypad plus and minus adjust playback speed.
+Keypad Enter resets it. Game time always uses 50 ticks per second.
 .TP 
 -k, --fps=FPS
 Set the desired game framerate (frames per second)

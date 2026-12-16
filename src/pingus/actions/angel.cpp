@@ -17,7 +17,7 @@
 #include "pingus/actions/angel.hpp"
 
 #include "engine/display/scene_context.hpp"
-#include "pingus/globals.hpp"
+#include "pingus/game_time.hpp"
 #include "pingus/pingu.hpp"
 
 namespace pingus::actions {
@@ -35,7 +35,7 @@ Angel::update()
 {
   clock.update();
 
-  counter += static_cast<float>(globals::game_speed);
+  counter += static_cast<float>(GameTime::tick_ms);
   pingu->set_pos(x_pos + 20 * std::sin(counter * 3.0f), pingu->get_y() - 50.0f * 0.025f);
 
   // Out of screen, let the pingu die

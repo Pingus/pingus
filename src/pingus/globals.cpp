@@ -15,12 +15,13 @@
 // along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
 #include "pingus/globals.hpp"
+#include "pingus/game_time.hpp"
 
 namespace pingus {
 
 namespace globals {
 
-int         game_speed              = 20;
+int         game_speed              = GameTime::tick_ms;
 float       desired_fps             = 40;
 bool        print_fps               = false;
 bool        music_enabled           = true;

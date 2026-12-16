@@ -16,6 +16,7 @@
 
 #include "pingus/pingus_main.hpp"
 
+#include <algorithm>
 #include <charconv>
 #include <filesystem>
 #include <iostream>
@@ -239,7 +240,7 @@ PingusMain::apply_args()
     globals::developer_mode = options.developer_mode.get();
 
   if (options.speed.is_set())
-    globals::game_speed = options.speed.get();
+    globals::game_speed = std::clamp(options.speed.get(), 1, 1000);
 
   if (options.desiredfps.is_set())
     globals::desired_fps = options.desiredfps.get();

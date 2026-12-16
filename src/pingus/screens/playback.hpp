@@ -16,11 +16,15 @@ class Playback
 public:
   enum Mode { Normal, Paused, FastForward };
 
+  /** Convert elapsed wall time to fixed simulation ticks. */
+  int advance(float seconds, int delay_ms);
+
   Mode mode() const { return m_mode; }
   void set_mode(Mode mode);
 
 private:
   Mode m_mode = Normal;
+  double m_tick_fraction = 0;
   std::unique_ptr<sound::SoundLoop> m_winding;
 };
 

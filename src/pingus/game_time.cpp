@@ -16,10 +16,10 @@
 
 #include "pingus/game_time.hpp"
 
+#include <limits>
 #include <stdio.h>
 
 #include "gettext.h"
-#include "pingus/globals.hpp"
 
 namespace pingus {
 
@@ -32,7 +32,9 @@ GameTime::seconds_to_ticks(int seconds)
   }
   else
   {
-    return seconds * 1000 / globals::game_speed;
+    if (seconds > std::numeric_limits<int>::max() / ticks_per_second)
+      return std::numeric_limits<int>::max();
+    return seconds * ticks_per_second;
   }
 }
 
@@ -45,7 +47,7 @@ GameTime::ticks_to_seconds(int ticks)
   }
   else
   {
-    return ticks * globals::game_speed / 1000;
+    return ticks / ticks_per_second;
   }
 }
 

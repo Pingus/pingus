@@ -115,7 +115,9 @@ to check against the current tree. Many predate SDL3 and the
   undo, five-second rewind and single-tick stepping in either direction.
   Store up to 30 snapshots at 100-tick intervals with a 32 MiB limit on
   snapshot data. Undo preserves earlier inputs on the same tick.
-[#99](https://github.com/Pingus/pingus/issues/99)
+- [x] Apply keypad speed controls to live play and demos. Keep level time
+  and records at 50 ticks per second across speed changes.
+  [#99](https://github.com/Pingus/pingus/issues/99)
 
 ## 6. Community levels over Nostr
 

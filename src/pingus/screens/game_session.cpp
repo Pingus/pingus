@@ -47,7 +47,6 @@ GameSession::GameSession(PingusLevel const& arg_plf, bool arg_show_result_screen
 GameSession::GameSession(std::unique_ptr<Server> simulation, bool show_result) :
   show_result_screen(show_result),
   server(std::move(simulation)),
-  world_delay(),
   button_panel(),
   pcounter(),
   playfield(),
@@ -158,40 +157,10 @@ GameSession::update_server(float delta)
   }
   else
   {
-    // how much time we have to account for while doing world updates
-    int time_passed = int(delta * 1000) + world_delay;
-    // how much time each world update represents
-    int update_time = globals::game_speed;
-
-    // update the world (and the objects in it) in constant steps to account
-    // for the time the previous frame took
-
-    // invariant: world_updates - the number of times the world
-    // has been updated during this frame
-    int world_updates = 0;
-
-    while ((world_updates+1)*update_time <= time_passed)
-    {
-      if (!get_pause() || single_step)
-      {
-        single_step = false;
-
-        if (get_fast_forward())
-        {
-          for (int i = 0; i < globals::fast_forward_time_scale; ++i)
-            server->update();
-        }
-        else
-        {
-          server->update();
-        }
-      }
-
-      world_updates++;
-    }
-    // save how far behind is the world compared to the actual time
-    // so that we can account for that while updating in the next frame
-    world_delay = time_passed - (world_updates*update_time);
+    int const ticks = single_step ? 1 : playback.advance(delta, globals::game_speed);
+    single_step = false;
+    for (int i = 0; i < ticks && !server->is_finished(); ++i)
+      server->update();
   }
 }
 

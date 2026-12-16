@@ -40,9 +40,12 @@ close_window() {
 }
 
 level=data/levels/tutorial/snow10-grumbel.pingus
-launch "$level"
+# Zero used to leave the update loop spinning forever.
+launch --speed 0 "$level"
 xdotool key space
-sleep 1.5
+sleep 1
+xdotool key KP_Enter
+sleep .5
 xdotool key p
 xdotool mousemove --window "$window" 320 280
 sleep .2

@@ -16,12 +16,14 @@
 
 #include "pingus/global_event.hpp"
 
+#include <algorithm>
 #include <logmich/log.hpp>
 
 #include "engine/display/screenshot.hpp"
 #include "engine/screen/screen_manager.hpp"
 #include "pingus/config_manager.hpp"
 #include "pingus/globals.hpp"
+#include "pingus/game_time.hpp"
 #include "pingus/screens/addon_menu.hpp"
 #include "pingus/screens/option_menu.hpp"
 #include "util/system.hpp"
@@ -140,17 +142,15 @@ GlobalEvent::on_button_press(SDL_KeyboardEvent const& event)
       break;
 
     case SDLK_KP_PLUS:
-      globals::game_speed -= 5;
-      if (globals::game_speed < 5)
-        globals::game_speed = 5;
+      globals::game_speed = std::max(1, globals::game_speed - 5);
       break;
 
     case SDLK_KP_MINUS:
-      globals::game_speed += 5;
+      globals::game_speed = std::min(1000, globals::game_speed + 5);
       break;
 
     case SDLK_KP_ENTER:
-      globals::game_speed = 20;
+      globals::game_speed = GameTime::tick_ms;
       break;
 
     default:

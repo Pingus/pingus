@@ -18,7 +18,7 @@
 
 #include "engine/display/scene_context.hpp"
 #include "pingus/collision_map.hpp"
-#include "pingus/globals.hpp"
+#include "pingus/game_time.hpp"
 #include "pingus/world.hpp"
 
 namespace pingus::particles {
@@ -78,7 +78,7 @@ RainParticleHolder::update()
         continue;
       }
 
-      it->splash_frame += 10.0f * static_cast<float>(globals::game_speed) / 1000.0f;
+      it->splash_frame += 10.0f * static_cast<float>(GameTime::tick_ms) / 1000.0f;
       (it->splash_counter == 3) ? it->alive = false : ++it->splash_counter;
     }
     else

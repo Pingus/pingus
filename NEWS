@@ -1,5 +1,7 @@
 Pingus 0.8.0 (unreleased)
 =========================
+* Fix the --speed 0 hang and keep the game clock, personal records and
+  rewind independent of playback speed. Demos now follow game speed.
 * Use Ctrl+Z to undo an action, Backspace to rewind five seconds and
   Shift+Backspace to step back one tick.
 * Close a level and launch Pingus again to resume paused, with the

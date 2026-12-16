@@ -295,7 +295,9 @@
         <varlistentry>
           <term>-t, --speed=SPEED</term>
           <listitem>
-            <para>Set the game speed (0=fastest, >0=slower)</para>
+            <para>Set milliseconds per tick (1 to 1000, default 20). Zero selects
+the fastest setting. Keypad plus and minus adjust playback speed.
+Keypad Enter resets it. Game time always uses 50 ticks per second.</para>
           </listitem>
         </varlistentry>
 
