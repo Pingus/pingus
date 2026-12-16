@@ -134,7 +134,7 @@ Loads the level editor
 Load game datafiles from DIR
 .TP 
 -u, --userdir=DIR
-Load config files and store savegames in DIR
+Keep all user files in DIR, overriding the XDG directories.
 .TP 
 -a, --addon=DIR
 Load game modifications from DIR. Files in DIR will
@@ -144,7 +144,7 @@ replacements, additional levels, etc. to the game, without
 changing the main data files.
 .TP 
 --no-cfg-file
-Don't read ~/.pingus/config
+Don't read the default configuration file
 .TP 
 -c, --config=FILE
 Read config from FILE
@@ -206,8 +206,8 @@ Ctrlo, F5
 Show the option menu.
 .TP 
 F12
-Make a screenshot. Screenshots are stored
-in \*(T<\fI~/.pingus/screenshots/\fR\*(T>.
+Make a screenshot. On XDG desktops the default location is
+\*(T<\fI~/.local/share/pingus-0.8/screenshots/\fR\*(T>.
 .TP 
 Ctrlm
 Toggle the developer mode, see \*(T<\fB\-\-developer\-mode\fR\*(T>

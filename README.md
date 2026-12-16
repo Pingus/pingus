@@ -43,6 +43,26 @@ mpg123 and libmodplug. CMake builds the small helper libraries under
     cmake --build build
 
 
+User files
+----------
+
+On Linux desktops Pingus uses a `pingus-0.8/` directory under each XDG
+base directory.
+
+| Variable | Default base | Contents |
+| --- | --- | --- |
+| `XDG_CONFIG_HOME` | `~/.config` | Settings in `config` |
+| `XDG_DATA_HOME` | `~/.local/share` | Progress, levels, demos, screenshots, images and themes |
+| `XDG_STATE_HOME` | `~/.local/state` | Editor playtest files in `backup/` |
+| `XDG_CACHE_HOME` | `~/.cache` | Disposable cache |
+
+On upgrade, Pingus copies each missing data or state subdirectory from
+the old 0.8 configuration directory. It leaves the originals in place,
+skips existing destination directories and ignores the old cache.
+Use `--userdir DIR` to keep everything under one directory instead,
+including `DIR/cache/`. This bypasses XDG lookup and import.
+
+
 Browsing levelsets
 ------------------
 

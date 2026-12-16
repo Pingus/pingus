@@ -7,7 +7,7 @@ to check against the current tree. Many predate SDL3 and the
 
 ## 1. Protect player and editor data
 
-- [ ] Separate configuration, durable user data, session state and disposable
+- [x] Separate configuration, durable user data, session state and disposable
   cache on XDG desktops. Preserve 0.8 profiles and portable `--userdir`
   installations. Clearing the cache must never lose a level or progress.
   [#175](https://github.com/Pingus/pingus/issues/175)

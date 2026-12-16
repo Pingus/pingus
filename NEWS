@@ -1,5 +1,8 @@
 Pingus 0.8.0 (unreleased)
 =========================
+* Linux desktops now use separate XDG directories for settings, data,
+  state and cache. Existing 0.8 data is copied into missing directories.
+  --userdir still keeps the entire profile together.
 * Scroll through levelsets and levels with the mouse wheel or drag the
   new chalk scrollbar. The thumb shows how much of the list is visible.
 * Fast-forward now sounds like a VCR winding tape in levels and demos.

@@ -362,7 +362,7 @@ OptionMenu::on_escape_press()
   ScreenManager::instance()->pop_screen();
 
   // save configuration
-  Pathname cfg_filename(System::get_userdir() + "config", Pathname::SYSTEM_PATH);
+  Pathname cfg_filename(System::get_configdir() + "config", Pathname::SYSTEM_PATH);
   log_info("saving configuration: {}", (cfg_filename));
   config_manager.get_options().save(cfg_filename);
 }

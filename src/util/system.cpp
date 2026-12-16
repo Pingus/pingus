@@ -42,8 +42,9 @@
 #  include <sys/types.h>
 #  include <unistd.h>
 #  include <errno.h>
-#  if !defined(__EMSCRIPTEN__) && !defined(ANDROID) && !defined(PINGUS_NO_XDGCPP)
+#  if !defined(__APPLE__) && !defined(__EMSCRIPTEN__) && !defined(ANDROID) && !defined(PINGUS_NO_XDGCPP)
 #    include <xdg.h>
+#    define PINGUS_XDG_PROFILE
 #  endif
 #else /* _WIN32 */
 #  define NOGDI
@@ -65,7 +66,7 @@
 
 namespace pingus {
 
-std::string System::userdir;
+UserDirectories System::directories;
 std::string System::default_email;
 std::string System::default_username;
 
@@ -401,8 +402,9 @@ System::create_dir(std::string const& directory_)
 #endif
 }
 
-std::string
-System::find_userdir()
+namespace {
+
+std::string find_userdir()
 {
 #ifdef WIN32
   std::string tmpstr;
@@ -432,12 +434,7 @@ System::find_userdir()
     raise_exception(std::runtime_error, "Environment variable $HOME not set, fix that and start again.");
   }
 
-#else /* !WIN32 */
-  // If ~/.pingus/ exist, use that for backward compatibility reasons,
-  // if it does not, use $XDG_CONFIG_HOME, see:
-  // http://standards.freedesktop.org/basedir-spec/basedir-spec-latest.html
-
-#if defined(__EMSCRIPTEN__)
+#elif defined(__EMSCRIPTEN__)
   // Persistent IDBFS mount can be layered later.
   return "/pingus-user/";
 #elif defined(ANDROID)
@@ -460,76 +457,92 @@ System::find_userdir()
   }
   raise_exception(std::runtime_error, "Environment variable $HOME not set, fix that and start again.");
 #else
-#if 0
-  // FIXME: insert code here to handle backward compatibilty with 0.7.x releases
-  { // check for ~/.pingus/
-    char* homedir = getenv("HOME");
-    if (homedir && strcmp(homedir, "") != 0)
-    {
-      std::string old_pingus_config_dir = std::string(homedir) + "/.pingus/";
-      if (exist(old_pingus_config_dir))
-      {
-        return old_pingus_config_dir;
-      }
-    }
+  return (xdg::config().home() / "pingus-0.8/").string();
+#endif
+}
+
+#ifdef PINGUS_XDG_PROFILE
+// Earlier 0.8 builds kept the whole profile under XDG_CONFIG_HOME.
+// Publish each complete directory at once, even across filesystems.
+void import_directory(std::filesystem::path const& source,
+                      std::filesystem::path const& destination)
+{
+  namespace fs = std::filesystem;
+  if (fs::exists(fs::symlink_status(destination)) || !fs::is_directory(source))
+    return;
+
+  if (fs::is_symlink(source))
+  {
+    fs::create_directory_symlink(fs::canonical(source), destination);
+    return;
+  }
+
+  // Avoid copying into ourselves if custom XDG roots overlap.
+  auto const relative = fs::relative(destination.parent_path(), source);
+  if (!relative.empty() && *relative.begin() != "..")
+    raise_error("Profile destination inside " << source);
+
+  auto staging = (destination.parent_path() / ".import-XXXXXX").string();
+  if (!mkdtemp(staging.data()))
+    raise_error("Cannot create " << staging << ": " << strerror(errno));
+
+  try
+  {
+    fs::copy(source, staging, fs::copy_options::recursive | fs::copy_options::copy_symlinks);
+    fs::rename(staging, destination);
+    log_info("Imported {} into {}", source.string(), destination.string());
+  }
+  catch (...)
+  {
+    std::error_code ec;
+    fs::remove_all(staging, ec);
+    throw;
+  }
+}
+#endif
+
+} // namespace
+
+UserDirectories
+UserDirectories::create(std::string const& userdir)
+{
+  auto root = userdir.empty() ? find_userdir() : userdir;
+  if (root.back() != '/')
+    root += '/';
+
+  UserDirectories dirs{root, root, root, root + "cache/"};
+#ifdef PINGUS_XDG_PROFILE
+  if (userdir.empty())
+  {
+    dirs.data = (xdg::data().home() / "pingus-0.8/").string();
+    dirs.state = (xdg::state().home() / "pingus-0.8/").string();
+    dirs.cache = (xdg::cache().home() / "pingus-0.8/").string();
   }
 #endif
 
-  return (xdg::config().home() / "pingus-0.8/").string();
-#endif /* emscripten/android/no-xdgcpp */
+  System::create_dir(dirs.config);
+  System::create_dir(dirs.data);
+  System::create_dir(dirs.state);
+  System::create_dir(dirs.cache);
+
+  auto const prepare = [&](std::string const& base, char const* name) {
+#ifdef PINGUS_XDG_PROFILE
+    if (base != dirs.config)
+      import_directory(dirs.config + name, base + name);
 #endif
+    System::create_dir(base + name + "/");
+  };
+  for (auto const* name : {"levels", "themes", "savegames", "images", "demos", "screenshots"})
+    prepare(dirs.data, name);
+  prepare(dirs.state, "backup");
+  System::create_dir(dirs.data + "levels/dist");
+  return dirs;
 }
 
 void
-System::init_directories()
+System::init_directories(std::string const& userdir)
 {
-  if (userdir.empty())
-    userdir = find_userdir();
-
-  std::string statdir  = get_userdir();
-
-  // FIXME: We need a better seperation between user created levels,
-  // FIXME: third party levels and levels from the base distri
-  create_dir(statdir);
-  create_dir(statdir + "levels/");
-  create_dir(statdir + "levels/dist");
-  create_dir(statdir + "themes/");
-
-  // Savegames (FIXME: rename to savegames/?)
-  create_dir(statdir + "savegames/");
-
-  // User created images
-  create_dir(statdir + "images/");
-
-  // Thumbnail cache
-  create_dir(statdir + "cache/");
-
-  // Recorded demos will per default be writen in this directory
-  create_dir(statdir + "demos/");
-
-  // User created images
-  create_dir(statdir + "backup/");
-
-  // Screenshots will be dumped to that directory:
-  create_dir(statdir + "screenshots/");
-}
-
-void
-System::set_userdir(std::string const& u)
-{
-  userdir = u + "/";
-}
-
-std::string
-System::get_userdir()
-{
-  return userdir;
-}
-
-std::string
-System::get_cachedir()
-{
-  return get_userdir() + "cache/";
+  directories = UserDirectories::create(userdir);
 }
 
 /** Returns the username of the current user or an empty string */

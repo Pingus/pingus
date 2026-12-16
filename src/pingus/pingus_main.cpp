@@ -164,7 +164,7 @@ PingusMain::read_rc_file (void)
   if (!cmd_options.no_config_file.is_set() ||
       !cmd_options.no_config_file.get())
   {
-    std::string filename = System::get_userdir() + "config";
+    std::string filename = System::get_configdir() + "config";
 
     if (!System::exist(filename))
     {
@@ -312,11 +312,11 @@ PingusMain::parse_args(int argc, char** argv)
     .add_option('d', "datadir", _("DIR"),
                 _("Load game datafiles from DIR"))
     .add_option('u', "userdir", _("DIR"),
-                _("Load config files and store savegames in DIR"))
+                _("Keep all user files in DIR"))
     .add_option('a', "addon", _("DIR"),
                 _("Load game modifications from DIR"))
     .add_option(342, {}, "no-cfg-file", "",
-                _("Don't read ~/.pingus/config"))
+                _("Don't read the default configuration file"))
     .add_option('c', "config", _("FILE"),
                 _("Read config options from FILE"))
     .add_option(360, {}, "controller", "FILE",
@@ -535,10 +535,7 @@ PingusMain::parse_args(int argc, char** argv)
 void
 PingusMain::init_path_finder()
 {
-  if (cmd_options.userdir.is_set())
-    System::set_userdir(cmd_options.userdir.get());
-
-  System::init_directories();
+  System::init_directories(cmd_options.userdir.is_set() ? cmd_options.userdir.get() : "");
 
   if (cmd_options.datadir.is_set())
   {
@@ -575,7 +572,7 @@ PingusMain::init_path_finder()
   }
 
   // Language is automatically picked from env variable
-  //dictionary_manager.set_language(tinygettext::Language::from_env("it_IT.utf8")); // maybe overwritten by file ~/.pingus/config
+  //dictionary_manager.set_language(tinygettext::Language::from_env("it_IT.utf8"));
   dictionary_manager.add_directory(g_path_manager.complete("po/"));
 }
 
@@ -589,6 +586,9 @@ PingusMain::print_greeting_message()
     std::cout.put('=');
   std::cout << std::endl;
 
+  std::cout << "configdir:               " << System::get_configdir() << std::endl;
+  std::cout << "statedir:                " << System::get_statedir() << std::endl;
+  std::cout << "cachedir:                " << System::get_cachedir() << std::endl;
   std::cout << "userdir:                 " << System::get_userdir() << std::endl;
   std::cout << "datadir:                 " << g_path_manager.get_path() << std::endl;
   std::cout << "language:                "
@@ -680,7 +680,7 @@ PingusMain::run(int argc, char** argv)
 
     parse_args(argc, argv); // here language and po dir isn't set, no traslation in command line
     init_path_finder(); // here init language path
-    read_rc_file(); // here set language if ~/.pingus/config exist and language value is set
+    read_rc_file();
     apply_args(); // here set language if arg -l is specified
 
     print_greeting_message();

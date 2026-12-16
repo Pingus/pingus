@@ -25,6 +25,17 @@ namespace pingus {
 
 class Pathname;
 
+/** Profile roots, each including the trailing slash. */
+struct UserDirectories
+{
+  std::string config;
+  std::string data;
+  std::string state;
+  std::string cache;
+
+  static UserDirectories create(std::string const& userdir = {});
+};
+
 /** A wrapper class around some system dependend functions (mostly
     POSIX stuff) */
 class System
@@ -33,7 +44,7 @@ private:
   static std::string default_email;
   static std::string default_username;
 
-  static std::string userdir;
+  static UserDirectories directories;
 
 public:
   enum FileType { DE_DIRECTORY, DE_FILE };
@@ -68,7 +79,7 @@ public:
 
   /** Check if all needed directories are available, if not then create
       them. */
-  static void init_directories();
+  static void init_directories(std::string const& userdir = {});
 
   /** Strips directory from filenames
       @param filename The complete filename */
@@ -78,18 +89,10 @@ public:
       @param filename The complete filename */
   static std::string dirname(std::string const& filename);
 
-  static std::string find_userdir();
-
-  /** Sets the directory to save users data to */
-  static void set_userdir(std::string const&);
-
-  /** Returns the directory where Pingus can store its user specific
-      state and config data (savegames, config files, demos, etc.) */
-  static std::string get_userdir();
-
-  /** Returns the directory where Pingus can store things that needs
-      to be cached, for example thumbnails */
-  static std::string get_cachedir();
+  static std::string const& get_configdir() { return directories.config; }
+  static std::string const& get_userdir() { return directories.data; }
+  static std::string const& get_statedir() { return directories.state; }
+  static std::string const& get_cachedir() { return directories.cache; }
 
   /** Returns the Username how the current user or an empty string */
   static std::string get_username();

@@ -273,7 +273,7 @@
         <varlistentry>
           <term>-u, --userdir=DIR</term>
           <listitem>
-            <para>Load config files and store savegames in DIR</para>
+            <para>Keep all user files in DIR, overriding the XDG directories.</para>
           </listitem>
         </varlistentry>
 
@@ -291,7 +291,7 @@
         <varlistentry>
           <term>--no-cfg-file</term>
           <listitem>
-            <para>Don't read ~/.pingus/config</para>
+            <para>Don't read the default configuration file</para>
           </listitem>
         </varlistentry>
 
@@ -480,8 +480,8 @@
           <term><keycombo><keycap>F12</keycap></keycombo></term>
           <listitem>
             <para>
-              Make a screenshot. Screenshots are stored
-              in <filename>~/.pingus/screenshots/</filename>.
+              Make a screenshot. On XDG desktops the default location is
+              <filename>~/.local/share/pingus-0.8/screenshots/</filename>.
             </para>
           </listitem>
         </varlistentry>
