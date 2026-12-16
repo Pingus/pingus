@@ -1,5 +1,7 @@
 Pingus 0.8.0 (unreleased)
 =========================
+* Check level music in pingus-level-resource-check and return a failure
+  status for missing tracks, decoder errors and level load exceptions.
 * Add an optional pingus-community tool for public Nostr groups,
   local previews, offline play and publishing saved editor levels.
 * Install AppStream metadata again for desktop software centers.

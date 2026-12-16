@@ -413,6 +413,14 @@ if(BUILD_TESTS)
   endif()
 
   if(BUILD_EXTRA)
+    add_test(NAME test_level_resources
+      WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}
+      COMMAND ${CMAKE_COMMAND}
+        -DCHECKER=$<TARGET_FILE:pingus-level-resource-check>
+        -DOUTPUT_DIR=${CMAKE_CURRENT_BINARY_DIR}/resource-check
+        -DSOUND=${PINGUS_ENABLE_SOUND}
+        -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/resource_check.cmake)
+
     # Smoke test: run the tutorial levels through the simulation without
     # a display, fails if a level does not load or the game crashes.
     file(GLOB PINGUS_HEADLESS_LEVELS ${CMAKE_CURRENT_SOURCE_DIR}/data/levels/tutorial/*.pingus)

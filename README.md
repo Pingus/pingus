@@ -56,6 +56,15 @@ an offline metadata check when `appstreamcli` is available.
     cmake --build build
     ctest --test-dir build --output-on-failure
 
+To check levels from the source directory without a display or audio
+device, run
+
+    build/extra/pingus-level-resource-check data/levels/tutorial/*.pingus
+
+The checker loads each world and decodes the first block of its music.
+With `PINGUS_ENABLE_SOUND=OFF` it only checks for the music file. It
+continues after errors and exits unsuccessfully if a level fails to load
+or its music check fails.
 
 User files
 ----------

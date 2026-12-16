@@ -18,6 +18,6 @@ jobs:
         run: |
           nix develop -c bash -eu <<'SCRIPT'
           cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug -DBUILD_TESTS=ON -DBUILD_EXTRA=ON -DWERROR=ON
-          cmake --build build --target test_pingus pingus-headless --parallel 3
+          cmake --build build --target test_pingus pingus-headless pingus-level-resource-check --parallel 3
           ctest --test-dir build --output-on-failure
           SCRIPT
