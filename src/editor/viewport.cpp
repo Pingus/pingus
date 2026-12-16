@@ -26,6 +26,7 @@
 #include "editor/level_obj.hpp"
 #include "editor/group_level_obj.hpp"
 #include "engine/display/display.hpp"
+#include "engine/gui/gui_manager.hpp"
 
 namespace pingus::editor {
 
@@ -38,8 +39,8 @@ int const keyboard_movement_distance = 32;
 // Constructor
 Viewport::Viewport(EditorScreen* e, Rect const& rect_)  :
   RectComponent(rect_),
-  state(rect.width(), rect.height()),
-  drawing_context(new DrawingContext(rect)),
+  camera(),
+  scene(Rect()),
   editor(e),
   autoscroll(false),
   mouse_world_pos(),
@@ -55,6 +56,8 @@ Viewport::Viewport(EditorScreen* e, Rect const& rect_)  :
   m_background_colors_idx(12),
   selection_changed()
 {
+  update_layout();
+
   // Black to White
   m_background_colors.push_back(Color(  0,   0,   0));
   m_background_colors.push_back(Color( 64,  64,  64));
@@ -82,10 +85,16 @@ Viewport::~Viewport ()
 }
 
 void
-Viewport::on_secondary_button_press(int x_, int y_)
+Viewport::update_pointer()
 {
-  mouse_world_pos = screen2world(x_, y_);
-  mouse_screen_pos = Vector2i(x_, y_);
+  mouse_screen_pos = editor->get_gui_manager()->get_pointer_pixels();
+  mouse_world_pos = camera.world_at(mouse_screen_pos);
+}
+
+void
+Viewport::on_secondary_button_press(int, int)
+{
+  update_pointer();
 
   if (current_action == NOTHING)
   {
@@ -95,10 +104,9 @@ Viewport::on_secondary_button_press(int x_, int y_)
 }
 
 void
-Viewport::on_secondary_button_release(int x_, int y_)
+Viewport::on_secondary_button_release(int, int)
 {
-  mouse_world_pos = screen2world(x_, y_);
-  mouse_screen_pos = Vector2i(x_, y_);
+  update_pointer();
 
   if (current_action == SCROLLING)
     current_action = NOTHING;
@@ -106,20 +114,18 @@ Viewport::on_secondary_button_release(int x_, int y_)
 
 // When someone right-clicks inside the viewport
 void
-Viewport::on_secondary_button_click(int x_, int y_)
+Viewport::on_secondary_button_click(int, int)
 {
-  mouse_world_pos = screen2world(x_, y_);
-  mouse_screen_pos = Vector2i(x_, y_);
+  update_pointer();
 }
 
 // Select 1 or more LevelObjs, or drag them.
 void
-Viewport::on_primary_button_press(int x_, int y_)
+Viewport::on_primary_button_press(int, int)
 {
   SDL_Keymod key_modifier = SDL_GetModState();
 
-  mouse_world_pos  = screen2world(x_, y_);
-  mouse_screen_pos = Vector2i(x_, y_);
+  update_pointer();
 
   if (current_action == NOTHING)
   {
@@ -180,10 +186,9 @@ Viewport::on_primary_button_press(int x_, int y_)
 }
 
 void
-Viewport::on_primary_button_release(int x_, int y_)
+Viewport::on_primary_button_release(int, int)
 {
-  mouse_world_pos = screen2world(x_, y_);
-  mouse_screen_pos = Vector2i(x_, y_);
+  update_pointer();
 
   if (current_action == HIGHLIGHTING)
   {
@@ -210,10 +215,9 @@ Viewport::on_primary_button_release(int x_, int y_)
 }
 
 void
-Viewport::on_pointer_move(int x_, int y_)
+Viewport::on_pointer_move(int, int)
 {
-  mouse_world_pos = screen2world(x_, y_);
-  mouse_screen_pos = Vector2i(x_, y_);
+  update_pointer();
 
   switch(current_action)
   {
@@ -262,6 +266,16 @@ Viewport::on_key_pressed(input::KeyboardEvent const& ev)
 {
   switch(ev.keysym.sym)
   {
+    case SDLK_Z:
+      if (current_action == NOTHING && !(ev.keysym.mod & (SDL_KMOD_CTRL | SDL_KMOD_GUI | SDL_KMOD_ALT)))
+      {
+        if (ev.keysym.mod & SDL_KMOD_SHIFT)
+          camera.fit();
+        else
+          camera.reset_zoom();
+      }
+      break;
+
     case SDLK_G:
       if (ev.keysym.mod & SDL_KMOD_SHIFT)
       {
@@ -495,56 +509,55 @@ Viewport::on_key_pressed(input::KeyboardEvent const& ev)
 void
 Viewport::draw(DrawingContext &gc)
 {
-  drawing_context->clear();
-  drawing_context->fill_screen(m_background_colors[m_background_colors_idx]);
-  state.push(*drawing_context);
+  camera.begin(scene);
+  auto& dc = scene.color();
+  dc.fill_screen(m_background_colors[m_background_colors_idx]);
 
   // Center Cross
   {
     Size size = editor->get_level()->get_size();
     Vector2i center(size.width() / 2, size.height() / 2);
 
-    drawing_context->draw_line(center - geom::ioffset(16, 0),
+    dc.draw_line(center - geom::ioffset(16, 0),
                                center + geom::ioffset(16, 0), Color(155,155,155), 5000.0f);
-    drawing_context->draw_line(center - geom::ioffset(0, 16),
+    dc.draw_line(center - geom::ioffset(0, 16),
                                center + geom::ioffset(0, 16), Color(155,155,155), 5000.0f);
   }
 
   // Level border
-  drawing_context->draw_rect(Rect(geom::ipoint(0,0), editor->get_level()->get_size()), Color(255,255,255), 5000.0f);
-  drawing_context->draw_rect(geom::grow(Rect(geom::ipoint(0,0), editor->get_level()->get_size()), 1), Color(0,0,0), 5000.0f);
+  dc.draw_rect(Rect(geom::ipoint(0,0), editor->get_level()->get_size()), Color(255,255,255), 5000.0f);
+  dc.draw_rect(geom::grow(Rect(geom::ipoint(0,0), editor->get_level()->get_size()), 1), Color(0,0,0), 5000.0f);
 
   // Safe area
-  drawing_context->draw_rect(geom::grow(Rect(geom::ipoint(0,0), editor->get_level()->get_size()), -100), Color(155,155,155), 5000.0f);
+  dc.draw_rect(geom::grow(Rect(geom::ipoint(0,0), editor->get_level()->get_size()), -100), Color(155,155,155), 5000.0f);
 
   // Draw the level objects
   for (auto it = get_objects()->begin(); it != get_objects()->end(); ++it)
   {
-    (*it)->draw(*drawing_context);
+    (*it)->draw(dc);
   }
   for (auto it = get_objects()->begin(); it != get_objects()->end(); ++it)
   {
     if (selection.find(*it) != selection.end())
     {
-      (*it)->draw_selection(*drawing_context);
+      (*it)->draw_selection(dc);
     }
   }
 
   if (current_action == HIGHLIGHTING)
   {
-    drawing_context->draw_fillrect(highlighted_area, Color(155,200,255, 100), 1000.0f);
-    drawing_context->draw_rect(highlighted_area, Color(155,200,255), 1000.0f);
+    dc.draw_fillrect(highlighted_area, Color(155,200,255, 100), 1000.0f);
+    dc.draw_rect(highlighted_area, Color(155,200,255), 1000.0f);
   }
 
-  state.pop(*drawing_context);
-  gc.draw(*drawing_context, -150);
+  camera.draw(gc, scene, -150);
 }
 
 // Returns true if the viewport is at the x,y coordinate
 bool
 Viewport::is_at(int x, int y)
 {
-  return geom::contains(drawing_context->get_rect(), geom::ipoint(x,y));
+  return geom::contains(rect, geom::ipoint(x,y));
 }
 
 void
@@ -552,32 +565,29 @@ Viewport::update(float delta)
 {
   if (current_action == SCROLLING)
   {
-    state.set_pos(Vector2i(state.get_pos().x() + static_cast<int>(static_cast<float>(mouse_screen_pos.x() - drag_screen_pos.x()) * 5.0f * delta),
-                           state.get_pos().y() + static_cast<int>(static_cast<float>(mouse_screen_pos.y() - drag_screen_pos.y()) * 5.0f * delta)));
+    auto const offset = drag_screen_pos - mouse_screen_pos;
+    camera.pan(geom::ioffset(static_cast<int>(static_cast<float>(offset.x()) * 5.0f * delta),
+                             static_cast<int>(static_cast<float>(offset.y()) * 5.0f * delta)));
   }
 
-  // Autoscroll if necessary
   if (autoscroll)
   {
-    const int autoscroll_border = 10;
-    if (autoscroll)
-    {
-      if (mouse_screen_pos.x() < autoscroll_border)
-        state.set_pos(state.get_pos() - geom::ioffset(5, 0));
-      else if (Display::get_width() - mouse_screen_pos.x() < autoscroll_border)
-        state.set_pos(state.get_pos() + geom::ioffset(5, 0));
-      else if (mouse_screen_pos.y() < autoscroll_border)
-        state.set_pos(state.get_pos() - geom::ioffset(0, 5));
-      else if (Display::get_height() - mouse_screen_pos.y() < autoscroll_border)
-        state.set_pos(state.get_pos() + geom::ioffset(0, 5));
-    }
+    auto const area = camera.viewport();
+    if (mouse_screen_pos.x() < area.left() + 10)
+      camera.pan({5, 0});
+    else if (area.right() - mouse_screen_pos.x() < 10)
+      camera.pan({-5, 0});
+    else if (mouse_screen_pos.y() < area.top() + 10)
+      camera.pan({0, 5});
+    else if (area.bottom() - mouse_screen_pos.y() < 10)
+      camera.pan({0, -5});
   }
 }
 
 void
 Viewport::refresh()
 {
-  state.set_limit(geom::grow(Rect(geom::ipoint(0,0), editor->get_level()->get_size()), 512));
+  camera.set_level(editor->get_level()->get_size(), 512);
 }
 
 void
@@ -649,10 +659,17 @@ Viewport::rotate_270_selected_objects()
   }
 }
 
-Vector2i
-Viewport::screen2world(int x, int y) const
+void
+Viewport::on_mouse_wheel(float, float y)
 {
-  return state.screen2world(drawing_context->screen_to_world(Vector2i(x, y)));
+  if (current_action == NOTHING)
+    camera.zoom_at(editor->get_gui_manager()->get_pointer_pixels(), y);
+}
+
+Vector2i
+Viewport::pointer_world_pos() const
+{
+  return camera.world_at(editor->get_gui_manager()->get_pointer_pixels());
 }
 
 void
@@ -778,8 +795,7 @@ Viewport::ungroup_selection()
 void
 Viewport::update_layout()
 {
-  state.set_size(rect.width(), rect.height());
-  drawing_context->set_rect(rect);
+  camera.resize(Display::get_ui_scale().to_pixels(rect));
 }
 
 void
@@ -800,16 +816,10 @@ Viewport::move_objects(Vector2i const& offset)
   selection_changed(selection);
 }
 
-Vector2i
-Viewport::get_scroll_pos() const
-{
-  return state.get_pos();
-}
-
 void
 Viewport::set_scroll_pos(Vector2i const& pos)
 {
-  state.set_pos(pos);
+  camera.center_on(pos);
 }
 
 EditorLevel::Objects*

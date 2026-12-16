@@ -113,6 +113,7 @@ EditorScreen::EditorScreen() :
 
   viewport->selection_changed.connect(std::bind(&ObjectProperties::set_objects, object_properties, std::placeholders::_1));
   viewport->refresh();
+  viewport->fit_level();
 
   update_layout();
 }
@@ -265,6 +266,7 @@ EditorScreen::set_level(std::unique_ptr<EditorLevel> level)
   level_properties->set_level(plf.get());
   action_properties->set_level(plf.get());
   viewport->refresh();
+  viewport->fit_level();
 }
 
 // Load a new level
@@ -389,9 +391,8 @@ EditorScreen::update_input(input::Event const& event)
   switch (event.type)
   {
     case input::SCROLLER_EVENT_TYPE:
-      viewport->set_scroll_pos(viewport->get_scroll_pos().as_vec() -
-                               Vector2i(static_cast<int>(event.scroll.x_delta),
-                                        static_cast<int>(event.scroll.y_delta)).as_vec());
+      viewport->pan({static_cast<int>(event.scroll.x_delta),
+                     static_cast<int>(event.scroll.y_delta)});
       break;
 
     default:

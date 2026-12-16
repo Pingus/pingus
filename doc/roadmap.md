@@ -36,10 +36,11 @@ to check against the current tree. Many predate SDL3 and the
   Support batched sprites, transforms, clipping and offscreen composition.
   Verify GL 3.3 Core and GLES2 across Linux, Windows, Android, WASM and
   R36S before retiring SDL_Renderer. Keep headless rendering available.
-- Share a 2D camera between playfield and editor. Anchor wheel zoom at the
+- [x] Share a 2D camera between playfield and editor. Anchor wheel zoom at the
   pointer, support reset and fit, and keep HUD scaling independent. Check
   picking, dragging, camera limits and minimap alignment at different
-  zoom levels and UI scales. Add screenshot comparisons.
+  zoom levels and UI scales. Run [screenshot comparisons](../tools/test-zoom.sh)
+  at 100% and 200% UI scale.
   [#208](https://github.com/Pingus/pingus/issues/208)
 
 ## 3. Screens and input

@@ -69,6 +69,7 @@ public:
   void on_pointer_enter() override;
   void on_pointer_leave() override;
 
+  void on_mouse_wheel(float x, float y) override;
   void on_pointer_move(int x, int y) override;
 
   void add(std::unique_ptr<Component> comp);

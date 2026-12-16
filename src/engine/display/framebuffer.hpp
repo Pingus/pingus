@@ -26,6 +26,7 @@
 #include <geom/rect.hpp>
 
 #include "engine/display/framebuffer_surface.hpp"
+#include "engine/display/pixel_transform.hpp"
 #include "engine/display/ui_scale.hpp"
 #include "math/color.hpp"
 
@@ -55,30 +56,37 @@ public:
   virtual void flip() =0;
 
   UIScale scale() const { return m_scale; }
-  void set_scale(UIScale scale) { m_scale = scale; }
+  void set_scale(UIScale scale)
+  {
+    m_scale = scale;
+    m_transform = PixelTransform(scale.factor());
+  }
 
-  void push_cliprect(geom::irect const& rect) { push_cliprect_pixels(m_scale.to_pixels(rect)); }
+  PixelTransform const& transform() const { return m_transform; }
+  void set_transform(PixelTransform const& transform) { m_transform = transform; }
+
+  void push_cliprect(geom::irect const& rect) { push_cliprect_pixels(m_transform.to_pixels(rect)); }
   virtual void pop_cliprect() =0;
 
   void draw_surface(FramebufferSurface const& src, geom::irect const& srcrect, geom::ipoint const& pos)
   {
-    SurfaceBlit const blit{srcrect, m_scale.to_pixels(geom::irect(pos, srcrect.size()))};
+    SurfaceBlit const blit{srcrect, m_transform.to_pixels(geom::irect(pos, srcrect.size()))};
     draw_surface_blits(src, &blit, 1);
   }
 
   void draw_line(geom::ipoint const& a, geom::ipoint const& b, Color const& color)
   {
-    draw_line_pixels(m_scale.to_pixels(a), m_scale.to_pixels(b), color);
+    draw_line_pixels(m_transform.to_pixels(a), m_transform.to_pixels(b), color);
   }
 
   void draw_rect(geom::irect const& rect, Color const& color)
   {
-    draw_rect_pixels(m_scale.to_pixels(rect), color);
+    draw_rect_pixels(m_transform.to_pixels(rect), color);
   }
 
   void fill_rect(geom::irect const& rect, Color const& color)
   {
-    fill_rect_pixels(m_scale.to_pixels(rect), color);
+    fill_rect_pixels(m_transform.to_pixels(rect), color);
   }
 
   /** Backends always operate in pixels. Glyphs can be rasterized at native resolution. */
@@ -92,6 +100,7 @@ public:
 
 private:
   UIScale m_scale;
+  PixelTransform m_transform;
 };
 
 } // namespace pingus

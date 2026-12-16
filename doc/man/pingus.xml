@@ -359,16 +359,21 @@
     <refsect2>
       <title>Gameplay</title>
       <para>
-        All gameplay related keyboard shortcuts are configurable via a
-        controller config file, see <option>--controller</option>
+        The default gameplay bindings are listed in the
+        controller config file. See <option>--controller</option>
         and <filename>controller/default.scm</filename>.
       </para>
       <variablelist>
         <varlistentry>
-          <term><keycombo><keycap>W</keycap></keycombo></term>
-          <term><keycombo><keycap>A</keycap></keycombo></term>
-          <term><keycombo><keycap>S</keycap></keycombo></term>
-          <term><keycombo><keycap>D</keycap></keycombo></term>
+          <term>Mouse wheel, Z, Shift+Z</term>
+          <listitem>
+            <para>In the game and editor, zoom around the pointer with the
+            wheel. Press Z for the original size or Shift+Z to fit the level.</para>
+          </listitem>
+        </varlistentry>
+
+        <varlistentry>
+          <term>Arrow keys</term>
           <listitem>
             <para>Scroll in the level</para>
           </listitem>
@@ -376,16 +381,16 @@
 
         <varlistentry>
           <term><keycombo><keycap>Space</keycap></keycombo></term>
+          <term><keycombo><keycap>F</keycap></keycombo></term>
           <listitem>
             <para>
-              Hold to ast-forward
+              Hold to fast-forward
             </para>
           </listitem>
         </varlistentry>
 
         <varlistentry>
           <term><keycombo><keycap>P</keycap></keycombo></term>
-          <term><keycombo><keycap>R</keycap></keycombo></term>
           <listitem>
             <para>
               Pause the game.
@@ -395,7 +400,6 @@
 
         <varlistentry>
           <term><keycombo><keycap>S</keycap></keycombo></term>
-          <term><keycombo><keycap>F</keycap></keycombo></term>
           <listitem>
             <para>
               Advance the game by a single frame.
@@ -404,7 +408,7 @@
         </varlistentry>
 
         <varlistentry>
-          <term><keycombo><keycap>Backspace</keycap></keycombo></term>
+          <term><keycombo><keycap>A</keycap></keycombo></term>
           <listitem>
             <para>
               Activate armageddon.

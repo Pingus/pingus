@@ -54,17 +54,7 @@ SmallMap::draw(DrawingContext& gc)
 
   World* const& world  = server->get_world();
 
-  Vector2i of = playfield->get_pos();
-
-  int const rwidth = playfield->get_viewport().width() * rect.width()  / world->get_width();
-  int const rheight = playfield->get_viewport().height() * rect.height() / world->get_height();
-  int const rleft = rect.left() + (of.x() * rect.width()  / world->get_width()) - rwidth/2;
-  int const rright = rect.top() + (of.y() * rect.height() / world->get_height()) - rheight/2;
-
-  Rect const view_rect(geom::ipoint(std::max(rleft, rect.left()),
-                                    std::max(rright, rect.top())),
-                       geom::isize(std::min(rwidth, rect.width()),
-                                   std::min(rheight, rect.height())));
+  Rect const view_rect = playfield->get_camera().minimap_view(rect);
 
   gc.draw(image->get_surface(), Vector2i(rect.left(), rect.top()));
   gc.draw_rect(view_rect, Color(0, 255, 0));

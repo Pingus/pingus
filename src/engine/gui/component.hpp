@@ -81,6 +81,8 @@ public:
       coordinates */
   virtual void on_pointer_move (int /* x */, int /* y */) {}
 
+  virtual void on_mouse_wheel(float /* x */, float /* y */) {}
+
   virtual void on_scroller_move (float /* x */, float /* y */) {}
 
   /** Emitted whenever a keyboard character is pressed.  Only certain

@@ -5,9 +5,8 @@
 #define HEADER_PINGUS_ENGINE_DISPLAY_UI_SCALE_HPP
 
 #include <algorithm>
-#include <cmath>
 
-#include <geom/rect.hpp>
+#include "engine/display/pixel_transform.hpp"
 
 namespace pingus {
 
@@ -45,28 +44,21 @@ public:
             (pixels.height() * 100 + m_percent - 1) / m_percent};
   }
 
-  int pixels(float value) const { return static_cast<int>(std::round(value * factor())); }
+  int pixels(float value) const { return PixelTransform(factor()).pixels(value); }
 
   geom::ipoint to_logical(geom::ipoint const& p) const
   {
-    // Invert the rounded edges. A pixel whose center lands exactly
-    // on a positive boundary belongs to the preceding unit.
-    auto unit = [this](int pixel) {
-      return static_cast<int>(std::ceil((static_cast<float>(pixel) + 0.5f) / factor())) - 1;
-    };
-    return {unit(p.x()), unit(p.y())};
+    return PixelTransform(factor()).to_logical(p);
   }
 
   geom::ipoint to_pixels(geom::ipoint const& p) const
   {
-    return {pixels(static_cast<float>(p.x())), pixels(static_cast<float>(p.y()))};
+    return PixelTransform(factor()).to_pixels(p);
   }
 
   geom::irect to_pixels(geom::irect const& rect) const
   {
-    // Round shared edges identically, including at fractional scales.
-    if (m_percent == minimum) return rect;
-    return {to_pixels(rect.topleft()), to_pixels(rect.bottomright())};
+    return PixelTransform(factor()).to_pixels(rect);
   }
 
 private:

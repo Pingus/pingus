@@ -38,3 +38,12 @@ Final step is updating old resource path names into new ones:
 
 
 # EOF #
+Camera screenshot comparisons
+-----------------------------
+
+Run `tools/test-zoom.sh /path/to/pingus opengl` from the repository root.
+Use the same command with a GLES2 build, or pass `sdl` for the fallback.
+The script uses Xvfb, xauth, Bash, xdotool, ImageMagick 7 and GNU coreutils.
+It compares the level and fixed controls before and after wheel zoom,
+reset and fit in play and edit modes at 100% and 200% UI scale. Each run
+uses an isolated profile and compares pixels within the same renderer.

@@ -23,11 +23,9 @@
 
 #include "editor/selection.hpp"
 #include "editor/editor_level.hpp"
-#include "engine/display/graphic_context_state.hpp"
+#include "engine/display/camera2d.hpp"
+#include "engine/display/scene_context.hpp"
 #include "engine/gui/rect_component.hpp"
-
-class DrawingContext;
-class SceneContext;
 
 namespace pingus::editor {
 
@@ -41,8 +39,10 @@ class ContextMenu;
 class Viewport : public gui::RectComponent
 {
 private:
-  GraphicContextState state;
-  std::unique_ptr<DrawingContext> drawing_context;
+  void update_pointer();
+
+  Camera2D camera;
+  SceneContext scene;
 
   /** The EditorScreen to which this viewport belongs */
   EditorScreen* editor;
@@ -99,11 +99,13 @@ public:
 
   /** Refresh the list of objects (do when loading or creating a new level) */
   void refresh();
+  void fit_level() { camera.fit(); }
 
   /** Turns the "snap-to-grid" option on or off */
   void set_snap_to(bool s) { snap_to = s; }
 
-  Vector2i get_scroll_pos() const;
+  Camera2D const& get_camera() const { return camera; }
+  void pan(geom::ioffset delta) { camera.pan(delta); }
   void     set_scroll_pos(Vector2i const& pos);
 
   /// Mouse actions
@@ -140,7 +142,8 @@ public:
 
   void move_objects(Vector2i const& offset);
 
-  Vector2i screen2world(int x, int y) const;
+  void on_mouse_wheel(float x, float y) override;
+  Vector2i pointer_world_pos() const;
 
   void update_layout() override;
 

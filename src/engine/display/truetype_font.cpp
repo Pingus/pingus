@@ -127,9 +127,11 @@ TrueTypeFont::get_blit(Framebuffer& fb, uint32_t codepoint,
   int const border = m_outline && glyph.x1 > glyph.x0 ? m_raster_scale.pixels(1) : 0;
   blit.srcrect = geom::irect(glyph.x0 - border, glyph.y0 - border,
                              glyph.x1 + border, glyph.y1 + border);
-  auto const pos = pen + geom::ioffset(static_cast<int>(glyph.xoff) - border,
-                                      static_cast<int>(glyph.yoff) - border);
-  blit.dstrect = geom::irect(pos, blit.srcrect.size());
+  geom::ipoint const pos(static_cast<int>(glyph.xoff) - border,
+                         static_cast<int>(glyph.yoff) - border);
+  // Keep the native UI atlas cached when a camera zooms world text.
+  PixelTransform const transform(fb.transform().factor() / m_raster_scale.factor(), pen);
+  blit.dstrect = transform.to_pixels(geom::irect(pos, blit.srcrect.size()));
   return it->second.texture;
 }
 

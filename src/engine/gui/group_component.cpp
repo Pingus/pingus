@@ -195,6 +195,16 @@ GroupComponent::on_text_input(pingus::input::TextInputEvent const& ev)
 }
 
 void
+GroupComponent::on_mouse_wheel(float x, float y)
+{
+  if (grabbed_comp)
+    grabbed_comp->on_mouse_wheel(x, y);
+  else if (!primary_pressed_comp && !secondary_pressed_comp &&
+           mouse_over_comp && mouse_over_comp->is_visible())
+    mouse_over_comp->on_mouse_wheel(x, y);
+}
+
+void
 GroupComponent::on_pointer_move(int x, int y)
 {
   Vector2i mouse_pos = drawing_context.screen_to_world(Vector2i(x, y));

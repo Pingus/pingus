@@ -231,6 +231,22 @@ TEST_F(WorldTest, scaled_ui_keeps_native_viewport_and_drag_precision)
   gui.update(input::makePointerEvent(STANDARD_POINTER, 1201, 400));
   gui.update(0.01f);
   EXPECT_EQ(view->get_pos().x(), 959);
+  gui.on_mouse_wheel(0, 3);
+  EXPECT_EQ(view->get_camera().zoom(), 1);
+  gui.update(input::makeButtonEvent(SECONDARY_BUTTON, input::BUTTON_RELEASED));
+  auto const picked = view->get_camera().world_at({1201, 400});
+  gui.on_mouse_wheel(0, 3);
+  EXPECT_EQ(view->get_camera().zoom(), 2);
+  EXPECT_EQ(view->get_camera().world_at({1201, 400}), picked);
+  // An odd pixel anchor leaves half a world unit visible on each side.
+  EXPECT_EQ(view->get_camera().visible().size(), Size(801, 600));
+  auto const center = view->get_pos();
+  gui.update(input::makeButtonEvent(SECONDARY_BUTTON, input::BUTTON_PRESSED));
+  gui.update(input::makePointerEvent(STANDARD_POINTER, 1211, 406));
+  gui.update(0.01f);
+  EXPECT_EQ(view->get_pos(), center - geom::ioffset(5, 3));
+  gui.update(input::makeButtonEvent(SECONDARY_BUTTON, input::BUTTON_RELEASED));
+  EXPECT_EQ(Display::get_ui_scale().percent(), 200);
   globals::drag_drop_scrolling = old_drag;
 
   Display::resize(Size(1024, 768));

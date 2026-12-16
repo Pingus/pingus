@@ -96,13 +96,23 @@ or pass `-R WIDTHxHEIGHT` to request an exclusive mode. The window size
 (`-g WIDTHxHEIGHT`, initially 1024×768) is independent.
 
 
+Level zoom
+----------
+
+Roll the mouse wheel over the level to zoom in or out around the pointer.
+Press **Z** for the original size or **Shift+Z** to fit the whole level.
+The editor opens levels fitted to its canvas. Click the canvas to give it
+keyboard focus after editing a text field. The minimap shows the visible
+area at every zoom level.
+
+
 Interface size
 --------------
 
 Choose **Options → UI Scale** to enlarge the menus, editor and in-game
 controls. Try **200%** on a 4K display. Changes take effect immediately
-and are saved when you close Options. The level stays at its original
-zoom, so you can still see the same area.
+and are saved when you close Options. The game keeps your level zoom
+when you change the interface size.
 
 You can also start Pingus with `pingus --ui-scale 200`. The default is
 100%, with steps of 25% up to 300%. Pingus temporarily limits the scale

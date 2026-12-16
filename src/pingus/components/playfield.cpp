@@ -29,39 +29,8 @@
 
 namespace pingus {
 
-namespace {
-
-// The level and the selection rectangle share a native-pixel viewport.
-// Keep the surrounding UI clip stack (including screen transitions) intact.
-class PlayfieldDrawingRequest final : public DrawingRequest
-{
-public:
-  explicit PlayfieldDrawingRequest(SceneContext& scene) :
-    DrawingRequest(Vector2i(0, 0), -10000), m_scene(scene)
-  {}
-
-  void render(Framebuffer& fb, Rect const&) override
-  {
-    struct RestoreScale
-    {
-      Framebuffer& target;
-      UIScale scale;
-      ~RestoreScale() { target.set_scale(scale); }
-    } restore{fb, fb.scale()};
-
-    fb.set_scale(UIScale());
-    m_scene.render(fb, Rect(fb.get_size()));
-  }
-
-private:
-  SceneContext& m_scene;
-};
-
-} // namespace
-
 Playfield::Playfield(Server* server_, GameSession* session_, gui::GUIManager const& gui_manager_) :
   gui_manager(gui_manager_),
-  viewport(),
   server(server_),
   session(session_),
   current_pingu(nullptr),
@@ -70,21 +39,15 @@ Playfield::Playfield(Server* server_, GameSession* session_, gui::GUIManager con
   mouse_pos_valid(false),
   scroll_speed(),
   scroll_center(),
-  scene_context(new SceneContext(viewport)),
-  state(0, 0),
+  scene_context(new SceneContext(Rect())),
+  camera(),
   capture_rectangle(session),
-  clipping_rectangles(),
   mouse_pos(),
-  old_state_pos()
+  drag_origin()
 {
-  state.set_limit(Rect(geom::ipoint(0, 0),
-                       Size(server->get_world()->get_width(),
-                            server->get_world()->get_height())));
-
+  camera.set_level(Size(server->get_world()->get_width(), server->get_world()->get_height()));
   resize();
-
-  // FIXME: Temporary workaround till start-pos is integrated a bit more properly
-  state.set_pos(server->get_world()->get_start_pos(0));
+  camera.center_on(server->get_world()->get_start_pos(0));
 }
 
 Playfield::~Playfield()
@@ -94,30 +57,28 @@ Playfield::~Playfield()
 void
 Playfield::draw(DrawingContext& gc)
 {
-  scene_context->clear();
-
-  state.push(*scene_context);
+  camera.begin(*scene_context);
 
   capture_rectangle.set_pingu(current_pingu);
   capture_rectangle.draw(*scene_context);
 
   server->get_world()->draw(*scene_context);
 
-  state.pop(*scene_context);
-
-  if (viewport.size() != Display::get_pixel_size())
+  if (camera.viewport().size() != Display::get_pixel_size())
     gc.draw_fillrect(Rect(gc.get_rect().size()), Color(0, 0, 0), -10001);
-  gc.draw(new PlayfieldDrawingRequest(*scene_context));
+  camera.draw(gc, *scene_context, -10000);
 
   // Draw the scrolling band
   if (mouse_scrolling && !globals::drag_drop_scrolling && !primary_scroll_drag)
   {
     auto& overlay = scene_context->highlight();
-    overlay.draw_line(mouse_pos, scroll_center - geom::ioffset(0, 15), Color(0, 255, 0));
-    overlay.draw_line(mouse_pos, scroll_center + geom::ioffset(0, 15), Color(0, 0, 255));
-    overlay.draw_line(mouse_pos, scroll_center + geom::ioffset(15, 0), Color(0, 255, 255));
-    overlay.draw_line(mouse_pos, scroll_center - geom::ioffset(15, 0), Color(255, 255, 0));
-    overlay.draw_line(mouse_pos, scroll_center, Color(255, 0, 0));
+    auto const pointer = camera.world_at(mouse_pos);
+    auto const center = camera.world_at(scroll_center);
+    overlay.draw_line(pointer, center - geom::ioffset(0, 15), Color(0, 255, 0));
+    overlay.draw_line(pointer, center + geom::ioffset(0, 15), Color(0, 0, 255));
+    overlay.draw_line(pointer, center + geom::ioffset(15, 0), Color(0, 255, 255));
+    overlay.draw_line(pointer, center - geom::ioffset(15, 0), Color(255, 255, 0));
+    overlay.draw_line(pointer, center, Color(255, 0, 0));
   }
 }
 
@@ -149,7 +110,7 @@ Playfield::update(float delta)
   // FIXME: This should be delta dependant
   if (!mouse_scrolling)
   {
-    current_pingu = current_pingu_find(Vector2f(state.screen2world(mouse_pos)));
+    current_pingu = current_pingu_find(Vector2f(camera.world_at(mouse_pos)));
     capture_rectangle.set_pingu(current_pingu);
   }
   else
@@ -157,40 +118,51 @@ Playfield::update(float delta)
     // Primary empty-area drag always uses 1:1 drag-drop; RMB may use band style.
     if (globals::drag_drop_scrolling || primary_scroll_drag)
     {
-      state.set_pos(old_state_pos.as_vec() + (scroll_center.as_vec() - mouse_pos.as_vec()));
+      auto const target = drag_origin + (mouse_pos - scroll_center);
+      camera.pan(target - camera.pixel_at({0, 0}));
     }
     else
     {
-      state.set_pos(Vector2i(state.get_pos().x() - static_cast<int>(static_cast<float>(scroll_center.x() - mouse_pos.x()) * 0.2f),
-                             state.get_pos().y() - static_cast<int>(static_cast<float>(scroll_center.y() - mouse_pos.y()) * 0.2f)));
+      scroll((mouse_pos.x() - scroll_center.x()) / 5,
+             (mouse_pos.y() - scroll_center.y()) / 5);
     }
   }
 
   // mouse_pos defaults to (0,0); without a real move that forces continuous
   // scroll to the top-left under fullscreen auto-scroll (common on Android).
-  if (globals::auto_scrolling && mouse_pos_valid
+  if (globals::auto_scrolling && !mouse_scrolling && mouse_pos_valid
       && (Display::is_fullscreen() || Display::has_grab()))
   {
     scroll_speed = static_cast<int>(800 * delta);
 
-    if (mouse_pos.x() < 10)
-    {
-      state.set_pos(state.get_pos() - geom::ioffset(scroll_speed, 0));
-    }
-    else if (mouse_pos.x() > viewport.width() - 10)
-    {
-      state.set_pos(state.get_pos() + geom::ioffset(scroll_speed, 0));
-    }
+    auto const view = camera.viewport();
+    if (mouse_pos.x() < view.left() + 10)
+      scroll(-scroll_speed, 0);
+    else if (mouse_pos.x() > view.right() - 10)
+      scroll(scroll_speed, 0);
 
-    if (mouse_pos.y() < 10)
-    {
-      state.set_pos(state.get_pos() - geom::ioffset(0, scroll_speed));
-    }
-    else if (mouse_pos.y() > viewport.height() - 10)
-    {
-      state.set_pos(state.get_pos() + geom::ioffset(0, scroll_speed));
-    }
+    if (mouse_pos.y() < view.top() + 10)
+      scroll(0, -scroll_speed);
+    else if (mouse_pos.y() > view.bottom() - 10)
+      scroll(0, scroll_speed);
   }
+}
+
+void
+Playfield::on_mouse_wheel(float, float y)
+{
+  if (!mouse_scrolling)
+    camera.zoom_at(pointer_position(), y);
+}
+
+void
+Playfield::reset_zoom(bool fit)
+{
+  if (mouse_scrolling) return;
+  if (fit)
+    camera.fit();
+  else
+    camera.reset_zoom();
 }
 
 void
@@ -201,7 +173,7 @@ Playfield::on_key_pressed(pingus::input::KeyboardEvent const& ev)
     bool spawn = ev.keysym.sym == SDLK_L || ev.keysym.sym == SDLK_R;
     if (spawn)
     {
-      Vector2i n = state.screen2world(mouse_pos);
+      Vector2i n = camera.world_at(mouse_pos);
       Vector2f p(static_cast<float>(n.x()), static_cast<float>(n.y()));
       Pingu* pingu = server->get_world()->get_pingus()->create_pingu(p, 0);
       if (pingu)
@@ -221,7 +193,7 @@ Playfield::on_primary_button_press(int, int)
 
   if (session)
   {
-    current_pingu = current_pingu_find(Vector2f(state.screen2world(pointer)));
+    current_pingu = current_pingu_find(Vector2f(camera.world_at(pointer)));
 
     if (current_pingu)
     {
@@ -234,7 +206,7 @@ Playfield::on_primary_button_press(int, int)
       mouse_scrolling = true;
       primary_scroll_drag = true;
       scroll_center = pointer;
-      old_state_pos = state.get_pos();
+      drag_origin = camera.pixel_at({0, 0});
       mouse_pos = pointer;
       mouse_pos_valid = true;
     }
@@ -260,7 +232,7 @@ Playfield::on_secondary_button_press(int, int)
   primary_scroll_drag = false;
   scroll_center = pointer_position();
 
-  old_state_pos = state.get_pos();
+  drag_origin = camera.pixel_at({0, 0});
   mouse_pos = scroll_center;
   mouse_pos_valid = true;
 }
@@ -284,7 +256,7 @@ Playfield::on_pointer_move(int, int)
     if (keystate[SDL_SCANCODE_DELETE])
     {
       CollisionMask mask("other/bash_radius_gfx");
-      Vector2i p = state.screen2world(mouse_pos);
+      Vector2i p = camera.world_at(mouse_pos);
       server->get_world()->remove(mask,
                                   p.x() - mask.get_width()/2,
                                   p.y() - mask.get_height()/2);
@@ -292,7 +264,7 @@ Playfield::on_pointer_move(int, int)
     else if (keystate[SDL_SCANCODE_INSERT])
     {
       CollisionMask mask("other/bash_radius_gfx");
-      Vector2i p = state.screen2world(mouse_pos);
+      Vector2i p = camera.world_at(mouse_pos);
       server->get_world()->put(mask,
                                p.x() - mask.get_width()/2,
                                p.y() - mask.get_height()/2,
@@ -301,7 +273,7 @@ Playfield::on_pointer_move(int, int)
     else if (keystate[SDL_SCANCODE_HOME])
     {
       CollisionMask mask("other/bash_radius_gfx");
-      Vector2i p = state.screen2world(mouse_pos);
+      Vector2i p = camera.world_at(mouse_pos);
       server->get_world()->put(mask,
                                p.x() - mask.get_width()/2,
                                p.y() - mask.get_height()/2,
@@ -313,46 +285,37 @@ Playfield::on_pointer_move(int, int)
 Vector2i
 Playfield::get_pos() const
 {
-  return Vector2i(state.get_pos().x(),
-                  state.get_pos().y());
+  return camera.center();
 }
 
 void
 Playfield::set_viewpoint(int x, int y)
 {
-  state.set_pos(Vector2i(x, y));
+  camera.center_on({x, y});
 }
 
 void
 Playfield::scroll (int x, int y)
 {
-  state.set_pos(state.get_pos() + geom::ioffset(x, y));
+  camera.pan(geom::ioffset(-x, -y));
 }
 
 bool
 Playfield::is_at(int, int)
 {
-  return geom::contains(viewport, gui_manager.get_pointer_pixels());
+  return geom::contains(camera.viewport(), pointer_position());
 }
 
 Vector2i
 Playfield::pointer_position() const
 {
-  return gui_manager.get_pointer_pixels() - geom::ioffset(viewport.topleft().as_vec());
+  return gui_manager.get_pointer_pixels();
 }
 
 void
 Playfield::resize()
 {
-  Size const pixels = Display::get_pixel_size();
-  int const width = std::min(pixels.width(), server->get_world()->get_width());
-  int const height = std::min(pixels.height(), server->get_world()->get_height());
-  viewport = Rect(Vector2i((pixels.width() - width)/2, (pixels.height() - height)/2),
-                  Size(width, height));
-  auto const center = state.get_pos();
-  state.set_size(width, height);
-  state.set_pos(center);
-  scene_context->set_rect(viewport);
+  camera.resize(Rect(Display::get_pixel_size()));
 }
 
 } // namespace pingus

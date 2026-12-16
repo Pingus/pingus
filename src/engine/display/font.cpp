@@ -148,11 +148,11 @@ public:
         blit.srcrect = bitmap->rect;
         auto const pos = baseline + geom::ioffset(static_cast<int>(std::round(dx)), 0)
                                   + geom::ioffset(bitmap->offset.as_vec());
-        blit.dstrect = fb.scale().to_pixels(geom::irect(pos, blit.srcrect.size()));
+        blit.dstrect = fb.transform().to_pixels(geom::irect(pos, blit.srcrect.size()));
       }
       else
       {
-        auto const pen = fb.scale().to_pixels(baseline) + geom::ioffset(fb.scale().pixels(dx), 0);
+        auto const pen = fb.transform().to_pixels(baseline) + geom::ioffset(fb.transform().pixels(dx), 0);
         texture = &truetype->get_blit(fb, c, pen, blit);
       }
       if (blit.srcrect.is_empty()) return;

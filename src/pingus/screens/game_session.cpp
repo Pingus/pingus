@@ -203,6 +203,8 @@ GameSession::update_input(pingus::input::Event const& event)
       break;
 
     case pingus::input::KEYBOARD_EVENT_TYPE:
+      if (event.keyboard.state && event.keyboard.keysym.sym == SDLK_Z)
+        playfield->reset_zoom((event.keyboard.keysym.mod & SDL_KMOD_SHIFT) != 0);
       break;
 
     case pingus::input::TEXT_INPUT_EVENT_TYPE:

@@ -19,7 +19,8 @@
 
 #include <memory>
 
-#include "engine/display/graphic_context_state.hpp"
+#include "engine/display/camera2d.hpp"
+#include "engine/display/scene_context.hpp"
 #include "engine/gui/component.hpp"
 #include "math/rect.hpp"
 #include "pingus/capture_rectangle.hpp"
@@ -39,7 +40,6 @@ class Playfield : public gui::Component
 {
 private:
   gui::GUIManager const& gui_manager;
-  Rect viewport;
   Server* server;
   GameSession* session;
 
@@ -54,13 +54,11 @@ private:
   Vector2i scroll_center;
 
   std::unique_ptr<SceneContext> scene_context;
-  GraphicContextState state;
+  Camera2D camera;
   CaptureRectangle capture_rectangle;
 
-  std::vector<Rect> clipping_rectangles;
-
   Vector2i mouse_pos;
-  Vector2i old_state_pos;
+  Vector2i drag_origin;
 
 public:
   Playfield(Server*, GameSession*, gui::GUIManager const& gui_manager);
@@ -83,6 +81,7 @@ public:
   void on_secondary_button_press (int x, int y) override;
   void on_secondary_button_release (int x, int y) override;
   void on_pointer_move (int x, int y) override;
+  void on_mouse_wheel(float x, float y) override;
   void on_key_pressed(pingus::input::KeyboardEvent const& ev) override;
 
   void enable_scroll_mode();
@@ -91,7 +90,9 @@ public:
 
   bool is_at(int x, int y) override;
   void resize();
-  Rect get_viewport() const { return viewport; }
+  Rect get_viewport() const { return camera.viewport(); }
+  Camera2D const& get_camera() const { return camera; }
+  void reset_zoom(bool fit);
 
 private:
   Vector2i pointer_position() const;

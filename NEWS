@@ -1,5 +1,8 @@
 Pingus 0.8.0 (unreleased)
 =========================
+* Zoom into a level with the mouse wheel during play and in the editor.
+  Press Z to reset zoom or Shift+Z to fit the level. The editor opens
+  levels fitted to the canvas.
 * F11 and Alt+Enter now toggle fullscreen with both graphics backends.
   Desktop fullscreen preserves the monitor mode. Choose a resolution
   explicitly to request an exclusive mode.
