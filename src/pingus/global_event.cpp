@@ -129,8 +129,8 @@ GlobalEvent::on_button_press(SDL_KeyboardEvent const& event)
     case SDLK_M:
       if (event.mod & SDL_KMOD_CTRL)
       {
-        log_info("Developer Mode: {}", globals::developer_mode);
         globals::developer_mode = !globals::developer_mode;
+        log_info("Developer Mode: {}", globals::developer_mode);
       }
       break;
 

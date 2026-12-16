@@ -51,6 +51,7 @@ private:
 
   Playback playback;
   bool single_step;
+  bool developer_mode;
 
 public:
   GameSession(PingusLevel const& arg_plf, bool arg_show_result_screen);
@@ -98,6 +99,7 @@ public:
   void resize(Size const&) override;
 
 private:
+  void sync_recording();
   void seek(int ticks);
   void process_scroll_event (pingus::input::ScrollEvent const&);
   void process_axis_event (pingus::input::AxisEvent const&);

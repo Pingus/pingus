@@ -41,7 +41,7 @@
 namespace pingus {
 
 GameSession::GameSession(PingusLevel const& arg_plf, bool arg_show_result_screen) :
-  GameSession(std::make_unique<Server>(arg_plf, true), arg_show_result_screen)
+  GameSession(std::make_unique<Server>(arg_plf, !globals::developer_mode), arg_show_result_screen)
 {}
 
 GameSession::GameSession(std::unique_ptr<Server> simulation, bool show_result) :
@@ -55,12 +55,11 @@ GameSession::GameSession(std::unique_ptr<Server> simulation, bool show_result) :
   forward_button(),
   pause_button(),
   playback(),
-  single_step(false)
+  single_step(false),
+  developer_mode(globals::developer_mode)
 {
   log_debug("GameSession");
-  // Developer tools can directly paint terrain and spawn Pingus outside
-  // the input stream. Such changes cannot be replayed between snapshots.
-  if (!globals::developer_mode) server->enable_history();
+  if (!developer_mode) server->enable_history();
 
   playfield = gui_manager->create<Playfield>(get_server(), this, *gui_manager);
 
@@ -165,8 +164,22 @@ GameSession::update_server(float delta)
 }
 
 void
+GameSession::sync_recording()
+{
+  // Ctrl+M can change modes while paused. Stop before a tool paints
+  // terrain or spawns a Pingu outside the recorded input stream.
+  if (developer_mode == globals::developer_mode) return;
+  developer_mode = globals::developer_mode;
+  if (developer_mode)
+    server->stop_recording();
+  else
+    server->enable_history();
+}
+
+void
 GameSession::update(float delta)
 {
+  sync_recording();
   update_server(delta);
   GUIScreen::update(delta);
 }
@@ -174,6 +187,7 @@ GameSession::update(float delta)
 void
 GameSession::update_input(pingus::input::Event const& event)
 {
+  sync_recording();
   GUIScreen::update_input(event);
 
   //log_info("Events: " << event.get_type ());

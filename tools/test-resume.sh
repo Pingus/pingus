@@ -96,12 +96,29 @@ close_window
 grep -q 'Rewound to tick ' "$profile/run.log"
 cmp "$profile/original" "$profile/resume.dat"
 
+# Developer edits cannot be replayed. Toggling back starts a new
+# history at the current tick, even when the game is paused.
 launch
+xdotool key ctrl+m
+sleep .3
 xdotool key s
 sleep .5
+xdotool key shift+BackSpace
+sleep .3
+if grep -q 'Rewound to tick ' "$profile/run.log"; then
+  echo 'Rewind was available during developer mode' >&2
+  exit 1
+fi
+xdotool key ctrl+m
+sleep .3
+xdotool key s
+sleep .5
+xdotool key BackSpace
+sleep .5
 close_window
+test "$(grep -c 'Rewound to tick ' "$profile/run.log")" = 1
 if cmp -s "$profile/original" "$profile/resume.dat"; then
-  echo 'Single step failed to advance the restored game' >&2
+  echo 'Rewind crossed the developer mode boundary' >&2
   exit 1
 fi
 

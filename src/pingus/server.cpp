@@ -94,8 +94,18 @@ Server::Server(PingusLevel const& arg_plf, bool record_demo) :
 
 Server::~Server()
 {
-  if (demostream) // FIXME: Any better place to put this?
+  stop_recording();
+}
+
+void
+Server::stop_recording()
+{
+  history.reset();
+  if (demostream)
+  {
     (*demostream) << "(end (time " << get_time() << "))" << std::endl;
+    demostream.reset();
+  }
 }
 
 World*

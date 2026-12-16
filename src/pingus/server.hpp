@@ -54,6 +54,8 @@ public:
   /** Interactive play only. A successful seek transfers the history to
       the returned simulation and ends the original demo recording. */
   void enable_history();
+  /** End the demo and discard history before unrecorded world edits. */
+  void stop_recording();
   std::unique_ptr<Server> undo();
   std::unique_ptr<Server> rewind(int ticks);
 

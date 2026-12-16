@@ -173,8 +173,9 @@ The game clock and personal records always use 50 ticks per second.
 History starts when you enter or resume a level and lasts up to about a
 minute at normal speed. Large terrain changes can shorten it. History
 is disabled in developer mode because its terrain edits and Pingu spawns
-are outside the recorded controls. Automatic demo recording ends on
-the first rewind or close. A resumed or rewound session can still save
+are outside the recorded controls. Switching back with Ctrl+M starts a
+fresh history. Automatic demo recording ends on the first rewind, close
+or switch to developer mode. A resumed or rewound session can still save
 progress and personal records.
 
 
