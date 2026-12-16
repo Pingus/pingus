@@ -1,0 +1,119 @@
+# Pingus development roadmap
+
+These milestones describe a proposed order of work. The [port and build
+checklist](../TODO.md) tracks platform details. Issue links identify reports
+to check against the current tree. Many predate SDL3 and the
+[existing ECS](ecs.md).
+
+## 1. Protect player and editor data
+
+- [ ] Separate configuration, durable user data, session state and disposable
+  cache on XDG desktops. Preserve 0.8 profiles and portable `--userdir`
+  installations. Clearing the cache must never lose a level or progress.
+  [#175](https://github.com/Pingus/pingus/issues/175)
+- [ ] Replace files atomically, report write and close failures, and retain
+  the original on failure. Exercise both Windows and POSIX paths.
+- [ ] Confirm replacements in Save As, keep the old filename on failure and
+  let the author retry. Add recovery copies for unsaved edits separately.
+  [#72](https://github.com/Pingus/pingus/issues/72),
+  [#168](https://github.com/Pingus/pingus/issues/168)
+- [ ] Report missing prefabs and invalid level references without leaving
+  the editor or losing the current document.
+  [#104](https://github.com/Pingus/pingus/issues/104)
+
+## 2. Graphics and camera
+
+- Separate SDL3 window management, input and lifecycle from rendering.
+  Test live fullscreen toggling, desktop mode restoration, resizing and
+  Alt-Tab before changing the default backend.
+  [#106](https://github.com/Pingus/pingus/issues/106),
+  [#215](https://github.com/Pingus/pingus/issues/215)
+- Keep GL resources and shader details behind the engine's drawing API.
+  Support batched sprites, transforms, clipping and offscreen composition.
+  Verify GL 3.3 Core and GLES2 across Linux, Windows, Android, WASM and
+  R36S before retiring SDL_Renderer. Keep headless rendering available.
+- Share a 2D camera between playfield and editor. Anchor wheel zoom at the
+  pointer, support reset and fit, and keep HUD scaling independent. Check
+  picking, dragging, camera limits and minimap alignment at different
+  zoom levels and UI scales. Add screenshot comparisons.
+  [#208](https://github.com/Pingus/pingus/issues/208)
+
+## 3. Screens and input
+
+Separate the frame loop, screen stack and transition effects. Advance
+transitions once per frame, including on the web. Define who receives
+input and which simulations advance during a transition or pause overlay.
+Try crossfades and a chalkboard wipe. Test translated text, keyboard focus
+in editor fields, and idle CPU usage.
+[#52](https://github.com/Pingus/pingus/issues/52),
+[#82](https://github.com/Pingus/pingus/issues/82),
+[#109](https://github.com/Pingus/pingus/issues/109),
+[#143](https://github.com/Pingus/pingus/issues/143)
+
+## 4. Gameplay and regression levels
+
+- Record winning demos and run them with `pingus-headless` in CI. Start
+  with the tutorials and disputed Halloween levels. Verify required rescue
+  counts separately from claims that every Pingu can be saved.
+  [#114](https://github.com/Pingus/pingus/issues/114),
+  [#164](https://github.com/Pingus/pingus/issues/164)
+- Reproduce blocker tunneling, miner mask discrepancies and jumper
+  reversals in small levels before changing the physics.
+  [#28](https://github.com/Pingus/pingus/issues/28),
+  [#118](https://github.com/Pingus/pingus/issues/118),
+  [#123](https://github.com/Pingus/pingus/issues/123)
+- Track fastest win and most rescued independently. Replaying a level
+  should never erase a better record.
+  [#190](https://github.com/Pingus/pingus/issues/190)
+
+## 5. Resume, undo and rewind
+
+Build on ECS components and fixed simulation ticks. Make action-specific
+state serializable. Version snapshots and include level identity and
+checksum, RNG state, modified terrain, entities, goals, timers and action
+inventory. Restore camera, zoom and selection and resume paused.
+
+Test by saving mid-level, advancing 500 ticks, then reloading and replaying
+the same input. Compare gameplay and terrain hashes against uninterrupted
+play. Cover app suspension and interrupted saves. Reuse snapshots in a
+bounded history with timestamped inputs for undo, rewind and time controls.
+[#99](https://github.com/Pingus/pingus/issues/99)
+
+## 6. Community levels over Nostr
+
+Support independent [NIP-29 groups](https://github.com/nostr-protocol/nips/blob/master/29.md).
+A relay enforces each group's rules. Identify a source by relay and group ID,
+allow multiple sources and handle migrations and forks explicitly. No
+Pingus-operated service should be required.
+
+1. Evaluate sharing Xanatoo's relay client, event signing and verification,
+   NIP-11 relay identity checks and group discovery as an optional library.
+   Keep networking asynchronous. Start with account-free browsing of public
+   groups, local previews and offline play of installed levels.
+2. Validate content before loading. Bound compressed and expanded sizes,
+   object counts and dimensions. Allow only bundled resources at first.
+   Reject unsafe paths, missing assets and incompatible versions. Generate
+   thumbnails locally. Keep installed levels separate from disposable cache.
+3. Prototype editor publishing to one chosen group. Check relay limits and
+   accepted kinds before settling on a versioned signed event containing
+   compressed level data, title, author key, license, difficulty, tags,
+   checksum, asset version and optional prior revision. Include the group
+   `h` tag and handle relay authentication, membership, timeline references
+   and rejection. Test against two independent relays.
+4. Consider curated lists, ratings, comments and optional solution demos
+   after the publish, discover, install and play cycle works offline after
+   download.
+
+## 7. Release and experiments
+
+Verify distro CMake instructions, AppStream metadata, Windows distribution
+and device builds. Review the Ubuntu Touch contribution. Recheck old
+tracker reports against current binaries before closing them and tag a
+tested release.
+[#197](https://github.com/Pingus/pingus/issues/197),
+[#198](https://github.com/Pingus/pingus/issues/198),
+[#210](https://github.com/Pingus/pingus/issues/210),
+[#216](https://github.com/Pingus/pingus/issues/216)
+
+Later experiments include lighting and particles, custom community asset
+packages and an OpenXR tabletop view that uses the same 2D simulation.

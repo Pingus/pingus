@@ -1,5 +1,8 @@
 # TODO — Pingus ports, flake, and external/ work
 
+See the [development roadmap](doc/roadmap.md) for gameplay, storage,
+rendering and community milestones.
+
 Living checklist for the current development push (git subtrees, Nix flake
 cleanup, experimental WASM / Android / R36S). Update this file when items
 land or scope changes.
