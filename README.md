@@ -85,7 +85,15 @@ skips existing destination directories and ignores the old cache.
 Use `--userdir DIR` to keep everything under one directory instead,
 including `DIR/cache/`. This bypasses XDG lookup and import.
 
-In the editor, **Save As** asks before replacing a level or prefab.
+Level editor
+------------
+
+Toolbar buttons stay pressed while their windows are open. Click a
+pressed button to close its window. The object selector starts on
+**Entrance** and keeps the selected category highlighted. Click outside
+**Help** or press **Escape** to dismiss it.
+
+**Save As** asks before replacing a level or prefab.
 Press **Escape** to cancel the replacement and return to the file dialog.
 If opening or saving fails, dismiss the error to retry. **Save** keeps
 using the last successfully opened or saved file.

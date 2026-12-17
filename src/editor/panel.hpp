@@ -18,42 +18,30 @@
 #ifndef HEADER_PINGUS_EDITOR_PANEL_HPP
 #define HEADER_PINGUS_EDITOR_PANEL_HPP
 
-#include "engine/display/sprite.hpp"
-#include "engine/gui/component.hpp"
+#include <functional>
+#include <string>
+
 #include "engine/gui/group_component.hpp"
 
 namespace pingus::editor {
 
-class EditorScreen;
-
 class Panel : public gui::GroupComponent
 {
-private:
-  EditorScreen* editor;
-  Sprite logo;
-  Vector2i pos;
-
-  typedef void (EditorScreen::*Callback)();
-  Callback callback;
-
 public:
-  Panel(EditorScreen* e, Rect const& rect_);
-  ~Panel() override;
+  explicit Panel(Rect const& rect);
 
   void draw_background(DrawingContext& gc) override;
-  void update(float delta) override;
 
-  void add_button(std::string const& image, std::string const& tooltip = "", Callback callback = nullptr);
-  void add_toggle_button(std::string const& image);
+  gui::Component* add_button(std::string const& image, std::string const& tooltip,
+                             std::function<void()> on_click, std::function<bool()> is_active = {});
+  gui::Component* add_toggle_button(std::string const& image, std::string const& tooltip,
+                                    gui::Component& target, std::function<void()> on_change = {});
   void add_separator();
 
 private:
-  Panel (Panel const&);
-  Panel& operator= (Panel const&);
+  Vector2i pos{2, 2};
 };
 
 } // namespace pingus::editor
 
 #endif
-
-/* EOF */

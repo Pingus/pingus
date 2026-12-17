@@ -16,114 +16,19 @@
 
 #include "editor/object_selector.hpp"
 
-#include <functional>
-
-#include "util/signal.hpp"
-
 #include "editor/generic_level_obj.hpp"
 #include "editor/gui_style.hpp"
+#include "editor/icon_button.hpp"
 #include "editor/level_obj.hpp"
 #include "editor/group_level_obj.hpp"
 #include "editor/object_selector_set.hpp"
 #include "editor/object_selector_list_objects.hpp"
-#include "pingus/fonts.hpp"
 #include "pingus/gettext.h"
 #include "pingus/globals.hpp"
 #include "pingus/resource.hpp"
 #include "util/system.hpp"
 
 namespace pingus::editor {
-
-class ObjectSelectorButton : public gui::RectComponent
-{
-private:
-  ObjectSelectorList* object_list;
-
-  Sprite button_raised;
-  Sprite button_pressed;
-  Sprite sprite;
-  bool   mouse_over;
-  bool   mouse_down;
-  std::string tooltip;
-
-public:
-  Signal<void()> on_click;
-
-public:
-  ObjectSelectorButton(ObjectSelectorList* object_list_,
-                       Vector2i const& pos_, std::string const& sprite_, std::string const& tooltip_) :
-    RectComponent(Rect(pos_, Size(30, 30))),
-    object_list(object_list_),
-    button_raised(Sprite("core/editor/obj_button-raised")),
-    button_pressed(Sprite("core/editor/obj_button-pressed")),
-    sprite(Sprite(sprite_)),
-    mouse_over(false),
-    mouse_down(false),
-    tooltip(tooltip_),
-    on_click()
-  {
-  }
-
-  void draw(DrawingContext& gc) override
-  {
-    if (mouse_down)
-      gc.draw(button_pressed, Vector2i(rect.left(), rect.top()));
-    else if (mouse_over)
-      gc.draw(button_raised, Vector2i(rect.left(), rect.top()));
-
-    gc.draw(sprite, Vector2i(rect.left() + 3, rect.top() + 3));
-
-    if (mouse_over)
-    {
-      int t_w = static_cast<int>(pingus::fonts::editor.get_width(tooltip));
-      Rect t_r(rect.left() + 17 - t_w/2 - 4, rect.top() + 38 - 2,
-               rect.left() + 17 + t_w/2 + 4, rect.top() + 38 + pingus::fonts::editor.get_height() + 4);
-      gc.draw_fillrect(t_r, Color(255, 255, 200), 1000.0f);
-      gc.draw_rect(t_r, Color(0,0,0), 1000.0f);
-      gc.print_center(pingus::fonts::editor, Vector2i(rect.left() + 17, rect.top() + 38), tooltip, 1000.0f);
-    }
-  }
-
-  /** Emmitted when pointer enters the region of the component */
-  void on_pointer_enter() override
-  {
-    mouse_over = true;
-  }
-
-  /** Emmitted when pointer leaves the region of the component */
-  void on_pointer_leave() override
-  {
-    mouse_over = false;
-  }
-
-  void cancel_drag() override { mouse_down = false; }
-  void on_primary_button_press (int /* x */, int /* y */) override
-  {
-    mouse_down = true;
-  }
-
-  void on_primary_button_release (int /* x */, int /* y */) override
-  {
-    mouse_down = false;
-    if (mouse_over)
-      on_click();
-  }
-
-  void update (float /* delta */) override
-  {
-    sprite.update();
-  }
-
-  int get_width() const {
-    return 30;
-  }
-
-  void update_layout() override {}
-
-private:
-  ObjectSelectorButton(ObjectSelectorButton const&);
-  ObjectSelectorButton & operator=(ObjectSelectorButton const&);
-};
 
 ObjectSelector::ObjectSelector(EditorScreen* editor_, Rect const& rect_) :
   GroupComponent(rect_, false),
@@ -178,6 +83,8 @@ ObjectSelector::ObjectSelector(EditorScreen* editor_, Rect const& rect_) :
   add_button("core/editor/obj_weather",  _("Weather"), weather_set.get());
   add_button("core/editor/obj_worldobj", _("Special Object"), worldobj_set.get());
   add_button("core/editor/obj_prefab",   _("Prefab Object"), prefab_set.get());
+
+  object_list->set_objects(entrance_set.get());
 }
 
 ObjectSelector::~ObjectSelector()
@@ -194,12 +101,10 @@ void
 ObjectSelector::add_button(std::string const& image, std::string const& tooltip,
                            ObjectSelectorSet* set)
 {
-  ObjectSelectorButton* button;
-  button = create<ObjectSelectorButton>(object_list,
-                                        Vector2i(2 + button_pos.x() * 30,
-                                                 2 + button_pos.y() * 30),
-                                        image, tooltip);
-  button->on_click.connect(std::bind(&ObjectSelectorList::set_objects, object_list, set));
+  Vector2i const pos(2 + button_pos.x() * 30, 2 + button_pos.y() * 30);
+  create<IconButton>(IconButton::Style::Tab, pos, image, tooltip,
+                     [this, set] { object_list->set_objects(set); },
+                     [this, set] { return object_list->is_showing(set); });
 
   button_pos += geom::ioffset(1, 0);
   if (button_pos.x() > 7)

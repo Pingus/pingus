@@ -630,6 +630,11 @@ Keypad Enter resets it. Game time always uses 50 ticks per second.</para>
       currently not be edited with the editor.
     </para>
     <para>
+      Toolbar buttons stay pressed while their windows are open. Click a
+      pressed button to close its window. The object selector highlights
+      the active category. Click outside Help or press Escape to close it.
+    </para>
+    <para>
       Save As asks before replacing an existing level or prefab.
       Press Escape to dismiss a prompt or file dialog. After an error,
       Save still uses the last successfully opened or saved file.

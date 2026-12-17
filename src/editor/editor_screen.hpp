@@ -34,6 +34,7 @@ namespace pingus::editor {
 class ActionProperties;
 class EditorLevel;
 class FileDialog;
+class HelpWindow;
 class LevelObj;
 class LevelProperties;
 class MessageBox;
@@ -68,7 +69,10 @@ private:
   MessageBox* m_overwrite_msgbox;
   MessageBox* m_error_msgbox;
   Pathname m_pending_save;
-  bool show_help;
+  HelpWindow* help_window;
+  gui::Component* help_button;
+
+  void setup_panel();
 
   void save(Pathname const& file);
 
@@ -90,9 +94,6 @@ public:
   void on_action_up_press() override;
   void on_action_down_press() override;
 
-  /** Draw the items in the screen */
-  void draw (DrawingContext& gc) override;
-
   /** Update the GUI objects */
   void update_input(input::Event const& event) override;
   void update(float delta) override;
@@ -110,12 +111,6 @@ public:
   /** Return a pointer to the current level */
   EditorLevel* get_level() const { return plf.get(); }
 
-  /** Show a file dialog box */
-  void show_file_dialog(bool for_loading);
-
-  /** Closes the file dialog box */
-  void cancel();
-
   void show_file_error(std::string const& title, std::exception const& error);
 
   /** Confirm replacement before saving under a chosen filename. */
@@ -127,9 +122,7 @@ public:
   // Functions accessible from the GUI
   void level_new_without_confirm();
   void level_new();
-  void level_load();
   void level_save();
-  void level_save_as();
   void level_play();
 
   void objects_duplicate();
@@ -145,15 +138,6 @@ public:
 
   void objects_rotate_left();
   void objects_rotate_right();
-
-  void toggle_object_selector();
-
-  void toggle_object_properties();
-  void toggle_action_properties();
-  void toggle_level_properties();
-  void toggle_minimap();
-
-  void toggle_help();
 
   void exit();
 

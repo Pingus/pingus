@@ -80,6 +80,7 @@ public:
 
   void draw(DrawingContext& gc) override;
 
+  bool is_showing(ObjectSelectorSet const* object_set) const { return set == object_set; }
   void set_objects(ObjectSelectorSet* object_set);
 
   void scroll(float y);

@@ -48,6 +48,13 @@ It compares the level and fixed controls before and after wheel zoom,
 reset and fit in play and edit modes at 100% and 200% UI scale. Each run
 uses an isolated profile and compares pixels within the same renderer.
 
+Editor button checks
+--------------------
+
+Run `tools/test-editor-buttons.sh /path/to/pingus opengl` with the same
+dependencies as the zoom test. It checks toolbar and category selection,
+Help dismissal and dialog changes at 100% and 200% UI scale.
+
 Offscreen layer test
 --------------------
 

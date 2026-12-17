@@ -18,13 +18,13 @@
 #include "editor/editor_screen.hpp"
 
 #include <functional>
-#include <sstream>
 
 #include <logmich/log.hpp>
 
 #include "editor/action_properties.hpp"
 #include "editor/editor_level.hpp"
 #include "editor/level_properties.hpp"
+#include "editor/message_box.hpp"
 #include "editor/minimap.hpp"
 #include "editor/object_properties.hpp"
 #include "editor/object_selector.hpp"
@@ -34,12 +34,18 @@
 #include "engine/gui/gui_manager.hpp"
 #include "engine/sound/sound.hpp"
 #include "engine/screen/screen_manager.hpp"
-#include "editor/message_box.hpp"
+#include "pingus/event_name.hpp"
 #include "pingus/fonts.hpp"
 #include "pingus/gettext.h"
 #include "pingus/screens/game_session.hpp"
 
 namespace pingus::editor {
+
+class HelpWindow : public gui::RectComponent
+{
+public:
+  void draw(DrawingContext& gc) override;
+};
 
 // Default constructor
 EditorScreen::EditorScreen() :
@@ -59,18 +65,13 @@ EditorScreen::EditorScreen() :
   m_overwrite_msgbox(),
   m_error_msgbox(),
   m_pending_save(),
-  show_help(false)
+  help_window(),
+  help_button()
 {
   // Create the viewport for the images and data
   viewport = gui_manager->create<Viewport>(this, Rect(0, 38,
                                                       size.width() - 244,
                                                       size.height()));
-
-  // Create the panel for the buttons
-  panel = gui_manager->create<Panel>(this, Rect(0, 0, size.width(), 38));
-
-  //rect(Vector2i(Display::get_width() - 244 + 2,  38 + 3 + 62),
-  //      Size(240, Display::get_height() - (600 - 495))),
 
   minimap = gui_manager->create<Minimap>(this, Rect());
 
@@ -97,6 +98,10 @@ EditorScreen::EditorScreen() :
                                                                      Display::get_height() - 100)),
                                                      FileDialog::SAVE);
   file_save_dialog->hide();
+
+  help_window = gui_manager->create<HelpWindow>();
+  help_window->hide();
+  setup_panel();
 
   m_level_new_msgbox = gui_manager->create<MessageBox>(Rect());
   m_level_new_msgbox->set_title(_("Create new level"));
@@ -186,7 +191,9 @@ EditorScreen::on_escape_press()
     }
   }
 
-  if (file_save_dialog->is_visible())
+  if (help_window->is_visible())
+    help_window->hide();
+  else if (file_save_dialog->is_visible())
     file_save_dialog->hide();
   else if (file_load_dialog->is_visible())
     file_load_dialog->hide();
@@ -290,102 +297,93 @@ EditorScreen::load(Pathname const& file)
   }
 }
 
-// Draw the background and components
 void
-EditorScreen::draw(DrawingContext& gc)
+HelpWindow::draw(DrawingContext& gc)
 {
-  // Black out screen
-  //gc.fill_screen(Color(255,0,255)); // FIXME: Could be removed for added speed
-  gui_manager->draw(gc);
+  gc.draw_fillrect(rect, Color(0, 0, 0));
+  gc.draw_fillrect(Rect(rect.left() + 2, rect.top() + 2, rect.right() - 2, rect.bottom() - 2),
+                   Color(255, 255, 255));
 
-  if (show_help)
-  {
-    Size size_(640, 400);
-    gc.draw_fillrect(Rect(gc.get_width()/2  - size_.width()/2 - 2,
-                          gc.get_height()/2 - size_.height()/2 - 2,
-                          gc.get_width()/2  + size_.width()/2 + 2,
-                          gc.get_height()/2 + size_.height()/2 + 2),
-                     Color(0,0,0));
-    gc.draw_fillrect(Rect(gc.get_width()/2  - size_.width()/2,
-                          gc.get_height()/2 - size_.height()/2,
-                          gc.get_width()/2  + size_.width()/2,
-                          gc.get_height()/2 + size_.height()/2),
-                     Color(255,255,255));
+  int const center_x = rect.left() + rect.width() / 2;
+  int const center_y = rect.top() + rect.height() / 2;
+  gc.print_center(fonts::editor, Vector2i(center_x, rect.top() + 14), _("== Editor Help =="));
 
-    gc.print_center(pingus::fonts::editor,
-                    Vector2i(gc.get_width()/2,
-                             gc.get_height()/2 - size_.height()/2 + 12),
-                    _("== Editor Help =="));
+  int const left = rect.left() + 14;
+  int const y = rect.top() + 38;
+  gc.print_center(fonts::editor, Vector2i(left + 75, y),
+                  "A\n"
+                  "Shift+A\n"
+                  "PageUp, ], w\n"
+                  "PageDown, [, s\n"
+                  "Shift+PageUp\n"
+                  "Shift+PageDown\n"
+                  "R\n"
+                  "Shift+R\n"
+                  "G\n"
+                  "Shift+G\n");
 
-    int x = gc.get_width()/2 - size_.width()/2 + 12;
-    int y = gc.get_height()/2 - size_.height()/2 + 36;
-    gc.print_center(pingus::fonts::editor, Vector2i(x + 75, y),
-                    "A\n"
-                    "Shift+A\n"
-                    "PageUp, ], w\n"
-                    "PageDown, [, s\n"
-                    "Shift+PageUp\n"
-                    "Shift+PageDown\n"
-                    "R\n"
-                    "Shift+R\n"
-                    "G\n"
-                    "Shift+G\n"
-      );
+  gc.print_left(fonts::editor, Vector2i(left + 150, y),
+                _("Select all\n"
+                  "Clear Selection\n"
+                  "Raise objects\n"
+                  "Lower objects\n"
+                  "Raise objects to top\n"
+                  "Lower objects to bottom\n"
+                  "Rotate 90 degree\n"
+                  "Rotate 270 degree\n"
+                  "Group selected objects\n"
+                  "Ungroup selected objects\n"));
 
-    gc.print_left(pingus::fonts::editor, Vector2i(x+150, y),
-                  _("Select all\n"
-                    "Clear Selection\n"
-                    "Raise objects\n"
-                    "Lower objects\n"
-                    "Raise objects to top\n"
-                    "Lower objects to bottom\n"
-                    "Rotate 90 degree\n"
-                    "Rotate 270 degree\n"
-                    "Group selected objects\n"
-                    "Ungroup selected objects\n"));
+  int const right = center_x + 12;
+  gc.print_center(fonts::editor, Vector2i(right + 50, y),
+                  "F\n"
+                  "Shift+F\n"
+                  "Delete, Backspace\n"
+                  "I, K, J, L\n"
+                  "Shift+I, K, J, L\n"
+                  "B, Shift+B\n"
+                  "=, +, -\n");
 
-    x = gc.get_width() / 2 + 12;
-    y = gc.get_height() / 2 - size_.height() / 2 + 36;
-    gc.print_center(pingus::fonts::editor, Vector2i(x + 50, y),
-                    "F\n"
-                    "Shift+F\n"
-                    "Delete, Backspace\n"
-                    "I, K, J, L\n"
-                    "Shift+I, K, J, L\n"
-                    "B, Shift+B\n"
-                    "=, +, -\n");
+  gc.print_left(fonts::editor, Vector2i(right + 125, y),
+                _("Flip object horizontally\n"
+                  "Flip object vertically\n"
+                  "Delete all marked objects\n"
+                  "Move objects by one pixel\n"
+                  "Move objects by 32 pixel\n"
+                  "Toggle background color\n"
+                  "Increase/lower repeat\n"));
 
-    gc.print_left(pingus::fonts::editor, Vector2i(x + 125, y),
-                  _("Flip object horizontally\n"
-                    "Flip object vertically\n"
-                    "Delete all marked objects\n"
-                    "Move objects by one pixel\n"
-                    "Move objects by 32 pixel\n"
-                    "Toggle background color\n"
-                    "Increase/lower repeat\n"));
-
-    gc.print_left(pingus::fonts::editor,
-                  Vector2i(gc.get_width()/2 - size_.width()/2 + 12,
-                           gc.get_height()/2 - 10),
-                  _("You should name your level files systematically, i.e. by their theme, "
-                    "their number and your nickname:\n\n"
-                    "     <levelname><number>-<creator>.pingus\n\n"
-                    "So if you create your second level with a stone theme, call it: "
-                    "stone2-yourname.pingus\n\n"
-                    "When you have created a level and want to have it included "
-                    "in the game mail it to:\n\n"
-                    "     pingus-devel@nongnu.org\n\n"
-                    "Only levels published under the GPL are allowed into the game. The editor "
-                    "automatically inserts a reference \n"
-                    "to the GPL, if you want to have your level under a different license, you "
-                    "have to change that reference.\n"
-                    ));
-  }
+  gc.print_left(fonts::editor,
+                Vector2i(left, center_y - 10),
+                _("You should name your level files systematically, i.e. by their theme, "
+                  "their number and your nickname:\n\n"
+                  "     <levelname><number>-<creator>.pingus\n\n"
+                  "So if you create your second level with a stone theme, call it: "
+                  "stone2-yourname.pingus\n\n"
+                  "When you have created a level and want to have it included "
+                  "in the game mail it to:\n\n"
+                  "     pingus-devel@nongnu.org\n\n"
+                  "Only levels published under the GPL are allowed into the game. The editor "
+                  "automatically inserts a reference \n"
+                  "to the GPL, if you want to have your level under a different license, you "
+                  "have to change that reference.\n"
+                  ));
 }
 
 void
 EditorScreen::update_input(input::Event const& event)
 {
+  if (help_window->is_visible() && event.type == input::BUTTON_EVENT_TYPE &&
+      event.button.state == input::BUTTON_PRESSED &&
+      (event.button.name == PRIMARY_BUTTON || event.button.name == SECONDARY_BUTTON))
+  {
+    auto const pos = Display::get_ui_scale().to_logical(gui_manager->get_pointer_pixels());
+    // The Help button handles its own click on release.
+    bool const toggling_help = event.button.name == PRIMARY_BUTTON && panel->component_at(pos) == help_button;
+    if (!toggling_help && !help_window->is_at(pos.x(), pos.y()))
+      help_window->hide();
+  }
+
   GUIScreen::update_input(event);
 
   switch (event.type)
@@ -423,34 +421,17 @@ EditorScreen::level_new()
 }
 
 void
-EditorScreen::level_load()
-{
-  if (file_load_dialog->is_visible())
-    file_load_dialog->hide();
-  else
-    file_load_dialog->show();
-}
-
-void
 EditorScreen::level_save()
 {
   if (level_pathname.empty())
   {
-    level_save_as();
+    file_load_dialog->hide();
+    file_save_dialog->show();
   }
   else
   {
     save(level_pathname);
   }
-}
-
-void
-EditorScreen::level_save_as()
-{
-  if (file_save_dialog->is_visible())
-    file_save_dialog->hide();
-  else
-    file_save_dialog->show();
 }
 
 void
@@ -530,68 +511,45 @@ EditorScreen::objects_rotate_right()
 }
 
 void
-EditorScreen::toggle_minimap()
+EditorScreen::setup_panel()
 {
-  if (minimap->is_visible())
-    minimap->hide();
-  else
-    minimap->show();
-
-  update_layout();
-}
-
-void
-EditorScreen::toggle_object_selector()
-{
-  if (object_selector->is_visible())
-    object_selector->hide();
-  else
-    object_selector->show();
-
-  update_layout();
-}
-
-void
-EditorScreen::toggle_help()
-{
-  show_help = !show_help;
-}
-
-void
-EditorScreen::toggle_object_properties()
-{
-  if (object_properties->is_visible())
-    object_properties->hide();
-  else
-    object_properties->show();
-}
-
-void
-EditorScreen::toggle_action_properties()
-{
-  if (action_properties->is_visible())
-  {
-    action_properties->hide();
-  }
-  else
-  {
-    action_properties->show();
-    level_properties->hide();
-  }
-}
-
-void
-EditorScreen::toggle_level_properties()
-{
-  if (level_properties->is_visible())
-  {
-    level_properties->hide();
-  }
-  else
-  {
-    level_properties->show();
-    action_properties->hide();
-  }
+  panel = gui_manager->create<Panel>(Rect(0, 0, size.width(), 38));
+  panel->add_button("core/editor/document-new", _("New level"), [this] { level_new(); });
+  panel->add_toggle_button("core/editor/document-open", _("Open level..."), *file_load_dialog,
+                           [this] { file_save_dialog->hide(); });
+  panel->add_button("core/editor/document-save", _("Save level..."), [this] { level_save(); });
+  panel->add_toggle_button("core/editor/document-save-as", _("Save level as..."), *file_save_dialog,
+                           [this] { file_load_dialog->hide(); });
+  panel->add_separator();
+  panel->add_button("core/editor/play", _("Play level..."), [this] { level_play(); });
+  panel->add_separator();
+  panel->add_toggle_button("core/editor/actions", _("Configure actions"), *action_properties,
+                           [this] { level_properties->hide(); });
+  panel->add_toggle_button("core/editor/document-properties", _("Configure level"), *level_properties,
+                           [this] { action_properties->hide(); });
+  panel->add_toggle_button("core/editor/object-properties", _("Display object properties"),
+                           *object_properties);
+  panel->add_toggle_button("core/editor/objects", _("Show object insertion window"), *object_selector,
+                           [this] { update_layout(); });
+  panel->add_toggle_button("core/editor/minimap", _("Show minimap"), *minimap,
+                           [this] { update_layout(); });
+  panel->add_separator();
+  panel->add_button("core/editor/copy", _("Duplicate the selected objects") + " (D)",
+                    [this] { objects_duplicate(); });
+  panel->add_button("core/editor/delete", _("Delete the selected objects") + " (Delete)",
+                    [this] { objects_delete(); });
+  panel->add_separator();
+  panel->add_button("core/editor/object-top", _("Raise object to top") + " (Shift+])",
+                    [this] { objects_raise_to_top(); });
+  panel->add_button("core/editor/object-up", _("Raise object") + " (])",
+                    [this] { objects_raise(); });
+  panel->add_button("core/editor/object-down", _("Lower object") + " ([)",
+                    [this] { objects_lower(); });
+  panel->add_button("core/editor/object-bottom", _("Lower object to bottom") + " (Shift+[)",
+                    [this] { objects_lower_to_bottom(); });
+  panel->add_separator();
+  help_button = panel->add_toggle_button("core/editor/help", _("Display help"), *help_window);
+  panel->add_button("core/editor/exit", _("Exit"), [this] { exit(); });
 }
 
 void
@@ -635,6 +593,10 @@ EditorScreen::update_layout()
                                                          size_.height() - 100)));
   file_save_dialog->set_rect(Rect(geom::ipoint(50, 50), Size(size_.width()  - 100,
                                                          size_.height() - 100)));
+
+  Size const help_size(644, 404);
+  help_window->set_rect(Rect(geom::ipoint((size_.width() - help_size.width()) / 2,
+                                          (size_.height() - help_size.height()) / 2), help_size));
 
   Size const box_size(600, 160);
   geom::ipoint const pos((size_.width() - box_size.width()) / 2,
