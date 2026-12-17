@@ -197,8 +197,8 @@ Playfield::on_primary_button_press(int, int)
 
     if (current_pingu)
     {
-      bool const assigned = server->send_pingu_action_event(current_pingu, session->get_action_name());
-      sound::PingusSound::play_sound(assigned ? "plop2" : "chink", 0.35f);
+      if (!server->send_pingu_action_event(current_pingu, session->get_action_name()))
+        sound::PingusSound::play_sound("chink", 0.35f);
     }
     else
     {

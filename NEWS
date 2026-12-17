@@ -1,5 +1,7 @@
 Pingus 0.8.0 (unreleased)
 =========================
+* Remove the plop when assigning an action. Rejected assignments
+  still give an audible warning.
 * Miners and diggers kick up tiny chips of terrain with a quiet
   pick or drill sound as they dig.
 * Support disposable authentication for public Nostr reads and an
