@@ -91,19 +91,19 @@ PinguParticleHolder::add_dig_effect(int x, int y, int direction)
     // Alternate sides every two rows. The higher chip stays in the air
     // as the next pair flies out on the opposite side.
     int const side = (y / 2) % 2 ? 1 : -1;
+    chips.push_back({{x + side * 7, y - 2},
+                     {side * 0.5f, -2.3f - rng.next_float() * 0.3f}, color, chip_lifetime});
     chips.push_back({{x + side * 6, y - 2},
-                     {side * 0.55f, -2.05f - rng.next_float() * 0.3f}, color, chip_lifetime});
-    chips.push_back({{x + side * 5, y - 2},
-                     {side * 1.05f, -1.35f - rng.next_float() * 0.4f}, color, chip_lifetime});
+                     {side * 0.95f, -1.55f - rng.next_float() * 0.4f}, color, chip_lifetime});
     return;
   }
 
   for (int side : {-1, 1})
   {
-    // Toss the forward chip more steeply to clear the sloping tunnel wall.
+    // Toss one chip above the pick and the other past the Pingu's back.
     int const offset = direction * 9 + side;
-    float const speed = (side == direction ? 0.35f : 0.85f) + rng.next_float() * 0.25f;
-    float const lift = 1.5f + rng.next_float() * 0.5f;
+    float const speed = (side == direction ? 0.65f : 1.7f) + rng.next_float() * 0.25f;
+    float const lift = 2.05f + rng.next_float() * 0.4f;
     chips.push_back({{x + offset, y - 2},
                      {side * speed, -lift}, color, chip_lifetime});
   }
@@ -129,8 +129,9 @@ PinguParticleHolder::add_bash_effect(int x, int y, int direction)
     if (!color.a)
       continue;
 
-    float const speed = 0.45f + rng.next_float() * 0.65f;
-    float const lift = 0.4f + rng.next_float() * 0.9f;
+    // The middle chip travels furthest while the others fan out vertically.
+    float const speed = (height == 0 ? 1.35f : 0.35f) + rng.next_float() * 0.45f;
+    float const lift = 1.05f - 0.13f * height + rng.next_float() * 0.4f;
     chips.push_back({{x, y + height}, {-direction * speed, -lift}, color, chip_lifetime});
   }
 }
@@ -239,11 +240,17 @@ PinguParticleHolder::draw (SceneContext& gc)
   {
     int const x = static_cast<int>(chip.pos.x);
     int const y = static_cast<int>(chip.pos.y);
-    int const size = chip.life > 4 ? 2 : 1;
-    Color color = chip.color;
-    if (chip.life < 5)
-      color.a = static_cast<uint8_t>(color.a * chip.life / 5);
-    gc.color().draw_fillrect(geom::irect(x, y, x + size, y + size), color);
+    // A chipped corner, bright rim and shaded underside keep the sampled
+    // terrain visible against both the tunnel and the surrounding ground.
+    int const size = chip.life > 5 ? 4 : 3;
+    Color c = chip.color;
+    if (chip.life < 6)
+      c.a = static_cast<uint8_t>(c.a * chip.life / 6);
+    Color const shade(c.r / 3, c.g / 3, c.b / 3, c.a);
+    Color const rim((c.r + 255) / 2, (c.g + 255) / 2, (c.b + 255) / 2, c.a);
+    gc.color().draw_fillrect(geom::irect(x - 1, y - 1, x + size - 1, y + size - 2), shade);
+    gc.color().draw_fillrect(geom::irect(x - 2, y - 1, x + size - 2, y + size - 3), c);
+    gc.color().draw_fillrect(geom::irect(x - 1, y - 2, x + size - 3, y - 1), rim);
   }
 
   for (std::vector<PinguParticle>::iterator it=particles.begin(); it != particles.end(); ++it)

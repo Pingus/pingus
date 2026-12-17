@@ -52,7 +52,7 @@ private:
     PinguParticle (int x, int y, Random& rng);
   };
 
-  static constexpr int chip_lifetime = 14;
+  static constexpr int chip_lifetime = 17;
   static constexpr int dig_sound_interval = 8;
 
   struct Chip {

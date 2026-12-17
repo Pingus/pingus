@@ -415,15 +415,15 @@ TEST_F(WorldTest, digging_effects_follow_strikes_and_expire_after_stopping)
     }
     else
     {
-      run(*world, 7);
+      run(*world, 11);
       EXPECT_EQ(digging_effects(*world), initial);
-      run(*world, 24);
+      run(*world, 20);
       EXPECT_EQ(sounds, (std::vector<std::string>{"pick", "pick"}));
     }
     auto const before_stop = sounds.size();
     for (int id = 0; id < workers; ++id)
       world->get_pingus()->get_pingu(id)->set_action(ActionName::WALKER);
-    run(*world, 14);
+    run(*world, 18);
     EXPECT_EQ(digging_effects(*world), initial);
     EXPECT_EQ(sounds.size(), before_stop);
     EXPECT_EQ(world->get_fx_random().peek(), random);
@@ -462,7 +462,7 @@ TEST_F(WorldTest, basher_kicks_up_chips_only_when_striking_a_wall)
     run(*world, 18);
     EXPECT_EQ(world->get_colmap()->getpixel(edge, 132), Groundtype::GP_NOTHING);
     EXPECT_NE(digging_effects(*world), initial);
-    run(*world, 14);
+    run(*world, 18);
     EXPECT_EQ(digging_effects(*world), initial);
     EXPECT_EQ(sounds, std::vector<std::string>{"bash"});
     sound::PingusSound::init(std::make_unique<sound::PingusSoundDummy>());
