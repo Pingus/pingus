@@ -18,24 +18,26 @@
 #define HEADER_PINGUS_EDITOR_LABEL_HPP
 
 #include "engine/gui/rect_component.hpp"
+#include "pingus/translatable_string.hpp"
 
 namespace pingus::editor {
 
 class Label : public gui::RectComponent
 {
 private:
-  std::string text;
+  TranslatableString text;
 
 public:
-  Label(Rect const& rect, std::string const& text);
-  Label(std::string const& text);
+  Label(Rect const& rect, TranslatableString const& text);
+  Label(TranslatableString const& text);
 
   bool is_at(int, int) override { return false; }
   void draw (DrawingContext& gc) override;
   void update (float delta) override;
   void update_layout() override {}
 
-  void set_text(std::string const& text_) { text = text_; }
+  std::string get_text() const { return text.translate(); }
+  void set_text(TranslatableString const& text_) { text = text_; }
 };
 
 } // namespace pingus::editor

@@ -21,7 +21,7 @@
 
 namespace pingus::editor {
 
-Button::Button(Rect const& rect_, std::string const& text_) :
+Button::Button(Rect const& rect_, TranslatableString const& text_) :
   RectComponent(rect_),
   text(text_),
   mouse_over(false),
@@ -32,7 +32,7 @@ Button::Button(Rect const& rect_, std::string const& text_) :
 }
 
 void
-Button::set_text(std::string const& text_)
+Button::set_text(TranslatableString const& text_)
 {
   text = text_;
 }
@@ -53,7 +53,7 @@ Button::draw (DrawingContext& gc)
   gc.print_center(pingus::fonts::editor,
                   Vector2i(rect.left() + rect.width()/2,
                            rect.top() + rect.height()/2 - pingus::fonts::editor.get_height()/2),
-                  text);
+                  text.translate());
 }
 
 void

@@ -34,9 +34,9 @@ MessageBox::MessageBox(Rect const& rect_) :
 {
   GroupComponent::hide();
   m_cancel_button = create<Button>(Rect(geom::ipoint(rect.width() - 4 - 210, rect.height() - 4 - 30),
-                                        Size(100, 30)), _("Cancel"));
+                                        Size(100, 30)), N_("Cancel"));
   m_ok_button = create<Button>(Rect(geom::ipoint(rect.width() - 4 - 100, rect.height() - 4 - 30),
-                                    Size(100, 30)), _("Ok"));
+                                    Size(100, 30)), N_("Ok"));
 
   m_ok_button->on_click.connect(std::bind(&MessageBox::on_ok_button, this));
   m_cancel_button->on_click.connect(std::bind(&MessageBox::on_cancel_button, this));
@@ -57,19 +57,19 @@ MessageBox::hide()
 }
 
 void
-MessageBox::set_title(std::string const& text)
+MessageBox::set_title(TranslatableString const& text)
 {
   m_title = text;
 }
 
 void
-MessageBox::set_text(std::string const& text)
+MessageBox::set_text(TranslatableString const& text)
 {
   m_text = text;
 }
 
 void
-MessageBox::set_ok_text(std::string const& text)
+MessageBox::set_ok_text(TranslatableString const& text)
 {
   m_ok_button->set_text(text);
 }
@@ -81,11 +81,11 @@ MessageBox::draw_background(DrawingContext& gc)
   GUIStyle::draw_raised_box(gc, Rect(0,0,rect.width(), rect.height()));
   gc.draw_fillrect(Rect(4,4,rect.width()-4, 30), Color(77,130,180));
   gc.print_center(pingus::fonts::pingus_small, Vector2i(rect.width()/2, 2),
-                  m_title);
+                  m_title.translate());
 
   // main text
   gc.print_center(pingus::fonts::editor, Vector2i(rect.width()/2, 42),
-                  m_text);
+                  m_text.translate());
 }
 
 void

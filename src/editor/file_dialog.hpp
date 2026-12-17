@@ -19,6 +19,7 @@
 
 #include "editor/file_list.hpp"
 #include "engine/gui/group_component.hpp"
+#include "util/signal.hpp"
 
 namespace pingus::editor {
 
@@ -50,6 +51,7 @@ private:
 
   Inputbox* pathname_inputbox;
   Inputbox* filename_inputbox;
+  Connection language_change;
 
 public:
   FileDialog(EditorScreen* editor, Rect const& rect, Mode mode);

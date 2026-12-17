@@ -20,6 +20,7 @@
 #include <memory>
 
 #include "engine/gui/group_component.hpp"
+#include "pingus/translatable_string.hpp"
 
 class DrawingContext;
 
@@ -56,7 +57,7 @@ public:
   ~ObjectSelector() override;
 
   void draw_background(DrawingContext& gc) override;
-  void add_button(std::string const& image, std::string const& tooltip, ObjectSelectorSet* set);
+  void add_button(std::string const& image, TranslatableString const& tooltip, ObjectSelectorSet* set);
 
   void scroll_up();
   void scroll_down();

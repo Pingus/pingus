@@ -104,14 +104,14 @@ EditorScreen::EditorScreen() :
   setup_panel();
 
   m_level_new_msgbox = gui_manager->create<MessageBox>(Rect());
-  m_level_new_msgbox->set_title(_("Create new level"));
-  m_level_new_msgbox->set_text(_("Replace current level with an empty new one?"));
-  m_level_new_msgbox->set_ok_text(_("Replace"));
+  m_level_new_msgbox->set_title(N_("Create new level"));
+  m_level_new_msgbox->set_text(N_("Replace current level with an empty new one?"));
+  m_level_new_msgbox->set_ok_text(N_("Replace"));
   m_level_new_msgbox->on_ok.connect(std::bind(&EditorScreen::level_new_without_confirm, this));
 
   m_overwrite_msgbox = gui_manager->create<MessageBox>(Rect());
-  m_overwrite_msgbox->set_title(_("Replace existing file?"));
-  m_overwrite_msgbox->set_ok_text(_("Replace"));
+  m_overwrite_msgbox->set_title(N_("Replace existing file?"));
+  m_overwrite_msgbox->set_ok_text(N_("Replace"));
   m_overwrite_msgbox->on_ok.connect([this] { save(m_pending_save); });
 
   m_error_msgbox = gui_manager->create<MessageBox>(Rect());
@@ -151,7 +151,7 @@ EditorScreen::update(float delta)
   catch (std::exception const& err)
   {
     if (!recovery_error)
-      show_file_error(_("Could not save recovery copy"), err);
+      show_file_error(N_("Could not save recovery copy"), err);
     recovery_error = true;
   }
 }
@@ -172,7 +172,7 @@ EditorScreen::close_screen()
   }
   catch (std::exception const& err)
   {
-    show_file_error(_("Could not save recovery copy"), err);
+    show_file_error(N_("Could not save recovery copy"), err);
     return;
   }
   ScreenManager::instance()->pop_screen();
@@ -214,11 +214,11 @@ EditorScreen::on_action_down_press()
 }
 
 void
-EditorScreen::show_file_error(std::string const& title, std::exception const& error)
+EditorScreen::show_file_error(TranslatableString const& title, std::exception const& error)
 {
-  log_error("{}: {}", title, error.what());
+  log_error("{}: {}", title.translate(), error.what());
   m_error_msgbox->set_title(title);
-  m_error_msgbox->set_text(error.what());
+  m_error_msgbox->set_text(TranslatableString::literal(error.what()));
   m_error_msgbox->show();
 }
 
@@ -228,7 +228,7 @@ EditorScreen::save_as(Pathname const& file)
   if (file.exist())
   {
     m_pending_save = file;
-    m_overwrite_msgbox->set_text(System::basename(file.get_sys_path()));
+    m_overwrite_msgbox->set_text(TranslatableString::literal(System::basename(file.get_sys_path())));
     m_overwrite_msgbox->show();
   }
   else
@@ -256,7 +256,7 @@ EditorScreen::save(Pathname const& file)
   }
   catch (std::exception const& err)
   {
-    show_file_error(_("Could not save file"), err);
+    show_file_error(N_("Could not save file"), err);
   }
 }
 
@@ -293,7 +293,7 @@ EditorScreen::load(Pathname const& file)
   }
   catch (std::exception const& err)
   {
-    show_file_error(_("Could not open file"), err);
+    show_file_error(N_("Could not open file"), err);
   }
 }
 
@@ -410,7 +410,7 @@ EditorScreen::level_new_without_confirm()
   }
   catch (std::exception const& err)
   {
-    show_file_error(_("Could not save recovery copy"), err);
+    show_file_error(N_("Could not save recovery copy"), err);
   }
 }
 
@@ -446,7 +446,7 @@ EditorScreen::level_play()
   }
   catch (std::exception const& err)
   {
-    show_file_error(_("Could not play level"), err);
+    show_file_error(N_("Could not play level"), err);
   }
 }
 
@@ -514,42 +514,42 @@ void
 EditorScreen::setup_panel()
 {
   panel = gui_manager->create<Panel>(Rect(0, 0, size.width(), 38));
-  panel->add_button("core/editor/document-new", _("New level"), [this] { level_new(); });
-  panel->add_toggle_button("core/editor/document-open", _("Open level..."), *file_load_dialog,
+  panel->add_button("core/editor/document-new", N_("New level"), [this] { level_new(); });
+  panel->add_toggle_button("core/editor/document-open", N_("Open level..."), *file_load_dialog,
                            [this] { file_save_dialog->hide(); });
-  panel->add_button("core/editor/document-save", _("Save level..."), [this] { level_save(); });
-  panel->add_toggle_button("core/editor/document-save-as", _("Save level as..."), *file_save_dialog,
+  panel->add_button("core/editor/document-save", N_("Save level..."), [this] { level_save(); });
+  panel->add_toggle_button("core/editor/document-save-as", N_("Save level as..."), *file_save_dialog,
                            [this] { file_load_dialog->hide(); });
   panel->add_separator();
-  panel->add_button("core/editor/play", _("Play level..."), [this] { level_play(); });
+  panel->add_button("core/editor/play", N_("Play level..."), [this] { level_play(); });
   panel->add_separator();
-  panel->add_toggle_button("core/editor/actions", _("Configure actions"), *action_properties,
+  panel->add_toggle_button("core/editor/actions", N_("Configure actions"), *action_properties,
                            [this] { level_properties->hide(); });
-  panel->add_toggle_button("core/editor/document-properties", _("Configure level"), *level_properties,
+  panel->add_toggle_button("core/editor/document-properties", N_("Configure level"), *level_properties,
                            [this] { action_properties->hide(); });
-  panel->add_toggle_button("core/editor/object-properties", _("Display object properties"),
+  panel->add_toggle_button("core/editor/object-properties", N_("Display object properties"),
                            *object_properties);
-  panel->add_toggle_button("core/editor/objects", _("Show object insertion window"), *object_selector,
+  panel->add_toggle_button("core/editor/objects", N_("Show object insertion window"), *object_selector,
                            [this] { update_layout(); });
-  panel->add_toggle_button("core/editor/minimap", _("Show minimap"), *minimap,
+  panel->add_toggle_button("core/editor/minimap", N_("Show minimap"), *minimap,
                            [this] { update_layout(); });
   panel->add_separator();
-  panel->add_button("core/editor/copy", _("Duplicate the selected objects") + " (D)",
+  panel->add_button("core/editor/copy", N_("Duplicate the selected objects", " (D)"),
                     [this] { objects_duplicate(); });
-  panel->add_button("core/editor/delete", _("Delete the selected objects") + " (Delete)",
+  panel->add_button("core/editor/delete", N_("Delete the selected objects", " (Delete)"),
                     [this] { objects_delete(); });
   panel->add_separator();
-  panel->add_button("core/editor/object-top", _("Raise object to top") + " (Shift+])",
+  panel->add_button("core/editor/object-top", N_("Raise object to top", " (Shift+])"),
                     [this] { objects_raise_to_top(); });
-  panel->add_button("core/editor/object-up", _("Raise object") + " (])",
+  panel->add_button("core/editor/object-up", N_("Raise object", " (])"),
                     [this] { objects_raise(); });
-  panel->add_button("core/editor/object-down", _("Lower object") + " ([)",
+  panel->add_button("core/editor/object-down", N_("Lower object", " ([)"),
                     [this] { objects_lower(); });
-  panel->add_button("core/editor/object-bottom", _("Lower object to bottom") + " (Shift+[)",
+  panel->add_button("core/editor/object-bottom", N_("Lower object to bottom", " (Shift+[)"),
                     [this] { objects_lower_to_bottom(); });
   panel->add_separator();
-  help_button = panel->add_toggle_button("core/editor/help", _("Display help"), *help_window);
-  panel->add_button("core/editor/exit", _("Exit"), [this] { exit(); });
+  help_button = panel->add_toggle_button("core/editor/help", N_("Display help"), *help_window);
+  panel->add_button("core/editor/exit", N_("Exit"), [this] { exit(); });
 }
 
 void

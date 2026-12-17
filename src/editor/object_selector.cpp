@@ -68,21 +68,21 @@ ObjectSelector::ObjectSelector(EditorScreen* editor_, Rect const& rect_) :
   worldobj_set   = create_worldobj();
   prefab_set     = create_prefab();
 
-  add_button("core/editor/obj_entrance",   _("Entrance"), entrance_set.get());
-  add_button("core/editor/obj_gp_ground",  _("Groundpiece (ground)"), gp_ground_set.get());
-  add_button("core/editor/obj_gp_solid",   _("Groundpiece (solid)"), gp_solid_set.get());
-  add_button("core/editor/obj_gp_bridge",  _("Groundpiece (bridge)"), gp_bridge_set.get());
-  add_button("core/editor/obj_gp_transparent", _("Groundpiece (transparent)"), gp_transparent_set.get());
-  add_button("core/editor/obj_gp_remove",  _("Groundpiece (remove)"), gp_remove_set.get());
-  add_button("core/editor/obj_hotspot",    _("Hotspot"), hotspot_set.get());
-  add_button("core/editor/obj_background", _("Background"), background_set.get());
+  add_button("core/editor/obj_entrance",   N_("Entrance"), entrance_set.get());
+  add_button("core/editor/obj_gp_ground",  N_("Groundpiece (ground)"), gp_ground_set.get());
+  add_button("core/editor/obj_gp_solid",   N_("Groundpiece (solid)"), gp_solid_set.get());
+  add_button("core/editor/obj_gp_bridge",  N_("Groundpiece (bridge)"), gp_bridge_set.get());
+  add_button("core/editor/obj_gp_transparent", N_("Groundpiece (transparent)"), gp_transparent_set.get());
+  add_button("core/editor/obj_gp_remove",  N_("Groundpiece (remove)"), gp_remove_set.get());
+  add_button("core/editor/obj_hotspot",    N_("Hotspot"), hotspot_set.get());
+  add_button("core/editor/obj_background", N_("Background"), background_set.get());
   // -------------------------------
-  add_button("core/editor/obj_exit",     _("Exit"), exit_set.get());
-  add_button("core/editor/obj_liquid",   _("Liquid"), liquid_set.get());
-  add_button("core/editor/obj_trap",     _("Trap"), trap_set.get());
-  add_button("core/editor/obj_weather",  _("Weather"), weather_set.get());
-  add_button("core/editor/obj_worldobj", _("Special Object"), worldobj_set.get());
-  add_button("core/editor/obj_prefab",   _("Prefab Object"), prefab_set.get());
+  add_button("core/editor/obj_exit",     N_("Exit"), exit_set.get());
+  add_button("core/editor/obj_liquid",   N_("Liquid"), liquid_set.get());
+  add_button("core/editor/obj_trap",     N_("Trap"), trap_set.get());
+  add_button("core/editor/obj_weather",  N_("Weather"), weather_set.get());
+  add_button("core/editor/obj_worldobj", N_("Special Object"), worldobj_set.get());
+  add_button("core/editor/obj_prefab",   N_("Prefab Object"), prefab_set.get());
 
   object_list->set_objects(entrance_set.get());
 }
@@ -98,7 +98,7 @@ ObjectSelector::draw_background(DrawingContext& parent_gc)
 }
 
 void
-ObjectSelector::add_button(std::string const& image, std::string const& tooltip,
+ObjectSelector::add_button(std::string const& image, TranslatableString const& tooltip,
                            ObjectSelectorSet* set)
 {
   Vector2i const pos(2 + button_pos.x() * 30, 2 + button_pos.y() * 30);

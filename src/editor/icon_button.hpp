@@ -8,6 +8,7 @@
 
 #include "engine/display/sprite.hpp"
 #include "engine/gui/rect_component.hpp"
+#include "pingus/translatable_string.hpp"
 
 namespace pingus::editor {
 
@@ -17,7 +18,7 @@ public:
   enum class Style { Toolbar, Tab };
 
   IconButton(Style style, Vector2i const& pos, std::string const& image,
-             std::string const& tooltip, std::function<void()> on_click,
+             TranslatableString const& tooltip, std::function<void()> on_click,
              std::function<bool()> is_active = {});
 
   void draw(DrawingContext& gc) override;
@@ -31,7 +32,7 @@ private:
   Sprite raised;
   Sprite pressed;
   Sprite icon;
-  std::string tooltip;
+  TranslatableString tooltip;
   std::function<void()> on_click;
   std::function<bool()> is_active;
   bool mouse_down = false;

@@ -600,6 +600,7 @@ if(BUILD_TESTS)
     tests/screen_stack_test.cpp
     tests/snapshot_test.cpp
     tests/system_test.cpp
+    tests/translation_test.cpp
     tests/ui_scale_test.cpp
     tests/user_directories_test.cpp
     tests/world_test.cpp

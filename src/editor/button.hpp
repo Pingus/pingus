@@ -20,25 +20,26 @@
 #include "util/signal.hpp"
 
 #include "engine/gui/rect_component.hpp"
+#include "pingus/translatable_string.hpp"
 
 namespace pingus::editor {
 
 class Button : public gui::RectComponent
 {
 private:
-  std::string text;
+  TranslatableString text;
   bool mouse_over;
   bool mouse_down;
   bool enabled;
 
 public:
-  Button(Rect const& rect, std::string const& text);
+  Button(Rect const& rect, TranslatableString const& text);
 
   void draw (DrawingContext& gc) override;
   void update (float delta) override;
   void update_layout() override {}
 
-  void set_text(std::string const& text);
+  void set_text(TranslatableString const& text);
 
   void on_pointer_enter() override;
   void on_pointer_leave() override;

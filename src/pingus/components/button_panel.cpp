@@ -115,7 +115,7 @@ ButtonPanel::draw(DrawingContext& gc)
     if (show_tip && tip_button == i)
     {
       gc.print_left(pingus::fonts::pingus_small, Vector2i(rect.left() + 65, rect.top() + 5 + 38*static_cast<int>(i)),
-                    ActionName::to_screenname(buttons[i].name));
+                    ActionName::to_screenname(buttons[i].name).translate());
     }
   }
 }

@@ -22,6 +22,7 @@
 #include <string>
 
 #include "engine/gui/group_component.hpp"
+#include "pingus/translatable_string.hpp"
 
 namespace pingus::editor {
 
@@ -32,9 +33,9 @@ public:
 
   void draw_background(DrawingContext& gc) override;
 
-  gui::Component* add_button(std::string const& image, std::string const& tooltip,
+  gui::Component* add_button(std::string const& image, TranslatableString const& tooltip,
                              std::function<void()> on_click, std::function<bool()> is_active = {});
-  gui::Component* add_toggle_button(std::string const& image, std::string const& tooltip,
+  gui::Component* add_toggle_button(std::string const& image, TranslatableString const& tooltip,
                                     gui::Component& target, std::function<void()> on_change = {});
   void add_separator();
 

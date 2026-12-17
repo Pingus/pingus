@@ -27,6 +27,7 @@
 #include "editor/gui_style.hpp"
 #include "editor/inputbox.hpp"
 #include "editor/label.hpp"
+#include "pingus/config_manager.hpp"
 #include "pingus/fonts.hpp"
 #include "pingus/gettext.h"
 
@@ -46,7 +47,8 @@ FileDialog::FileDialog(EditorScreen* editor_, Rect const& rect_, Mode mode_) :
   pathname_label(),
   filename_label(),
   pathname_inputbox(),
-  filename_inputbox()
+  filename_inputbox(),
+  language_change()
 {
   file_list = create<FileList>(Rect(4, 30 + 30 + 30,
                                     rect.width()-4 - 30, rect.height() - 4 - 35));
@@ -56,29 +58,29 @@ FileDialog::FileDialog(EditorScreen* editor_, Rect const& rect_, Mode mode_) :
   Rect file_rect = file_list->get_rect();
   up_button = create<Button>(Rect(file_rect.right() + 2, file_rect.top(),
                               rect.width()-4, file_rect.top() + file_rect.height()/2 - 1),
-                         "/\\\n|");
+                         TranslatableString::literal("/\\\n|"));
   down_button = create<Button>(Rect(file_rect.right() + 2, file_rect.top() + file_rect.height()/2 + 1,
                                 rect.width()-4, file_rect.bottom()),
-                           "|\n\\/");
+                           TranslatableString::literal("|\n\\/"));
 
   datadir_button = create<Button>(Rect(geom::ipoint(4, rect.height() - 4 - 30),
-                                       Size(100, 30)), _("Datadir"));
+                                       Size(100, 30)), N_("Datadir"));
   userdir_button = create<Button>(Rect(geom::ipoint(4 + 110, rect.height() - 4 - 30),
-                                       Size(100, 30)), _("Userdir"));
+                                       Size(100, 30)), N_("Userdir"));
 
   if (mode == LOAD)
   {
-    recovery_button = create<Button>(Rect(), _("Recovery"));
+    recovery_button = create<Button>(Rect(), N_("Recovery"));
     recovery_button->on_click.connect([this] {
       set_directory(editor->recovery_directory());
     });
   }
 
   open_button = create<Button>(Rect(geom::ipoint(rect.width() - 104, rect.height() - 4 - 30),
-                                    Size(100, 30)), mode == LOAD ? _("Open") : _("Save"));
+                                    Size(100, 30)), mode == LOAD ? N_("Open") : N_("Save"));
 
   cancel_button = create<Button>(Rect(geom::ipoint(rect.width() - 104 - 104, rect.height() - 4 - 30),
-                                      Size(100, 30)), _("Cancel"));
+                                      Size(100, 30)), N_("Cancel"));
 
   up_button->on_click.connect(std::bind(&FileDialog::on_up, this));
   down_button->on_click.connect(std::bind(&FileDialog::on_down, this));
@@ -89,13 +91,8 @@ FileDialog::FileDialog(EditorScreen* editor_, Rect const& rect_, Mode mode_) :
   open_button->on_click.connect(std::bind(&FileDialog::on_open, this));
   cancel_button->on_click.connect(std::bind(&FileDialog::on_cancel, this));
 
-  auto const filename = _("Filename:");
-  auto const pathname = _("Pathname:");
-  auto const& font = pingus::fonts::editor;
-  int const label_end = 6 + static_cast<int>(std::ceil(std::max(font.get_width(filename),
-                                                               font.get_width(pathname))));
-  filename_label = create<Label>(Rect(6, 4+30, label_end, 26+30), filename);
-  pathname_label = create<Label>(Rect(6, 4+60, label_end, 26+60), pathname);
+  filename_label = create<Label>(Rect(), N_("Filename:"));
+  pathname_label = create<Label>(Rect(), N_("Pathname:"));
 
   filename_inputbox = create<Inputbox>();
   pathname_inputbox = create<Inputbox>();
@@ -105,10 +102,13 @@ FileDialog::FileDialog(EditorScreen* editor_, Rect const& rect_, Mode mode_) :
 
   update_layout();
   on_userdir();
+  language_change = config_manager.on_language_change.connect(
+    [this](tinygettext::Language const&) { update_layout(); });
 }
 
 FileDialog::~FileDialog()
 {
+  language_change.disconnect();
 }
 
 void
@@ -216,7 +216,12 @@ FileDialog::update_layout()
   cancel_button->set_rect(Rect(geom::ipoint(rect.width() - 104 - 104, rect.height() - 4 - 30),
                                Size(100, 30)));
 
-  int const input_x = filename_label->get_rect().right() + 6;
+  auto const& font = fonts::editor;
+  int const label_end = 6 + static_cast<int>(std::ceil(std::max(font.get_width(filename_label->get_text()),
+                                                               font.get_width(pathname_label->get_text()))));
+  filename_label->set_rect(Rect(6, 4+30, label_end, 26+30));
+  pathname_label->set_rect(Rect(6, 4+60, label_end, 26+60));
+  int const input_x = label_end + 6;
   filename_inputbox->set_rect(Rect(input_x, 4+30, rect.width()-4, 26+30));
   pathname_inputbox->set_rect(Rect(input_x, 4+60, rect.width()-4, 26+60));
 

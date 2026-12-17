@@ -12,7 +12,7 @@
 namespace pingus::editor {
 
 IconButton::IconButton(Style style, Vector2i const& pos, std::string const& image,
-                       std::string const& tooltip_, std::function<void()> on_click_,
+                       TranslatableString const& tooltip_, std::function<void()> on_click_,
                        std::function<bool()> is_active_) :
   raised(style == Style::Toolbar ? "core/editor/button-raised" : "core/editor/obj_button-raised"),
   pressed(style == Style::Toolbar ? "core/editor/button-pressed" : "core/editor/obj_button-pressed"),
@@ -39,14 +39,15 @@ IconButton::draw(DrawingContext& gc)
   if (has_mouse_over())
   {
     auto const& font = fonts::editor;
-    int const width = static_cast<int>(font.get_width(tooltip)) + 8;
+    auto const text = tooltip.translate();
+    int const width = static_cast<int>(font.get_width(text)) + 8;
     int const center = rect.left() + rect.width() / 2;
     int const left = std::clamp(center - width / 2, 0, std::max(0, gc.get_width() - width));
     int const top = rect.bottom() + 2;
     Rect const box(left, top, left + width, top + font.get_height() + 6);
     gc.draw_fillrect(box, Color(255, 255, 200), 1000.0f);
     gc.draw_rect(box, Color(0, 0, 0), 1000.0f);
-    gc.print_left(font, Vector2i(left + 3, top + 1), tooltip, 1000.0f);
+    gc.print_left(font, Vector2i(left + 3, top + 1), text, 1000.0f);
   }
 }
 

@@ -40,7 +40,7 @@ Combobox::~Combobox()
 }
 
 void
-Combobox::add(int id, std::string const& str)
+Combobox::add(int id, TranslatableString const& str)
 {
   item_list.push_back(ComboItem(id, str));
 }
@@ -108,7 +108,7 @@ Combobox::draw(DrawingContext &gc)
       gc.print_left(pingus::fonts::editor,
                     Vector2i(rect.left() + 5,
                              rect.top() + rect.height()/2 - pingus::fonts::editor.get_height()/2),
-                    item_list[static_cast<size_t>(current_item)].label);
+                    item_list[static_cast<size_t>(current_item)].label.translate());
     }
   }
 
@@ -126,7 +126,7 @@ Combobox::draw(DrawingContext &gc)
       gc.print_left(pingus::fonts::editor,
                     Vector2i(list_rect.left() + 5,
                              list_rect.top() + i * rect.height() + rect.height()/2 - pingus::fonts::editor.get_height()/2),
-                    item_list[static_cast<size_t>(i)].label, 100);
+                    item_list[static_cast<size_t>(i)].label.translate(), 100);
     }
 
     gc.draw_rect(list_rect, Color(0,0,0), 100);

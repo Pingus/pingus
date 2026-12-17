@@ -24,6 +24,7 @@
 #include "editor/editor_level.hpp"
 #include "editor/editor_recovery.hpp"
 #include "engine/screen/gui_screen.hpp"
+#include "pingus/translatable_string.hpp"
 #include "util/pathname.hpp"
 
 class DrawingContext;
@@ -111,7 +112,7 @@ public:
   /** Return a pointer to the current level */
   EditorLevel* get_level() const { return plf.get(); }
 
-  void show_file_error(std::string const& title, std::exception const& error);
+  void show_file_error(TranslatableString const& title, std::exception const& error);
 
   /** Confirm replacement before saving under a chosen filename. */
   void save_as(Pathname const& file);

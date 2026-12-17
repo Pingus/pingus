@@ -55,32 +55,32 @@ LevelProperties::LevelProperties(EditorScreen* editor_, Rect const& rect_) :
   height(),
   music()
 {
-  create<Label>(Rect(geom::ipoint( 10,  10), Size( 80, 20)), _("Author:"));
+  create<Label>(Rect(geom::ipoint( 10,  10), Size( 80, 20)), N_("Author:"));
   author = create<Inputbox>();
 
-  create<Label>(Rect(geom::ipoint( 10,  32), Size( 80, 20)), _("Levelname:"));
+  create<Label>(Rect(geom::ipoint( 10,  32), Size( 80, 20)), N_("Levelname:"));
   levelname = create<Inputbox>();
 
-  create<Label>(Rect(geom::ipoint( 10,  54), Size( 80, 20)), _("Description:"));
+  create<Label>(Rect(geom::ipoint( 10,  54), Size( 80, 20)), N_("Description:"));
   description = create<Inputbox>();
 
   int y = 116;
-  create<Label>(Rect(geom::ipoint( 10,  y), Size( 80, 20)), _("Pingus Count:"));
+  create<Label>(Rect(geom::ipoint( 10,  y), Size( 80, 20)), N_("Pingus Count:"));
   number_of_pingus = create<Inputbox>();
 
-  create<Label>(Rect(geom::ipoint( 10,  y+22), Size( 80, 20)), _("Pingus to Save:"));
+  create<Label>(Rect(geom::ipoint( 10,  y+22), Size( 80, 20)), N_("Pingus to Save:"));
   number_to_save = create<Inputbox>();
 
-  create<Label>(Rect(geom::ipoint( 10,  y+44), Size( 80, 20)), _("Time:"));
+  create<Label>(Rect(geom::ipoint( 10,  y+44), Size( 80, 20)), N_("Time:"));
   time = create<Inputbox>();
 
-  create<Label>(Rect(geom::ipoint( 10,  y+66), Size( 80, 20)), _("Width:"));
+  create<Label>(Rect(geom::ipoint( 10,  y+66), Size( 80, 20)), N_("Width:"));
   width = create<Inputbox>();
 
-  create<Label>(Rect(geom::ipoint( 10,  y+88), Size( 80, 20)), _("Height:"));
+  create<Label>(Rect(geom::ipoint( 10,  y+88), Size( 80, 20)), N_("Height:"));
   height = create<Inputbox>();
 
-  create<Label>(Rect(geom::ipoint( 10, y+110), Size( 80, 20)), _("Music:"));
+  create<Label>(Rect(geom::ipoint( 10, y+110), Size( 80, 20)), N_("Music:"));
   music = create<Inputbox>();
 
   author->on_change.connect(std::bind(&LevelProperties::on_author_change, this, std::placeholders::_1));

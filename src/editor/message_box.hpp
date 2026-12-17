@@ -29,8 +29,8 @@ private:
   Button* m_ok_button;
   Button* m_cancel_button;
 
-  std::string m_title;
-  std::string m_text;
+  TranslatableString m_title;
+  TranslatableString m_text;
 
 public:
   MessageBox(Rect const& rect);
@@ -40,9 +40,9 @@ public:
   void draw_background(DrawingContext& gc) override;
   void update_layout() override;
 
-  void set_title(std::string const& text);
-  void set_text(std::string const& text);
-  void set_ok_text(std::string const& text);
+  void set_title(TranslatableString const& text);
+  void set_text(TranslatableString const& text);
+  void set_ok_text(TranslatableString const& text);
 
   void on_ok_button();
   void on_cancel_button();

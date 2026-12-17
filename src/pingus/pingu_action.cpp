@@ -101,7 +101,7 @@ PinguAction::collision_on_walk (int x, int y)
 std::string
 PinguAction::get_name() const
 {
-  return ActionName::to_screenname(get_type());
+  return ActionName::to_screenname(get_type()).translate();
 }
 
 void

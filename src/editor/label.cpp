@@ -21,13 +21,13 @@
 
 namespace pingus::editor {
 
-Label::Label(Rect const& rect_, std::string const& text_) :
+Label::Label(Rect const& rect_, TranslatableString const& text_) :
   RectComponent(rect_),
   text(text_)
 {
 }
 
-Label::Label(std::string const& text_) :
+Label::Label(TranslatableString const& text_) :
   text(text_)
 {
 }
@@ -37,7 +37,7 @@ Label::draw (DrawingContext& gc)
 {
   gc.print_left(pingus::fonts::editor,
                 Vector2i(rect.left(), rect.top() + rect.height()/2 - pingus::fonts::editor.get_height()/2),
-                text);
+                get_text());
 }
 
 void

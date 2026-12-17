@@ -144,7 +144,7 @@ ObjectSelectorList::on_primary_button_release (int x, int y)
         }
         catch (std::exception const& err)
         {
-          editor->show_file_error(_("Could not add object"), err);
+          editor->show_file_error(N_("Could not add object"), err);
         }
       }
     }

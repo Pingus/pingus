@@ -39,9 +39,10 @@ namespace {
 Rect const label_rect(10, 0, 80, 20);
 Rect const box_rect(80, 0, 190, 20);
 
-std::string label_text(PropertyDef const& prop)
+TranslatableString label_text(PropertyDef const& prop)
 {
-  return prop.label.empty() ? prop.name + ":" : _(prop.label);
+  return prop.label.empty() ? TranslatableString::literal(prop.name + ":")
+                            : TranslatableString(prop.label);
 }
 
 } // namespace
@@ -65,25 +66,25 @@ ObjectProperties::ObjectProperties(EditorScreen* editor_, Rect const& rect_) :
   property_widgets(),
   y_pos()
 {
-  type_label = create<Label>(Rect(geom::ipoint(4, 4), Size(120, 20)), _("Object:"));
-  mesg_label = create<Label>(Rect(geom::ipoint(10, 0), Size(180, 20)), _("Nothing selected"));
+  type_label = create<Label>(Rect(geom::ipoint(4, 4), Size(120, 20)), N_("Object:"));
+  mesg_label = create<Label>(Rect(geom::ipoint(10, 0), Size(180, 20)), N_("Nothing selected"));
 
-  pos_x_label = create<Label>(label_rect, _("X-Pos:"));
+  pos_x_label = create<Label>(label_rect, N_("X-Pos:"));
   pos_x_inputbox = create<Inputbox>(box_rect);
   pos_x_inputbox->on_change.connect(std::bind(&ObjectProperties::on_pos_x_change, this, std::placeholders::_1));
 
-  pos_y_label = create<Label>(label_rect, _("Y-Pos:"));
+  pos_y_label = create<Label>(label_rect, N_("Y-Pos:"));
   pos_y_inputbox = create<Inputbox>(box_rect);
   pos_y_inputbox->on_change.connect(std::bind(&ObjectProperties::on_pos_y_change, this, std::placeholders::_1));
 
-  pos_z_label = create<Label>(label_rect, _("Z-Pos:"));
+  pos_z_label = create<Label>(label_rect, N_("Z-Pos:"));
   pos_z_inputbox = create<Inputbox>(box_rect);
   pos_z_inputbox->on_change.connect(std::bind(&ObjectProperties::on_pos_z_change, this, std::placeholders::_1));
 
-  flip_horizontal_button = create<Button>(Rect(geom::ipoint(15+40*0-3, 0), Size(34, 34)), "|");
-  flip_vertical_button   = create<Button>(Rect(geom::ipoint(15+40*1-3, 0), Size(34, 34)), "--");
-  rotate_270_button      = create<Button>(Rect(geom::ipoint(15+40*2-3 + 20, 0), Size(34, 34)), "<-.");
-  rotate_90_button       = create<Button>(Rect(geom::ipoint(15+40*3-3 + 20, 0), Size(34, 34)), ".->");
+  flip_horizontal_button = create<Button>(Rect(geom::ipoint(15+40*0-3, 0), Size(34, 34)), TranslatableString::literal("|"));
+  flip_vertical_button   = create<Button>(Rect(geom::ipoint(15+40*1-3, 0), Size(34, 34)), TranslatableString::literal("--"));
+  rotate_270_button      = create<Button>(Rect(geom::ipoint(15+40*2-3 + 20, 0), Size(34, 34)), TranslatableString::literal("<-."));
+  rotate_90_button       = create<Button>(Rect(geom::ipoint(15+40*3-3 + 20, 0), Size(34, 34)), TranslatableString::literal(".->"));
 
   flip_vertical_button->on_click.connect(std::bind(&ObjectProperties::on_flip_vertical, this));
   flip_horizontal_button->on_click.connect(std::bind(&ObjectProperties::on_flip_horizontal, this));
@@ -123,7 +124,7 @@ ObjectProperties::create_property_widgets(PropertyDef const& prop)
       break;
 
     case PropertyType::BOOL:
-      widgets.checkbox = create<Checkbox>(box_rect, _("on"));
+      widgets.checkbox = create<Checkbox>(box_rect, N_("on"));
       widgets.checkbox->on_change.connect([this, name](bool value) {
         set_property(name, value);
       });
@@ -141,7 +142,7 @@ ObjectProperties::create_property_widgets(PropertyDef const& prop)
       {
         widgets.combobox = create<Combobox>(box_rect);
         for (size_t i = 0; i < prop.choices.size(); ++i) {
-          widgets.combobox->add(static_cast<int>(i), _(prop.choices[i].label));
+          widgets.combobox->add(static_cast<int>(i), TranslatableString(prop.choices[i].label));
         }
         PropertyDef const* prop_ptr = &prop;
         widgets.combobox->on_select.connect([this, prop_ptr](ComboItem const& item) {
@@ -344,19 +345,19 @@ ObjectProperties::set_objects(Selection const& objs)
 
   if (objects.empty())
   {
-    type_label->set_text(_("Object:"));
-    mesg_label->set_text(_("Nothing selected"));
+    type_label->set_text(N_("Object:"));
+    mesg_label->set_text(N_("Nothing selected"));
     set_object(LevelObjPtr());
   }
   else if (objects.size() > 1)
   {
-    type_label->set_text(_("Object: [Group]"));
-    mesg_label->set_text(_("Group not supported"));
+    type_label->set_text(N_("Object: [Group]"));
+    mesg_label->set_text(N_("Group not supported"));
     set_object(LevelObjPtr());
   }
   else
   {
-    type_label->set_text(_("Object: ") + (*objects.begin())->get_section_name());
+    type_label->set_text(N_("Object: ", (*objects.begin())->get_section_name()));
     set_object(*objects.begin());
   }
 }

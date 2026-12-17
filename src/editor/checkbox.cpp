@@ -21,7 +21,7 @@
 
 namespace pingus::editor {
 
-Checkbox::Checkbox(Rect const& rect_, std::string const& label_)
+Checkbox::Checkbox(Rect const& rect_, TranslatableString const& label_)
   : RectComponent(rect_),
     checked(false),
     label(label_),
@@ -41,11 +41,12 @@ Checkbox::draw(DrawingContext& gc)
   else
     GUIStyle::draw_raised_box(gc, rect);
 
-  if (!label.empty())
+  auto const text = label.translate();
+  if (!text.empty())
     gc.print_center(pingus::fonts::editor,
                     Vector2i(rect.left() + rect.width()/2,
                              rect.top() + rect.height()/2 - pingus::fonts::editor.get_height()/2),
-                    label);
+                    text);
 }
 
 void

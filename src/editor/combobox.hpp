@@ -22,6 +22,7 @@
 
 #include "engine/display/sprite.hpp"
 #include "engine/gui/rect_component.hpp"
+#include "pingus/translatable_string.hpp"
 
 namespace pingus::editor {
 
@@ -30,9 +31,9 @@ class ComboItem
 {
 public:
   int id;
-  std::string label;
+  TranslatableString label;
 
-  ComboItem(int id_, std::string const& label_)
+  ComboItem(int id_, TranslatableString const& label_)
     : id(id_), label(label_)
   {}
 };
@@ -60,7 +61,7 @@ public:
   Combobox(Rect const& rect);
   ~Combobox() override;
 
-  void add(int id, std::string const& str);
+  void add(int id, TranslatableString const& str);
 
   /** Clears all items from combobox */
   virtual void clear();

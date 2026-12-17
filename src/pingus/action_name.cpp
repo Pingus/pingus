@@ -22,33 +22,33 @@ namespace pingus {
 
 namespace ActionName {
 
-std::string to_screenname(Enum action)
+TranslatableString to_screenname(Enum action)
 {
   switch (action)
   {
-    case ANGEL          : return _("Angel");
-    case BASHER         : return _("Basher");
-    case BLOCKER        : return _("Blocker");
-    case BOARDER        : return _("Boarder");
-    case BOMBER         : return _("Bomber");
-    case BRIDGER        : return _("Bridger");
-    case CLIMBER        : return _("Climber");
-    case DIGGER         : return _("Digger");
-    case DROWN          : return _("Drown");
-    case EXITER         : return _("Exiter");
-    case FALLER         : return _("Faller");
-    case FLOATER        : return _("Floater");
-    case JUMPER         : return _("Jumper");
-    case LASERKILL      : return _("Laserkill");
-    case MINER          : return _("Miner");
-    case SLIDER         : return _("Slider");
-    case SMASHED        : return _("Smashed");
-    case SPLASHED       : return _("Splashed");
-    case SUPERMAN       : return _("Superman");
-    case TELEPORTED     : return _("Teleported");
-    case WAITER         : return _("Waiter");
-    case WALKER         : return _("Walker");
-    default             : return "Unknown ActionName";
+    case ANGEL          : return N_("Angel");
+    case BASHER         : return N_("Basher");
+    case BLOCKER        : return N_("Blocker");
+    case BOARDER        : return N_("Boarder");
+    case BOMBER         : return N_("Bomber");
+    case BRIDGER        : return N_("Bridger");
+    case CLIMBER        : return N_("Climber");
+    case DIGGER         : return N_("Digger");
+    case DROWN          : return N_("Drown");
+    case EXITER         : return N_("Exiter");
+    case FALLER         : return N_("Faller");
+    case FLOATER        : return N_("Floater");
+    case JUMPER         : return N_("Jumper");
+    case LASERKILL      : return N_("Laserkill");
+    case MINER          : return N_("Miner");
+    case SLIDER         : return N_("Slider");
+    case SMASHED        : return N_("Smashed");
+    case SPLASHED       : return N_("Splashed");
+    case SUPERMAN       : return N_("Superman");
+    case TELEPORTED     : return N_("Teleported");
+    case WAITER         : return N_("Waiter");
+    case WALKER         : return N_("Walker");
+    default             : return TranslatableString::literal("Unknown ActionName");
   }
 }
 

@@ -20,6 +20,7 @@
 #include "util/signal.hpp"
 
 #include "engine/gui/rect_component.hpp"
+#include "pingus/translatable_string.hpp"
 
 namespace pingus::editor {
 
@@ -27,10 +28,10 @@ class Checkbox : public gui::RectComponent
 {
 private:
   bool checked;
-  std::string label;
+  TranslatableString label;
 
 public:
-  Checkbox(Rect const& rect, std::string const& label = "");
+  Checkbox(Rect const& rect, TranslatableString const& label = {});
   ~Checkbox() override;
 
   void draw(DrawingContext& gc) override;

@@ -56,7 +56,7 @@ Panel::draw_background(DrawingContext& gc)
 }
 
 gui::Component*
-Panel::add_button(std::string const& image, std::string const& tooltip,
+Panel::add_button(std::string const& image, TranslatableString const& tooltip,
                   std::function<void()> on_click, std::function<bool()> is_active)
 {
   auto* button = create<IconButton>(IconButton::Style::Toolbar, pos, image, tooltip,
@@ -66,7 +66,7 @@ Panel::add_button(std::string const& image, std::string const& tooltip,
 }
 
 gui::Component*
-Panel::add_toggle_button(std::string const& image, std::string const& tooltip,
+Panel::add_toggle_button(std::string const& image, TranslatableString const& tooltip,
                          gui::Component& target, std::function<void()> on_change)
 {
   return add_button(image, tooltip, [&target, on_change = std::move(on_change)] {
