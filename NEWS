@@ -3,6 +3,7 @@ Pingus 0.8.0 (unreleased)
 * Language changes in Options now update open menus, level briefings,
   stories and the editor without restarting Pingus.
 * Update the Swedish translation, including level hints and story text.
+* Add Galician translations for menus, the editor, stories and levels.
 * Successful assignments are quiet. Rejected commands use a short
   descending tone. Only hitting metal makes a chink.
 * Change sound samples and volume per event in sounds/events.scm.
