@@ -100,6 +100,13 @@ protected:
       world.update();
     }
   }
+
+  static std::string digging_effects(World& world)
+  {
+    Snapshot archive;
+    world.get_pingu_particle_holder()->snapshot_dig_effects(archive);
+    return std::move(archive).finish();
+  }
 };
 
 } // namespace
@@ -341,7 +348,7 @@ TEST_F(WorldTest, blocker_at_top_of_walkable_step)
   EXPECT_TRUE(walker->direction().is_right());
 }
 
-TEST_F(WorldTest, digging_effects_follow_strikes_and_expire_between_them)
+TEST_F(WorldTest, digging_effects_follow_strikes_and_expire_after_stopping)
 {
   struct Recorder final : sound::PingusSoundDummy
   {
@@ -352,8 +359,9 @@ TEST_F(WorldTest, digging_effects_follow_strikes_and_expire_between_them)
   for (auto action : {ActionName::DIGGER, ActionName::MINER})
   {
     SCOPED_TRACE(ActionName::to_string(action));
-    auto world = make_world("");
-    run(*world, 280);
+    int const workers = action == ActionName::DIGGER ? 3 : 2;
+    auto world = make_world("", workers);
+    run(*world, 350);
     Surface wall(240, 60);
     ASSERT_TRUE(SDL_FillSurfaceRect(wall.get_surface(), nullptr, 0xffffffff));
     world->get_gfx_map()->put(wall, 200, 90);
@@ -361,36 +369,78 @@ TEST_F(WorldTest, digging_effects_follow_strikes_and_expire_between_them)
       for (int x = 200; x < 440; ++x)
         world->get_colmap()->put(x, y);
 
-    for (int id : {0, 1})
+    for (int id = 0; id < workers; ++id)
     {
       Pingu* worker = world->get_pingus()->get_pingu(id);
       ASSERT_NE(worker, nullptr);
-      worker->set_pos(240 + id * 160, 89);
+      worker->set_pos(240 + id * 80, 89);
       if (id == 1) worker->direction().left();
-      ASSERT_TRUE(worker->request_set_action(action));
+      ASSERT_TRUE(worker->request_set_action(id == 2 ? ActionName::MINER : action));
     }
 
     auto recorder = std::make_unique<Recorder>();
     auto& sounds = recorder->sounds;
     sound::PingusSound::init(std::move(recorder));
-    auto effects = [&] {
-      Snapshot archive;
-      world->get_pingu_particle_holder()->snapshot_dig_effects(archive);
-      return std::move(archive).finish();
-    };
-    auto const initial = effects();
+    auto const initial = digging_effects(*world);
     auto const random = world->get_fx_random().peek();
     run(*world, action == ActionName::DIGGER ? 4 : 16);
     EXPECT_EQ(sounds, std::vector<std::string>{action == ActionName::DIGGER ? "drill" : "pick"});
-    run(*world, 8);
-    EXPECT_NE(effects(), initial); // Chips outlive the sound cooldown.
-    run(*world, 6);
-    EXPECT_EQ(effects(), initial);
+    run(*world, 7);
+    EXPECT_NE(digging_effects(*world), initial);
     EXPECT_EQ(sounds.size(), 1u);
-    run(*world, 24);
-    EXPECT_EQ(sounds.size(), 2u);
+    if (action == ActionName::DIGGER)
+    {
+      // The pair of drills must not drown out the miner at tick 16.
+      run(*world, 5);
+      EXPECT_EQ(sounds, (std::vector<std::string>{"drill", "drill", "pick"}));
+    }
+    else
+    {
+      run(*world, 7);
+      EXPECT_EQ(digging_effects(*world), initial);
+      run(*world, 24);
+      EXPECT_EQ(sounds, (std::vector<std::string>{"pick", "pick"}));
+    }
+    auto const before_stop = sounds.size();
+    for (int id = 0; id < workers; ++id)
+      world->get_pingus()->get_pingu(id)->set_action(ActionName::WALKER);
+    run(*world, 14);
+    EXPECT_EQ(digging_effects(*world), initial);
+    EXPECT_EQ(sounds.size(), before_stop);
     EXPECT_EQ(world->get_fx_random().peek(), random);
     sound::PingusSound::init(std::make_unique<sound::PingusSoundDummy>());
+  }
+}
+
+TEST_F(WorldTest, basher_kicks_up_chips_only_when_striking_a_wall)
+{
+  for (bool left : {false, true})
+  {
+    SCOPED_TRACE(left);
+    auto world = make_world("", 1);
+    run(*world, 250);
+    auto* worker = world->get_pingus()->get_pingu(0);
+    ASSERT_NE(worker, nullptr);
+    worker->set_pos(320, 149);
+    if (left) worker->direction().left();
+
+    // The first punch falls short. The second just reaches the wall.
+    int const edge = left ? 293 : 346;
+    Surface wall(1, 30);
+    ASSERT_TRUE(SDL_FillSurfaceRect(wall.get_surface(), nullptr, 0xffffffff));
+    world->get_gfx_map()->put(wall, edge, 120);
+    for (int y = 120; y < 150; ++y)
+      world->get_colmap()->put(edge, y);
+
+    auto const initial = digging_effects(*world);
+    ASSERT_TRUE(worker->request_set_action(ActionName::BASHER));
+    run(*world, 12);
+    EXPECT_EQ(digging_effects(*world), initial);
+    run(*world, 18);
+    EXPECT_EQ(world->get_colmap()->getpixel(edge, 132), Groundtype::GP_NOTHING);
+    EXPECT_NE(digging_effects(*world), initial);
+    run(*world, 14);
+    EXPECT_EQ(digging_effects(*world), initial);
   }
 }
 

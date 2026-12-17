@@ -66,7 +66,8 @@ private:
   Sprite surface;
   std::vector<PinguParticle> particles;
   std::vector<Chip> chips = {};
-  int dig_sound_delay = 0;
+  int pick_sound_delay = 0;
+  int drill_sound_delay = 0;
 
 public:
   explicit PinguParticleHolder(World& world);
@@ -77,6 +78,7 @@ public:
 
   /** Sample the ground before the cut. Direction is zero for a vertical drill. */
   void add_dig_effect(int x, int y, int direction);
+  void add_bash_effect(int x, int y, int direction);
 
   /// Let the particle move
   void update();

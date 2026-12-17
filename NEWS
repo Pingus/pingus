@@ -2,8 +2,8 @@ Pingus 0.8.0 (unreleased)
 =========================
 * Remove the plop when assigning an action. Rejected assignments
   still give an audible warning.
-* Miners and diggers kick up tiny chips of terrain with a quiet
-  pick or drill sound as they dig.
+* Bashers, miners and diggers kick up chips of terrain as they work.
+  Miners tap their picks and diggers have a soft jackhammer rattle.
 * Support disposable authentication for public Nostr reads and an
   explicit --relay-key for relays that omit their group signing key.
 * Start fresh rewind history when leaving developer mode so rewinding

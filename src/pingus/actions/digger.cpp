@@ -86,8 +86,8 @@ void
 Digger::dig(bool final)
 {
   World& world = *pingu->get_world();
-  // Accent the first cut and every fifth cut of the drill after that.
-  if (!final && delay_count % (5 * dig_interval) == dig_interval)
+  // The jackhammer sample spans two cuts.
+  if (!final && delay_count % (2 * dig_interval) == dig_interval)
   {
     world.get_pingu_particle_holder()->add_dig_effect(
       pingu->get_xi(), pingu->get_yi() + 1, Direction::NONE);

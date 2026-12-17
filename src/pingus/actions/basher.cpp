@@ -21,11 +21,17 @@
 #include "engine/display/scene_context.hpp"
 #include "engine/sound/sound.hpp"
 #include "pingus/globals.hpp"
+#include "pingus/particles/pingu_particle_holder.hpp"
 #include "pingus/pingu.hpp"
 #include "pingus/pingu_enums.hpp"
 #include "pingus/world.hpp"
 
 namespace pingus::actions {
+
+namespace {
+constexpr int walk_interval = 3;
+constexpr int bash_interval = 2 * walk_interval;
+}
 
 Basher::Basher (Pingu* p) :
   PinguAction(p),
@@ -56,7 +62,7 @@ Basher::update()
   clock.update();
 
   ++basher_c;
-  if (basher_c % 3 == 0)
+  if (basher_c % walk_interval == 0)
   {
     if (!walk_forward())
     {
@@ -89,7 +95,7 @@ Basher::update()
       {
         // We only bash every second step, cause the Pingus would
         // get trapped otherwise in the bashing area.
-        if (basher_c % 2 == 0)
+        if (basher_c % bash_interval == 0)
           bash();
       }
       else if (clock.progress() > 0.6f)
@@ -103,9 +109,18 @@ Basher::update()
 void
 Basher::bash()
 {
-  pingu->get_world()->remove(bash_radius,
-                                pingu->get_xi() - bash_radius.get_width() / 2,
-                                pingu->get_yi() - bash_radius.get_height() + 1);
+  World& world = *pingu->get_world();
+  int const x = pingu->get_xi() - bash_radius.get_width() / 2;
+  int const y = pingu->get_yi() - bash_radius.get_height() + 1;
+  // Both flippers strike once per cycle. Sample the leading edge before
+  // removing it, as a basher can also swing through empty space.
+  if (clock.entered_frame(3, bash_interval) || clock.entered_frame(9, bash_interval))
+  {
+    int const edge = pingu->direction().is_left() ? x : x + bash_radius.get_width() - 1;
+    world.get_pingu_particle_holder()->add_bash_effect(
+      edge, y + bash_radius.get_height() / 2, pingu->direction());
+  }
+  world.remove(bash_radius, x, y);
 }
 
 bool

@@ -72,14 +72,15 @@ PinguParticleHolder::add_dig_effect(int x, int y, int direction)
   if (ground != Groundtype::GP_GROUND && ground != Groundtype::GP_BRIDGE)
     return;
 
-  // Keep simultaneous workers from stacking identical sounds.
-  if (dig_sound_delay == 0)
+  // Limit each tool separately so a continuous drill cannot mute the pick.
+  int& delay = direction ? pick_sound_delay : drill_sound_delay;
+  if (delay == 0)
   {
     if (direction)
       world->play_sound("pick", Vector2f(x, y), 0.32f);
     else
-      world->play_sound("drill", Vector2f(x, y), 0.23f);
-    dig_sound_delay = dig_sound_interval;
+      world->play_sound("drill", Vector2f(x, y), 0.15f);
+    delay = dig_sound_interval;
   }
 
   Color const color = world->get_gfx_map()->get_pixel(x, y);
@@ -88,11 +89,22 @@ PinguParticleHolder::add_dig_effect(int x, int y, int direction)
 
   // Vary the arcs locally without advancing the random stream used by snow.
   Random rng(static_cast<uint32_t>(world->get_time()) + static_cast<uint32_t>(x));
+  if (!direction)
+  {
+    // Alternate sides every two rows. The higher chip stays in the air
+    // as the next pair flies out on the opposite side.
+    int const side = (y / 2) % 2 ? 1 : -1;
+    chips.push_back({{x + side * 6, y - 2},
+                     {side * 0.55f, -2.05f - rng.next_float() * 0.3f}, color, chip_lifetime});
+    chips.push_back({{x + side * 5, y - 2},
+                     {side * 1.05f, -1.35f - rng.next_float() * 0.4f}, color, chip_lifetime});
+    return;
+  }
+
   for (int side : {-1, 1})
   {
-    // Scatter to either side of the drill. At the pick, toss the
-    // forward chip more steeply so it clears the sloping tunnel wall.
-    int const offset = direction ? direction * 9 + side : side * 5;
+    // Toss the forward chip more steeply to clear the sloping tunnel wall.
+    int const offset = direction * 9 + side;
     float const speed = (side == direction ? 0.35f : 0.85f) + rng.next_float() * 0.25f;
     float const lift = 1.5f + rng.next_float() * 0.5f;
     chips.push_back({{x + offset, y - 2},
@@ -101,10 +113,32 @@ PinguParticleHolder::add_dig_effect(int x, int y, int direction)
 }
 
 void
+PinguParticleHolder::add_bash_effect(int x, int y, int direction)
+{
+  Random rng(static_cast<uint32_t>(world->get_time()) + static_cast<uint32_t>(x));
+  for (int height : {-4, 0, 4})
+  {
+    int const ground = world->get_colmap()->getpixel(x, y + height);
+    if (ground != Groundtype::GP_GROUND && ground != Groundtype::GP_BRIDGE)
+      continue;
+
+    Color const color = world->get_gfx_map()->get_pixel(x, y + height);
+    if (!color.a)
+      continue;
+
+    float const speed = 0.45f + rng.next_float() * 0.65f;
+    float const lift = 0.4f + rng.next_float() * 0.9f;
+    chips.push_back({{x, y + height}, {-direction * speed, -lift}, color, chip_lifetime});
+  }
+}
+
+void
 PinguParticleHolder::update()
 {
-  if (dig_sound_delay > 0)
-    --dig_sound_delay;
+  if (pick_sound_delay > 0)
+    --pick_sound_delay;
+  if (drill_sound_delay > 0)
+    --drill_sound_delay;
 
   for (auto& chip : chips)
   {
