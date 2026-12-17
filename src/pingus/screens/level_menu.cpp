@@ -284,8 +284,8 @@ public:
 
     if (globals::developer_mode)
     {
-      levelsets.push_back(Levelset::from_directory(_("Under Construction"),
-                                                   _("Untested, unpolished and broken levels"),
+      levelsets.push_back(Levelset::from_directory(N_("Under Construction").msgid(),
+                                                   N_("Untested, unpolished and broken levels").msgid(),
                                                    "levelsets/underconstruction",
                                                    Pathname("levels", Pathname::DATA_PATH)));
     }

@@ -25,7 +25,7 @@ namespace pingus {
 
 MenuButton::MenuButton(PingusMenu* menu_,
                        Vector2i const& pos_,
-                       std::string const& text_, std::string const& desc_) :
+                       TranslatableString const& text_, TranslatableString const& desc_) :
   menu(menu_),
   surface_p(),
   highlight(),
@@ -33,16 +33,13 @@ MenuButton::MenuButton(PingusMenu* menu_,
   font_large(),
   x_pos(),
   y_pos(),
-  desc(),
-  text(),
+  desc(desc_),
+  text(text_),
   mouse_over(),
   pressed()
 {
   surface_p = Sprite("core/menu/menuitem");
   highlight = Sprite("core/menu/menuitem_highlight");
-
-  text = text_;
-  desc  = desc_;
 
   x_pos = pos_.x();
   y_pos = pos_.y();
@@ -68,17 +65,10 @@ MenuButton::on_click()
 void
 MenuButton::draw (DrawingContext& gc)
 {
-  if (mouse_over) // pressed
-  {
-    gc.draw(surface_p,Vector2i(x_pos, y_pos));
+  gc.draw(surface_p, Vector2i(x_pos, y_pos));
+  if (mouse_over)
     gc.draw(highlight, Vector2i(x_pos, y_pos));
-    gc.print_center(font_large, Vector2i(x_pos, y_pos - 28), text);
-  }
-  else
-  {
-    gc.draw(surface_p, Vector2i(x_pos, y_pos));
-    gc.print_center(font_large, Vector2i(x_pos, y_pos - 28), text);
-  }
+  gc.print_center(font_large, Vector2i(x_pos, y_pos - 28), text.translate());
 }
 
 void
@@ -100,7 +90,7 @@ MenuButton::on_pointer_leave()
 {
   //log_info("X: " << this << "leave");
   mouse_over = false;
-  menu->set_hint("");
+  menu->set_hint({});
 }
 
 void

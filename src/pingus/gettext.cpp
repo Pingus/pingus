@@ -115,4 +115,15 @@ std::string _(std::string const& msg, std::string const& msg_pl, int num) {
   return dictionary_manager.get_dictionary().translate_plural(msg, msg_pl, num);
 }
 
+std::string
+pingus::TranslatableString::translate() const
+{
+  if (m_msgid.empty())
+    return m_suffix;
+
+  auto text = _(m_msgid);
+  text += m_suffix;
+  return text;
+}
+
 /* EOF */

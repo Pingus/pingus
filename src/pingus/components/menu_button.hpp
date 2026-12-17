@@ -17,11 +17,10 @@
 #ifndef HEADER_PINGUS_PINGUS_COMPONENTS_MENU_BUTTON_HPP
 #define HEADER_PINGUS_PINGUS_COMPONENTS_MENU_BUTTON_HPP
 
-#include <string>
-
 #include "engine/display/font.hpp"
 #include "engine/display/sprite.hpp"
 #include "engine/gui/component.hpp"
+#include "pingus/translatable_string.hpp"
 
 namespace pingus {
 
@@ -40,15 +39,15 @@ protected:
   int x_pos;
   int y_pos;
 
-  std::string desc;
-  std::string text;
+  TranslatableString desc;
+  TranslatableString text;
 
   bool mouse_over;
   bool pressed;
 
 public:
   MenuButton(PingusMenu* menu, geom::ipoint const& pos,
-             std::string const& text, std::string const& desc);
+             TranslatableString const& text, TranslatableString const& desc);
   ~MenuButton() override;
 
   void draw(DrawingContext& gc) override;

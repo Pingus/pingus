@@ -56,34 +56,34 @@ PingusMenu::PingusMenu() :
   start_button = gui_manager->create<MenuButton>(
     this, Vector2i(size_.width()/2 - 125,
                    size_.height()/2 - 20),
-    _("Story"),
-    _("..:: Start the game ::.."));
+    N_("Story"),
+    N_("..:: Start the game ::.."));
 
   editor_button = gui_manager->create<MenuButton>(
     this, Vector2i(size_.width()/2 + 125,
                    size_.height()/2 - 20),
-    _("Editor"),
-    _("..:: Create your own levels ::.."));
+    N_("Editor"),
+    N_("..:: Create your own levels ::.."));
 
   options_button = gui_manager->create<MenuButton>(
     this, Vector2i(size_.width()/2 + 125,
                    size_.height()/2 + 50),
-    _("Options"),
-    _("..:: Configure the game ::.."));
+    N_("Options"),
+    N_("..:: Configure the game ::.."));
 
   contrib_button = gui_manager->create<MenuButton>(
     this, Vector2i(size_.width()/2 - 125,
                    size_.height()/2 + 50),
-    _("Levelsets"),
-    _("..:: Play User Built levels ::.."));
+    N_("Levelsets"),
+    N_("..:: Play User Built levels ::.."));
 
 #ifndef __EMSCRIPTEN__
   // Closing the browser tab ends the session; an in-game Exit is redundant.
   quit_button = gui_manager->create<MenuButton>(
     this, Vector2i(size_.width()/2,
                    size_.height()/2 + 120),
-    _("Exit"),
-    _("..:: Bye, bye ::.."));
+    N_("Exit"),
+    N_("..:: Bye, bye ::.."));
 #endif
 
   logo = Sprite("core/misc/logo");
@@ -91,9 +91,9 @@ PingusMenu::PingusMenu() :
   create_background(Size(Display::get_width(), Display::get_height()));
 
 #ifdef __EMSCRIPTEN__
-  help = _("..:: F10: fps counter   ::   F12: screenshot ::..");
+  help = N_("..:: F10: fps counter   ::   F12: screenshot ::..");
 #else
-  help = _("..:: Ctrl-g: mouse grab   ::   F10: fps counter   ::   F11: fullscreen   ::   F12: screenshot ::..");
+  help = N_("..:: Ctrl-g: mouse grab   ::   F10: fps counter   ::   F11: fullscreen   ::   F12: screenshot ::..");
 #endif
 
   pingus::sound::PingusSound::play_music("pingus-1.it");
@@ -171,14 +171,14 @@ PingusMenu::draw_background(DrawingContext& gc)
   gc.print_center(pingus::fonts::pingus_small,
                   Vector2i(gc.get_width() / 2,
                            gc.get_height() - pingus::fonts::pingus_small.get_height() - 8),
-                  help);
+                  help.translate());
 
   if ((false)) // display hint
   {
     gc.print_center(pingus::fonts::pingus_small,
                     Vector2i(gc.get_width() / 2,
                              gc.get_height() - pingus::fonts::pingus_small.get_height()),
-                    hint);
+                    hint.translate());
   }
 }
 
@@ -208,7 +208,7 @@ PingusMenu::on_click(MenuButton* button)
 }
 
 void
-PingusMenu::set_hint(std::string const& str)
+PingusMenu::set_hint(TranslatableString const& str)
 {
   hint = str;
 }

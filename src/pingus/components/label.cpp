@@ -22,7 +22,7 @@
 
 namespace pingus {
 
-Label::Label(std::string const& label_, Rect const& rect_)
+Label::Label(TranslatableString const& label_, Rect const& rect_)
   : RectComponent(rect_),
     label(label_)
 {
@@ -34,7 +34,8 @@ Label::draw(DrawingContext& gc)
   if (globals::developer_mode)
     gc.draw_rect(rect, Color(0, 255, 255));
 
-  gc.print_left(pingus::fonts::chalk_normal, Vector2i(rect.left(), rect.top()), label);
+  gc.print_fitted(fonts::chalk_normal, geom::origin::TOP_LEFT, {rect.left(), rect.top()},
+                  {rect.width(), rect.height()}, label.translate());
 }
 
 } // namespace pingus

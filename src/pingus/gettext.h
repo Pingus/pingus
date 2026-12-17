@@ -22,6 +22,7 @@
 
 #include <string>
 
+#include "pingus/translatable_string.hpp"
 #include "tinygettext/dictionary_manager.hpp"
 
 extern tinygettext::DictionaryManager dictionary_manager;

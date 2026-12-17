@@ -172,23 +172,23 @@ OptionMenu::OptionMenu() :
 
   x_pos = 0;
   y_pos = 0;
-  add_item(_("Fullscreen"), std::unique_ptr<pingus::gui::RectComponent>(fullscreen_box));
-  add_item(_("Mouse Grab"), std::unique_ptr<pingus::gui::RectComponent>(mousegrab_box));
+  add_item(N_("Fullscreen"), std::unique_ptr<pingus::gui::RectComponent>(fullscreen_box));
+  add_item(N_("Mouse Grab"), std::unique_ptr<pingus::gui::RectComponent>(mousegrab_box));
   y_pos += 1;
-  add_item(_("Software Cursor"), std::unique_ptr<pingus::gui::RectComponent>(software_cursor_box));
-  add_item(_("Autoscrolling"), std::unique_ptr<pingus::gui::RectComponent>(autoscroll_box));
-  add_item(_("Drag&Drop Scrolling"), std::unique_ptr<pingus::gui::RectComponent>(dragdrop_scroll_box));
+  add_item(N_("Software Cursor"), std::unique_ptr<pingus::gui::RectComponent>(software_cursor_box));
+  add_item(N_("Autoscrolling"), std::unique_ptr<pingus::gui::RectComponent>(autoscroll_box));
+  add_item(N_("Drag&Drop Scrolling"), std::unique_ptr<pingus::gui::RectComponent>(dragdrop_scroll_box));
   y_pos += 1;
-  add_item(_("Print FPS"), std::unique_ptr<pingus::gui::RectComponent>(printfps_box));
+  add_item(N_("Print FPS"), std::unique_ptr<pingus::gui::RectComponent>(printfps_box));
 
   x_pos = 1;
   y_pos = 0;
-  add_item(_("UI Scale:"), std::move(scale_box));
-  add_item(_("Language:"), std::move(language_box));
+  add_item(N_("UI Scale:"), std::move(scale_box));
+  add_item(N_("Language:"), std::move(language_box));
   y_pos += 1;
-  add_item(_("Master Volume:"), std::unique_ptr<pingus::gui::RectComponent>(master_volume_box));
-  add_item(_("Sound Volume:"), std::unique_ptr<pingus::gui::RectComponent>(sound_volume_box));
-  add_item(_("Music Volume:"), std::unique_ptr<pingus::gui::RectComponent>(music_volume_box));
+  add_item(N_("Master Volume:"), std::unique_ptr<pingus::gui::RectComponent>(master_volume_box));
+  add_item(N_("Sound Volume:"), std::unique_ptr<pingus::gui::RectComponent>(sound_volume_box));
+  add_item(N_("Music Volume:"), std::unique_ptr<pingus::gui::RectComponent>(music_volume_box));
 
   // Connect with ConfigManager
   mousegrab_box->set_state(config_manager.get_mouse_grab(), false);
@@ -218,7 +218,7 @@ OptionMenu::OptionMenu() :
 }
 
 void
-OptionMenu::add_item(std::string const& label, std::unique_ptr<pingus::gui::RectComponent> control)
+OptionMenu::add_item(TranslatableString const& label, std::unique_ptr<pingus::gui::RectComponent> control)
 {
   int x_offset = (Display::get_width()  - 800) / 2;
   int y_offset = (Display::get_height() - 600) / 2;

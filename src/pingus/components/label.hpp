@@ -18,16 +18,17 @@
 #define HEADER_PINGUS_PINGUS_COMPONENTS_LABEL_HPP
 
 #include "engine/gui/rect_component.hpp"
+#include "pingus/translatable_string.hpp"
 
 namespace pingus {
 
 class Label : public pingus::gui::RectComponent
 {
 private:
-  std::string label;
+  TranslatableString label;
 
 public:
-  Label(std::string const& label, Rect const& rect);
+  Label(TranslatableString const& label, Rect const& rect);
 
   void draw(DrawingContext& gc) override;
   void update_layout() override {}

@@ -22,6 +22,7 @@
 #include "engine/display/sprite.hpp"
 #include "engine/screen/gui_screen.hpp"
 #include "pingus/fonts.hpp"
+#include "pingus/translatable_string.hpp"
 
 namespace pingus {
 
@@ -29,8 +30,8 @@ class PingusMenu : public GUIScreen
 {
 public:
   bool is_init;
-  std::string hint;
-  std::string help;
+  TranslatableString hint;
+  TranslatableString help;
   float text_scroll_offset;
 
 private:
@@ -56,7 +57,7 @@ public:
   ~PingusMenu() override;
 
   void on_click(MenuButton* button);
-  void set_hint(std::string const& str);
+  void set_hint(TranslatableString const& str);
 
   /// Load all images and other stuff for the menu
   int idle_interval_ms() const override { return 80; }

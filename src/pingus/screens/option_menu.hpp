@@ -81,7 +81,7 @@ public:
   void draw_background (DrawingContext& gc) override;
   void on_escape_press() override;
 
-  void add_item(std::string const& label, std::unique_ptr<pingus::gui::RectComponent> control);
+  void add_item(TranslatableString const& label, std::unique_ptr<pingus::gui::RectComponent> control);
 
   void resize(Size const&) override;
   void close_screen();
