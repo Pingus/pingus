@@ -24,6 +24,7 @@
 #include "engine/gui/gui_manager.hpp"
 #include "engine/gui/surface_button.hpp"
 #include "engine/screen/screen_manager.hpp"
+#include "pingus/config_manager.hpp"
 #include "pingus/fonts.hpp"
 #include "pingus/game_time.hpp"
 #include "pingus/gettext.h"
@@ -40,16 +41,16 @@ private:
   PingusLevel plf;
   Sprite background;
   Sprite blackboard;
-  std::string time_str;
   std::string description;
+  Connection language_change;
 
 public:
   StartScreenComponent(PingusLevel const& plf);
   void draw(DrawingContext& gc) override;
-  ~StartScreenComponent() override {}
+  ~StartScreenComponent() override { language_change.disconnect(); }
 
 private:
-  std::string const& format_description(int length);
+  void update_description();
 };
 
 class StartScreenOkButton : public pingus::gui::SurfaceButton
@@ -135,10 +136,12 @@ StartScreenComponent::StartScreenComponent(PingusLevel const& p) :
   plf(p),
   background("core/menu/wood"),
   blackboard("core/menu/blackboard"),
-  time_str(),
-  description()
+  description(),
+  language_change()
 {
-  time_str = GameTime::ticks_to_realtime_string(plf.get_time());
+  update_description();
+  language_change = config_manager.on_language_change.connect(
+    [this](tinygettext::Language const&) { update_description(); });
 }
 
 void
@@ -161,7 +164,7 @@ StartScreenComponent::draw(DrawingContext& gc)
 
   gc.print_fitted(fonts::chalk_normal, geom::origin::TOP_LEFT,
                   {gc.get_width()/2 - 300, gc.get_height()/2 - 170}, {600, 270},
-                  format_description(600));
+                  description);
 
   auto const row = [&](std::string const& label, std::string const& value) {
     int const space = right_x - left_x - 12;
@@ -174,7 +177,7 @@ StartScreenComponent::draw(DrawingContext& gc)
   };
   row(_("Number of Pingus: "), strut::to_string(plf.get_number_of_pingus()));
   row(_("Number to Save: "), strut::to_string(plf.get_number_to_save()));
-  row(_("Time: "), time_str);
+  row(_("Time: "), GameTime::ticks_to_realtime_string(plf.get_time()));
 
   gc.print_fitted(fonts::chalk_small, geom::origin::TOP_CENTER,
                   {gc.get_width()/2, gc.get_height()/2 + 215}, {360, 24},
@@ -186,20 +189,10 @@ StartScreenComponent::draw(DrawingContext& gc)
   }
 }
 
-std::string const&
-StartScreenComponent::format_description(int length)
+void
+StartScreenComponent::update_description()
 {
-  if (!description.empty())
-    return description;
-
-  description = _(plf.get_description());
-
-  if (description.empty())
-    return description;
-
-  description = StringFormat::break_line(description, length, pingus::fonts::chalk_normal);
-
-  return description;
+  description = StringFormat::break_line(_(plf.get_description()), 600, fonts::chalk_normal);
 }
 
 StartScreen::StartScreen(PingusLevel const& arg_plf) :

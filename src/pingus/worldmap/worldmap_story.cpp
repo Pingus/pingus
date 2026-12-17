@@ -19,9 +19,6 @@
 #include <stdexcept>
 #include <algorithm>
 
-#include "pingus/fonts.hpp"
-#include "pingus/gettext.h"
-#include "pingus/string_format.hpp"
 #include "util/reader.hpp"
 #include "util/raise_exception.hpp"
 
@@ -33,7 +30,6 @@ WorldmapStory::WorldmapStory(ReaderMapping const& reader) :
   pages()
 {
   reader.read("title", title);
-  title = _(title);
   reader.read("music", music);
   ReaderCollection all_pages;
   reader.read("pages", all_pages);
@@ -51,8 +47,6 @@ WorldmapStory::WorldmapStory(ReaderMapping const& reader) :
     ReaderMapping mapping = i->get_mapping();
     mapping.read("surface", desc);
     mapping.read("text", text);
-    // Translate the text and break it up.
-    text = StringFormat::break_line(_(text), 570, pingus::fonts::chalk_normal);
     pages.push_back(StoryPage(desc, text, page_name));
   }
   std::reverse(pages.begin(), pages.end());

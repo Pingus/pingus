@@ -23,11 +23,13 @@
 #include "engine/gui/surface_button.hpp"
 #include "engine/screen/screen_manager.hpp"
 #include "engine/sound/sound.hpp"
+#include "pingus/config_manager.hpp"
 #include "pingus/fonts.hpp"
 #include "pingus/gettext.h"
 #include "pingus/globals.hpp"
 #include "pingus/screens/credits.hpp"
 #include "pingus/sound_event.hpp"
+#include "pingus/string_format.hpp"
 #include "util/pathname.hpp"
 
 namespace pingus {
@@ -41,17 +43,18 @@ private:
   std::string display_text;
   float time_passed;
 
-  bool page_displayed_completly;
+  bool page_complete;
 
   pingus::worldmap::WorldmapStory* story;
   std::vector<pingus::worldmap::StoryPage> pages;
   Sprite page_surface;
-  pingus::worldmap::StoryPage  current_page;
+  std::string page_text;
+  Connection language_change;
   bool m_credits;
 
 public:
   StoryScreenComponent (pingus::worldmap::WorldmapStory *arg_pages, bool credits);
-  ~StoryScreenComponent() override {}
+  ~StoryScreenComponent() override { language_change.disconnect(); }
 
   void draw (DrawingContext& gc) override;
   void update(float delta) override;
@@ -62,6 +65,9 @@ public:
   pingus::worldmap::WorldmapStory* get_story() const { return story; }
 
 private:
+  void update_page_text();
+  void update_display_text();
+
   StoryScreenComponent(StoryScreenComponent const&);
   StoryScreenComponent & operator=(StoryScreenComponent const&);
 };
@@ -162,26 +168,30 @@ StoryScreen::~StoryScreen()
 }
 
 StoryScreenComponent::StoryScreenComponent (pingus::worldmap::WorldmapStory *arg_story, bool credits) :
-  background(),
-  blackboard(),
+  background("core/menu/wood"),
+  blackboard("core/menu/blackboard"),
   display_text(),
-  time_passed(),
-  page_displayed_completly(),
+  time_passed(0),
+  page_complete(false),
   story(arg_story),
-  pages(),
-  page_surface(),
-  current_page(),
+  pages(story->get_pages()),
+  page_surface(pages.back().image),
+  page_text(),
+  language_change(),
   m_credits(credits)
 {
-  page_displayed_completly = false;
-  time_passed  = 0;
-  pages = story->get_pages();
+  update_page_text();
+  language_change = config_manager.on_language_change.connect(
+    [this](tinygettext::Language const&) { update_page_text(); });
+}
 
-  current_page = pages.back();
-  page_surface = Sprite(current_page.image);
+void
+StoryScreenComponent::update_page_text()
+{
+  if (pages.empty()) return;
 
-  background = Sprite("core/menu/wood");
-  blackboard = Sprite("core/menu/blackboard");
+  page_text = StringFormat::break_line(_(pages.back().text), 570, fonts::chalk_normal);
+  update_display_text();
 }
 
 void
@@ -196,7 +206,7 @@ StoryScreenComponent::draw (DrawingContext& gc)
 
   gc.print_center(pingus::fonts::chalk_large,
                   Vector2i(gc.get_width()/2, gc.get_height()/2 - 200),
-                  story->get_title());
+                  _(story->get_title()));
   gc.draw(page_surface, Vector2i(gc.get_width()/2, gc.get_height()/2 - 65));
 
   gc.print_left(pingus::fonts::chalk_normal,
@@ -208,19 +218,26 @@ StoryScreenComponent::draw (DrawingContext& gc)
 void
 StoryScreenComponent::update(float delta)
 {
-  time_passed += delta;
-
-  if (!page_displayed_completly)
+  if (!page_complete)
   {
-    std::string::size_type len = static_cast<std::string::size_type>(20.0f * time_passed);
-    std::string::size_type text_len = strut::utf8::length(current_page.text);
+    time_passed += delta;
+    update_display_text();
+  }
+}
 
-    display_text = strut::utf8::substr(current_page.text, 0, std::min(text_len, len));
-
-    if (text_len < len)
-    {
-      page_displayed_completly = true;
-    }
+void
+StoryScreenComponent::update_display_text()
+{
+  // Preserve the reveal timer and pages already shown in full across language changes.
+  auto const count = static_cast<std::size_t>(20.0f * time_passed);
+  if (page_complete || count >= strut::utf8::length(page_text))
+  {
+    page_complete = true;
+    display_text = page_text;
+  }
+  else
+  {
+    display_text = strut::utf8::substr(page_text, 0, count);
   }
 }
 
@@ -245,7 +262,7 @@ StoryScreen::on_startup()
 
 void StoryScreenComponent::skip_story()
 {
-  page_displayed_completly = true;
+  page_complete = true;
   while (pages.size() > 1)
     pages.pop_back();
   next_text();
@@ -254,21 +271,20 @@ void StoryScreenComponent::skip_story()
 void
 StoryScreenComponent::next_text()
 {
-  if (!page_displayed_completly)
+  if (!page_complete)
   {
-    page_displayed_completly = true;
-    display_text = current_page.text;
+    page_complete = true;
+    display_text = page_text;
   }
   else
   {
     pages.pop_back();
     if (!pages.empty())
     {
-      current_page = pages.back();
-      page_surface = Sprite(current_page.image);
-      display_text = "";
+      page_surface = Sprite(pages.back().image);
       time_passed = 0;
-      page_displayed_completly = false;
+      page_complete = false;
+      update_page_text();
     }
     else
     {

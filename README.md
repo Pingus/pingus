@@ -198,6 +198,15 @@ keyboard focus after editing a text field. The minimap shows the visible
 area at every zoom level.
 
 
+Interface language
+------------------
+
+Choose **Options → Language** to switch languages immediately. Press
+**F5** to open Options during play, in a story or in the editor. Closing
+Options saves the language and returns you to the same screen. Text
+without a translation stays in its original language.
+
+
 Interface size
 --------------
 
