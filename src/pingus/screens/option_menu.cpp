@@ -105,29 +105,6 @@ OptionMenu::OptionMenu() :
                                                          Display::get_width()/2 + 245,
                                                          Display::get_height()/2 + 150);
 
-  x_pos = 0;
-  y_pos = 0;
-
-  auto resolution_box = std::make_unique<ChoiceBox>(Rect());
-  {
-    auto const resolutions = Display::get_fullscreen_video_modes();
-    Size const fullscreen = config_manager.get_fullscreen_resolution();
-    resolution_box->add_choice(_("Desktop"));
-    int choice = 0;
-    for (size_t i = 0; i < resolutions.size(); ++i)
-    {
-      auto const& size = resolutions[i];
-      resolution_box->add_choice(std::to_string(size.width()) + "x" + std::to_string(size.height()));
-      if (size == fullscreen)
-        choice = static_cast<int>(i + 1);
-    }
-    C(resolution_box->on_change.connect([box = resolution_box.get(), resolutions](std::string const&) {
-      auto const index = static_cast<size_t>(box->get_current_choice());
-      config_manager.set_fullscreen_resolution(index == 0 ? Size(0, 0) : resolutions.at(index - 1));
-    }));
-    resolution_box->set_current_choice(choice);
-  }
-
   auto scale_box = std::make_unique<ChoiceBox>(Rect());
   for (int percent = UIScale::minimum; percent <= UIScale::maximum; percent += UIScale::step)
     scale_box->add_choice(std::to_string(percent) + "%");
@@ -218,7 +195,6 @@ OptionMenu::OptionMenu() :
 
   x_pos = 1;
   y_pos = 0;
-  add_item(_("Resolution:"), std::move(resolution_box));
   add_item(_("Renderer:"), std::move(renderer_box));
   add_item(_("UI Scale:"), std::move(scale_box));
   add_item(_("Language:"), std::move(language_box));

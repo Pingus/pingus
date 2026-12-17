@@ -4,8 +4,6 @@
 #ifndef HEADER_PINGUS_ENGINE_DISPLAY_SDL_WINDOW_HPP
 #define HEADER_PINGUS_ENGINE_DISPLAY_SDL_WINDOW_HPP
 
-#include <vector>
-
 #include <SDL3/SDL.h>
 #include <geom/size.hpp>
 
@@ -25,8 +23,7 @@ public:
   geom::isize sync_pixel_size();
   bool fullscreen() const;
   bool resizable() const;
-  bool set_fullscreen(bool enabled, geom::isize resolution);
-  std::vector<geom::isize> fullscreen_sizes() const;
+  bool set_fullscreen(bool enabled);
   bool has_grab() const;
   bool set_grab(bool enabled);
 

@@ -174,9 +174,9 @@ Display::shutdown()
 }
 
 bool
-Display::set_fullscreen(bool enabled, geom::isize resolution)
+Display::set_fullscreen(bool enabled)
 {
-  if (!s_window || !s_window->set_fullscreen(enabled, resolution))
+  if (!s_window || !s_window->set_fullscreen(enabled))
     return false;
 
   // Some drivers resize immediately. Others report a pixel-size event later.
@@ -188,12 +188,6 @@ Framebuffer*
 Display::get_framebuffer()
 {
   return s_framebuffer.get();
-}
-
-std::vector<geom::isize>
-Display::get_fullscreen_video_modes()
-{
-  return s_window ? s_window->fullscreen_sizes() : std::vector<geom::isize>{};
 }
 
 } // namespace pingus

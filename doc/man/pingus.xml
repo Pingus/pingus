@@ -100,7 +100,7 @@
         <varlistentry>
           <term>-f, --fullscreen</term>
           <listitem>
-            <para>Start in Fullscreen</para>
+            <para>Start fullscreen at the current desktop resolution.</para>
           </listitem>
         </varlistentry>
 
@@ -117,18 +117,7 @@
         <varlistentry>
           <term>-g, --geometry=WIDTHxHEIGHT</term>
           <listitem>
-            <para>Set the window resolution for pingus (default:
-            1024x768). Note that <option>--geometry</option> only
-            applies to the window resolution, for the fullscreen
-            resolution
-            use <option>--fullscreen-resolution</option></para>
-          </listitem>
-        </varlistentry>
-
-        <varlistentry>
-          <term>-R, --fullscreen-resolution=WIDTHxHEIGHT</term>
-          <listitem>
-            <para>Request an exclusive fullscreen resolution. By default Pingus uses the desktop resolution.</para>
+            <para>Set the window size (default 1024x768).</para>
           </listitem>
         </varlistentry>
 

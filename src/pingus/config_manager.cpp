@@ -36,7 +36,6 @@ ConfigManager::ConfigManager() :
   on_master_volume_change(),
   on_sound_volume_change(),
   on_music_volume_change(),
-  on_fullscreen_resolution_change(),
   on_fullscreen_change(),
   on_renderer_change(),
   on_resizable_change(),
@@ -113,34 +112,13 @@ ConfigManager::get_ui_scale() const
 }
 
 void
-ConfigManager::set_fullscreen_resolution(Size const& size)
-{
-  log_info("{}x{}", size.width(), size.height());
-
-  if (size != get_fullscreen_resolution())
-  {
-    if (Display::is_fullscreen() && !Display::set_fullscreen(true, size))
-      return;
-    on_fullscreen_resolution_change(size);
-  }
-
-  m_opts.fullscreen_resolution.set(size);
-}
-
-Size
-ConfigManager::get_fullscreen_resolution() const
-{
-  return m_opts.fullscreen_resolution.get();
-}
-
-void
 ConfigManager::set_fullscreen(bool v)
 {
   log_info("ConfigManager::set_fullscreen: {}", v);
 
   if (v != get_fullscreen())
   {
-    if (!Display::set_fullscreen(v, get_fullscreen_resolution()))
+    if (!Display::set_fullscreen(v))
     {
       on_fullscreen_change(get_fullscreen());
       return;
@@ -329,12 +307,8 @@ ConfigManager::apply(Options const& opts)
   if (opts.music_volume.is_set())
     set_music_volume(opts.music_volume.get());
 
-  // Startup can fall back to a window on embedded drivers. Use the
-  // actual mode and apply exclusive resolution only when requested.
+  // Startup can fall back to a window on embedded drivers.
   m_opts.fullscreen.set(Display::is_fullscreen());
-  if (Display::is_fullscreen() && opts.fullscreen_resolution.is_set() &&
-      !Display::set_fullscreen(true, opts.fullscreen_resolution.get()))
-    m_opts.fullscreen_resolution.set(Size(0, 0));
 
   if (opts.ui_scale.is_set())
     set_ui_scale(opts.ui_scale.get());

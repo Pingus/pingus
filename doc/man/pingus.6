@@ -49,7 +49,7 @@ Disable all log output
 Start in Window Mode
 .TP 
 -f, --fullscreen
-Start in Fullscreen
+Start fullscreen at the current desktop resolution.
 .TP 
 -r, --renderer=RENDERER
 Choose opengl (default), sdl or null. The OpenGL backend
@@ -58,14 +58,7 @@ SDL is available as a fallback. The null backend disables drawing
 for debugging.
 .TP 
 -g, --geometry=WIDTHxHEIGHT
-Set the window resolution for pingus (default:
-1024x768). Note that \*(T<\fB\-\-geometry\fR\*(T> only
-applies to the window resolution, for the fullscreen
-resolution
-use \*(T<\fB\-\-fullscreen\-resolution\fR\*(T>
-.TP 
--R, --fullscreen-resolution=WIDTHxHEIGHT
-Request an exclusive fullscreen resolution. By default Pingus uses the desktop resolution.
+Set the window size (default 1024x768).
 .TP 
 --ui-scale=PERCENT
 Scale menus, editor and in-game controls from 100 to

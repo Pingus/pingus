@@ -89,11 +89,6 @@ Options::from_file_reader(ReaderMapping const& reader)
     opts.geometry.set(size_value);
   }
 
-  if (reader.read("fullscreen-resolution", size_value))
-  {
-    opts.fullscreen_resolution.set(size_value);
-  }
-
   if (reader.read("fullscreen", bool_value))
   {
     opts.fullscreen.set(bool_value);
@@ -168,9 +163,6 @@ Options::save(Pathname const& filename) const
   if (geometry.is_set())
     writer.write("geometry", geometry.get());
 
-  if (fullscreen_resolution.is_set())
-    writer.write("fullscreen-resolution", fullscreen_resolution.get());
-
   if (fullscreen.is_set())
     writer.write("fullscreen", fullscreen.get());
 
@@ -216,7 +208,6 @@ Options::merge(Options const& rhs)
   mouse_grab.merge(rhs.mouse_grab);
   ui_scale.merge(rhs.ui_scale);
   geometry.merge(rhs.geometry);
-  fullscreen_resolution.merge(rhs.fullscreen_resolution);
 
   // Sound
   master_volume.merge(rhs.master_volume);

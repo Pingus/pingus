@@ -19,7 +19,6 @@
 
 #include "util/signal.hpp"
 
-#include "math/size.hpp"
 #include "pingus/options.hpp"
 #include "tinygettext/language.hpp"
 
@@ -53,10 +52,6 @@ public:
 
   void set_ui_scale(int percent);
   int get_ui_scale() const;
-
-  void set_fullscreen_resolution(Size const& size);
-  Size get_fullscreen_resolution() const;
-  Signal<void(Size)> on_fullscreen_resolution_change;
 
   void set_fullscreen(bool);
   bool get_fullscreen() const;

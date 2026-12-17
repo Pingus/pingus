@@ -18,7 +18,6 @@
 #define HEADER_PINGUS_ENGINE_DISPLAY_DISPLAY_HPP
 
 #include <memory>
-#include <vector>
 
 #include <geom/rect.hpp>
 #include <geom/size.hpp>
@@ -53,7 +52,7 @@ public:
   /** @return true on success (does not throw on video-mode failure). */
   static bool create_window(FramebufferType framebuffer_type, geom::isize const& size, bool fullscreen, bool resizable);
   static void shutdown();
-  static bool set_fullscreen(bool enabled, geom::isize resolution);
+  static bool set_fullscreen(bool enabled);
   static bool set_grab(bool enabled);
   static void sync_window_size();
   static void resize(geom::isize const& size);
@@ -63,8 +62,6 @@ public:
   static bool has_grab();
 
   static Framebuffer* get_framebuffer();
-
-  static std::vector<geom::isize> get_fullscreen_video_modes();
 
 private:
   Display();

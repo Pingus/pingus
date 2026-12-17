@@ -125,10 +125,9 @@ New profiles use OpenGL 3.3 Core by default, or OpenGL ES 2.0 on GLES
 builds. Existing renderer preferences still apply. Use `-r opengl` to
 try the shader backend or `-r sdl` to select the SDL fallback.
 
-Press **F11** or **Alt+Enter** to toggle fullscreen. The default **Desktop**
-resolution keeps the current monitor mode. Select a resolution in Options
-or pass `-R WIDTHxHEIGHT` to request an exclusive mode. The window size
-(`-g WIDTHxHEIGHT`, initially 1024×768) is independent.
+Press **F11** or **Alt+Enter** to toggle fullscreen, or use `-f` to start
+fullscreen. Pingus keeps the current desktop resolution. Use
+`-g WIDTHxHEIGHT` to set the window size (default 1024×768).
 
 
 Community levels

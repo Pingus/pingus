@@ -556,10 +556,6 @@ msgstr ""
 msgid "Print FPS"
 msgstr ""
 
-#: src/pingus/screens/option_menu.cpp:219
-msgid "Resolution:"
-msgstr ""
-
 #: src/pingus/screens/option_menu.cpp:220
 msgid "Renderer:"
 msgstr ""
@@ -786,10 +782,6 @@ msgstr ""
 
 #: src/pingus/pingus_main.cpp:198
 msgid "Set the window resolution for pingus (default: 800x600)"
-msgstr ""
-
-#: src/pingus/pingus_main.cpp:200
-msgid "Set the resolution used in fullscreen mode (default: 800x600)"
 msgstr ""
 
 #: src/pingus/pingus_main.cpp:202

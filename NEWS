@@ -48,8 +48,8 @@ Pingus 0.8.0 (unreleased)
   Press Z to reset zoom or Shift+Z to fit the level. The editor opens
   levels fitted to the canvas.
 * F11 and Alt+Enter now toggle fullscreen with both graphics backends.
-  Desktop fullscreen preserves the monitor mode. Choose a resolution
-  explicitly to request an exclusive mode.
+  Fullscreen always uses the desktop resolution. Pingus ignores old
+  fullscreen-resolution settings and no longer accepts -R.
 * Recover unsaved work from Open → Recovery in the editor. Pingus
   checks for changes every 15 seconds and when leaving a document.
 * The editor reports missing and recursive prefab references instead of

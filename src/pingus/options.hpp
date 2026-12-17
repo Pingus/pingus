@@ -81,7 +81,6 @@ struct Options
   Value<bool> mouse_grab;
   Value<int> ui_scale;
   Value<Size> geometry;
-  Value<Size> fullscreen_resolution;
 
   // Sound
   Value<int>  master_volume;
@@ -114,7 +113,6 @@ struct Options
     mouse_grab(),
     ui_scale(),
     geometry(),
-    fullscreen_resolution(),
     master_volume(),
     sound_volume(),
     music_volume(),

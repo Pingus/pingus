@@ -3,7 +3,6 @@
 
 #include "engine/display/sdl_window.hpp"
 
-#include <algorithm>
 #include <string_view>
 
 #include <SDL3_image/SDL_image.h>
@@ -112,27 +111,8 @@ SDLWindow::resizable() const
 }
 
 bool
-SDLWindow::set_fullscreen(bool enabled, geom::isize resolution)
+SDLWindow::set_fullscreen(bool enabled)
 {
-  if (enabled)
-  {
-    SDL_DisplayMode mode{};
-    bool const exclusive = resolution.width() > 0 && resolution.height() > 0;
-    if (exclusive && !SDL_GetClosestFullscreenDisplayMode(SDL_GetDisplayForWindow(m_window),
-                                                           resolution.width(), resolution.height(),
-                                                           0.0f, false, &mode))
-    {
-      log_error("Cannot select fullscreen resolution: {}", SDL_GetError());
-      return false;
-    }
-    // A null mode is desktop fullscreen and leaves the monitor mode alone.
-    if (!SDL_SetWindowFullscreenMode(m_window, exclusive ? &mode : nullptr))
-    {
-      log_error("Cannot apply fullscreen resolution: {}", SDL_GetError());
-      return false;
-    }
-  }
-
   // SDL restores the windowed geometry. Setting its size while fullscreen
   // would overwrite the dimensions we want to return to.
   if (enabled != fullscreen() && !SDL_SetWindowFullscreen(m_window, enabled))
@@ -141,27 +121,6 @@ SDLWindow::set_fullscreen(bool enabled, geom::isize resolution)
     return false;
   }
   return true;
-}
-
-std::vector<geom::isize>
-SDLWindow::fullscreen_sizes() const
-{
-  std::vector<geom::isize> sizes;
-  int count = 0;
-  auto** modes = SDL_GetFullscreenDisplayModes(SDL_GetDisplayForWindow(m_window), &count);
-  if (!modes)
-  {
-    log_warn("Cannot list fullscreen modes: {}", SDL_GetError());
-    return sizes;
-  }
-  for (int i = 0; i < count; ++i)
-  {
-    geom::isize const size(modes[i]->w, modes[i]->h);
-    if (std::ranges::find(sizes, size) == sizes.end())
-      sizes.push_back(size);
-  }
-  SDL_free(modes);
-  return sizes;
 }
 
 bool

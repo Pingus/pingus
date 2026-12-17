@@ -278,8 +278,6 @@ PingusMain::parse_args(int argc, char** argv)
                 _("Use the given renderer (default: opengl)"))
     .add_option('g', "geometry", "WIDTHxHEIGHT",
                 _("Set the window size (default 1024x768)"))
-    .add_option('R', "fullscreen-resolution", "WIDTHxHEIGHT",
-                _("Set the fullscreen resolution (default desktop)"))
     .add_option(371, {}, "ui-scale", "PERCENT",
                 _("Scale the interface from 100 to 300 in steps of 25 (default: 100)"))
     .add_option(346, {}, "software-cursor", "",
@@ -406,20 +404,6 @@ PingusMain::parse_args(int argc, char** argv)
             exit(EXIT_FAILURE);
           }
           cmd_options.geometry.set(Size(w, h));
-        }
-        break;
-
-      case 'R':
-        {
-          int w;
-          int h;
-          if (sscanf(opt.argument.c_str(), "%dx%d", &w, &h) != 2)
-          {
-            std::cout << "Resolution std::string is wrong, it should be like: \n"
-                      << "\"640x480\" or \"800x600\"" << std::endl;
-            exit(EXIT_FAILURE);
-          }
-          cmd_options.fullscreen_resolution.set(Size(w, h));
         }
         break;
 
@@ -618,21 +602,7 @@ PingusMain::print_greeting_message(FramebufferType renderer)
     std::cout << "music support:           disabled" << std::endl;
 #endif
 
-  std::cout << "fullscreen:              ";
-  if (cmd_options.fullscreen.is_set() && cmd_options.fullscreen.get())
-  {
-    auto const resolution = cmd_options.fullscreen_resolution.get();
-    if (resolution.width() > 0 && resolution.height() > 0)
-      std::cout << resolution.width() << "x" << resolution.height();
-    else
-      std::cout << "desktop";
-    std::cout << std::endl;
-  }
-  else
-  {
-    std::cout << "disabled" << std::endl;
-  }
-
+  std::cout << "fullscreen:              " << (Display::is_fullscreen() ? "desktop" : "disabled") << std::endl;
   std::cout << std::endl;
 }
 
@@ -689,7 +659,6 @@ PingusMain::run(int argc, char** argv)
     fullscreen = true;
     resizable = false;
 #else
-    // Window geometry is independent of the optional fullscreen mode.
     if (cmd_options.geometry.is_set())
     {
       screen_size = cmd_options.geometry.get();
