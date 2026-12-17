@@ -6,11 +6,15 @@
 
 #include <memory>
 
+#include <geom/fwd.hpp>
+
 #include "engine/sound/sound.hpp"
 
 namespace pingus {
 
-/** The effective playback mode of a level or demo and its audible feedback. */
+class DrawingContext;
+
+/** The effective playback mode of a level or demo and its audiovisual feedback. */
 class Playback
 {
 public:
@@ -18,6 +22,7 @@ public:
 
   /** Convert elapsed wall time to fixed simulation ticks. */
   int advance(float seconds, int delay_ms);
+  void draw_effect(DrawingContext& gc, geom::irect const& viewport, float depth) const;
 
   Mode mode() const { return m_mode; }
   void set_mode(Mode mode);
@@ -25,6 +30,7 @@ public:
 private:
   Mode m_mode = Normal;
   double m_tick_fraction = 0;
+  float m_tracking_time = 0;
   std::unique_ptr<sound::SoundLoop> m_winding;
 };
 

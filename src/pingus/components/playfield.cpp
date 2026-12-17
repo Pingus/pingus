@@ -23,16 +23,19 @@
 #include "pingus/pingu.hpp"
 #include "pingus/pingu_holder.hpp"
 #include "pingus/screens/game_session.hpp"
+#include "pingus/screens/playback.hpp"
 #include "pingus/server.hpp"
 #include "pingus/sound_event.hpp"
 #include "pingus/world.hpp"
 
 namespace pingus {
 
-Playfield::Playfield(Server* server_, GameSession* session_, gui::GUIManager const& gui_manager_) :
+Playfield::Playfield(Server* server_, GameSession* session_, gui::GUIManager const& gui_manager_,
+                     Playback const& playback_) :
   gui_manager(gui_manager_),
   server(server_),
   session(session_),
+  playback(playback_),
   current_pingu(nullptr),
   mouse_scrolling(false),
   primary_scroll_drag(false),
@@ -67,6 +70,7 @@ Playfield::draw(DrawingContext& gc)
   if (camera.viewport().size() != Display::get_pixel_size())
     gc.draw_fillrect(Rect(gc.get_rect().size()), Color(0, 0, 0), -10001);
   camera.draw(gc, *scene_context, -10000);
+  playback.draw_effect(gc, camera.viewport(), -9999);
 
   // Draw the scrolling band
   if (mouse_scrolling && !globals::drag_drop_scrolling && !primary_scroll_drag)

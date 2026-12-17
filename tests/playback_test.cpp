@@ -2,7 +2,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #include <gtest/gtest.h>
+#include <vector>
 
+#include "engine/display/drawing_context.hpp"
+#include "engine/display/null_framebuffer.hpp"
 #include "engine/sound/sound_dummy.hpp"
 #include "pingus/path_manager.hpp"
 #include "pingus/screens/playback.hpp"
@@ -75,6 +78,52 @@ TEST(PlaybackTest, winding_tracks_mode_changes_and_session_lifetime)
     EXPECT_EQ(log.active, 1);
   }
   EXPECT_EQ(log.active, 0);
+  sound::PingusSound::deinit();
+}
+
+TEST(PlaybackTest, tape_tracking_only_moves_over_the_fast_forward_viewport)
+{
+  struct Frame : NullFramebuffer
+  {
+    std::vector<geom::irect> strips;
+
+    void fill_rect_pixels(geom::irect const& rect, Color const& color) override
+    {
+      EXPECT_GT(color.a, 0);
+      EXPECT_LE(color.a, 64);
+      strips.push_back(rect);
+    }
+  };
+
+  g_path_manager.set_path("data/");
+  sound::PingusSound::init(std::make_unique<RecordingSound>());
+  Playback playback;
+  auto draw = [&] {
+    geom::irect const viewport(100, 40, 1500, 1160);
+    geom::irect const ui(0, 0, 800, 600);
+    Frame frame;
+    frame.set_scale(UIScale(200, {1600, 1200}));
+    DrawingContext gc(ui);
+    playback.draw_effect(gc, viewport, 0);
+    gc.render(frame, ui);
+    for (auto const& strip : frame.strips)
+      EXPECT_TRUE(geom::contains(viewport, strip));
+    return frame.strips;
+  };
+
+  EXPECT_TRUE(draw().empty());
+  playback.set_mode(Playback::FastForward);
+  auto const start = draw();
+  EXPECT_FALSE(start.empty());
+  EXPECT_EQ(draw(), start);
+  EXPECT_EQ(playback.advance(0.1f, 1000), 0);
+  EXPECT_NE(draw(), start);
+  playback.set_mode(Playback::Paused);
+  EXPECT_TRUE(draw().empty());
+  playback.set_mode(Playback::FastForward);
+  EXPECT_EQ(draw(), start);
+  playback.set_mode(Playback::Normal);
+  EXPECT_TRUE(draw().empty());
   sound::PingusSound::deinit();
 }
 

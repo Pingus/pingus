@@ -357,7 +357,8 @@ Keypad Enter resets it. Game time always uses 50 ticks per second.</para>
           <term><keycombo><keycap>F</keycap></keycombo></term>
           <listitem>
             <para>
-              Hold to fast-forward
+              Hold to fast-forward. Faint tracking lines move across the
+              playfield while fast-forward is active.
             </para>
           </listitem>
         </varlistentry>

@@ -63,7 +63,8 @@ Pingus 0.8.0 (unreleased)
   --userdir still keeps the entire profile together.
 * Scroll through levelsets and levels with the mouse wheel or drag the
   new chalk scrollbar. The thumb shows how much of the list is visible.
-* Fast-forward now sounds like a VCR winding tape in levels and demos.
+* Fast-forward in levels and demos pairs the sound of a winding VCR
+  with faint tracking lines that roll across the playfield.
   Pause, resume and single-step controls also give audible feedback.
 * Changing actions now makes a click. Unused number keys keep the
   current selection.

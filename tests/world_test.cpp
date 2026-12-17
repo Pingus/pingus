@@ -37,6 +37,7 @@
 #include "pingus/resource.hpp"
 #include "pingus/resume_state.hpp"
 #include "util/system.hpp"
+#include "pingus/screens/playback.hpp"
 #include "pingus/server.hpp"
 #include "pingus/sound_event.hpp"
 #include "pingus/state_hash.hpp"
@@ -661,7 +662,8 @@ TEST_F(WorldTest, scaled_ui_keeps_native_viewport_and_drag_precision)
   PingusLevel level(Pathname("levels/tutorial/basher-tutorial-grumbel.pingus", Pathname::DATA_PATH));
   Server server(level, false);
   gui::GUIManager gui;
-  auto* view = gui.create<Playfield>(&server, nullptr, gui);
+  Playback playback;
+  auto* view = gui.create<Playfield>(&server, nullptr, gui, playback);
   EXPECT_EQ(view->get_viewport().size(), Size(1600, 1200));
   view->set_viewpoint(960, 600);
 

@@ -31,6 +31,7 @@ class Pingu;
 class World;
 class Server;
 class GameSession;
+class Playback;
 class ButtonPanel;
 class View;
 
@@ -42,6 +43,7 @@ private:
   gui::GUIManager const& gui_manager;
   Server* server;
   GameSession* session;
+  Playback const& playback;
 
   Pingu* current_pingu;
   bool mouse_scrolling;
@@ -61,7 +63,7 @@ private:
   Vector2i drag_origin;
 
 public:
-  Playfield(Server*, GameSession*, gui::GUIManager const& gui_manager);
+  Playfield(Server*, GameSession*, gui::GUIManager const& gui_manager, Playback const& playback);
   ~Playfield() override;
 
   /** Returns the point onto which the Playfield is currently focused

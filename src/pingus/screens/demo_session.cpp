@@ -112,7 +112,7 @@ DemoSession::DemoSession(Pathname const& pathname_) :
   pcounter = gui_manager->create<PingusCounter>(server.get());
   gui_manager->create<ButtonPanel>(server.get(), Vector2i(0, (size.height() - 100)/2));
 
-  playfield = gui_manager->create<Playfield>(server.get(), nullptr, *gui_manager);
+  playfield = gui_manager->create<Playfield>(server.get(), nullptr, *gui_manager, playback);
 
   small_map = gui_manager->create<SmallMap>(server.get(), playfield, Rect(geom::ipoint(5, size.height() - 105), Size(175, 100)));
 

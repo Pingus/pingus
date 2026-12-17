@@ -62,7 +62,7 @@ GameSession::GameSession(std::unique_ptr<Server> simulation, bool show_result) :
   log_debug("GameSession");
   if (!developer_mode) server->enable_history();
 
-  playfield = gui_manager->create<Playfield>(get_server(), this, *gui_manager);
+  playfield = gui_manager->create<Playfield>(get_server(), this, *gui_manager, playback);
 
   pcounter = gui_manager->create<PingusCounter>(get_server());
   small_map = gui_manager->create<SmallMap>(get_server(), playfield, Rect(geom::ipoint(5, size.height() - 105), Size(175, 100)));
