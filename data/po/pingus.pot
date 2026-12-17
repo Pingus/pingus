@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2013-02-13 03:15+0100\n"
+"POT-Creation-Date: 2026-12-17 16:31+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -16,6 +16,42 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=ASCII\n"
 "Content-Transfer-Encoding: 8bit\n"
+
+#: src/editor/object_properties.cpp:72
+msgid "X-Pos:"
+msgstr ""
+
+#: src/editor/object_properties.cpp:76
+msgid "Y-Pos:"
+msgstr ""
+
+#: src/editor/object_properties.cpp:127
+msgid "on"
+msgstr ""
+
+#: src/pingus/object_schema.cpp:291
+msgid "GPType:"
+msgstr ""
+
+#: src/pingus/object_schema.cpp:306
+msgid "Stretch-X:"
+msgstr ""
+
+#: src/pingus/object_schema.cpp:307
+msgid "Stretch-Y:"
+msgstr ""
+
+#: src/pingus/object_schema.cpp:308
+msgid "Aspect:"
+msgstr ""
+
+#: src/pingus/object_schema.cpp:340
+msgid "Intensity:"
+msgstr ""
+
+#: src/pingus/object_schema.cpp:356
+msgid "Speed:"
+msgstr ""
 
 #: src/editor/object_properties.cpp:87 src/editor/object_properties.cpp:515
 msgid "Object:"
@@ -230,6 +266,10 @@ msgstr ""
 msgid "Exit"
 msgstr ""
 
+#: src/editor/file_dialog.cpp:73
+msgid "Recovery"
+msgstr ""
+
 #: src/editor/file_dialog.cpp:58
 msgid "Datadir"
 msgstr ""
@@ -298,6 +338,35 @@ msgstr ""
 msgid "Music:"
 msgstr ""
 
+#: src/editor/editor_screen.cpp:107
+msgid "Create new level"
+msgstr ""
+
+#: src/editor/editor_screen.cpp:108
+msgid "Replace current level with an empty new one?"
+msgstr ""
+
+#: src/editor/editor_screen.cpp:113
+msgid "Replace existing file?"
+msgstr ""
+
+#: src/editor/editor_screen.cpp:154 src/editor/editor_screen.cpp:175
+#: src/editor/editor_screen.cpp:413
+msgid "Could not save recovery copy"
+msgstr ""
+
+#: src/editor/editor_screen.cpp:259
+msgid "Could not save file"
+msgstr ""
+
+#: src/editor/editor_screen.cpp:296
+msgid "Could not open file"
+msgstr ""
+
+#: src/editor/editor_screen.cpp:449
+msgid "Could not play level"
+msgstr ""
+
 #: src/editor/editor_screen.cpp:230
 msgid "== Editor Help =="
 msgstr ""
@@ -348,8 +417,16 @@ msgid ""
 "have to change that reference.\n"
 msgstr ""
 
+#: src/editor/message_box.cpp:39
+msgid "Ok"
+msgstr ""
+
 #: src/editor/message_box.cpp:37
 msgid "Replace"
+msgstr ""
+
+#: src/editor/object_selector_list.cpp:147
+msgid "Could not add object"
 msgstr ""
 
 #: src/editor/object_selector.cpp:165
@@ -404,9 +481,9 @@ msgstr ""
 msgid "Prefab Object"
 msgstr ""
 
-#: src/pingus/components/pingus_counter.cpp:43
-#, c-format, boost-format
-msgid "Released:%3d/%d   Out:%3d   Saved:%3d/%d"
+#: src/pingus/components/pingus_counter.cpp:55
+#, c++-format
+msgid "Released:{:3d}/{:d}   Out:{:3d}   Saved:{:3d}/{:d}"
 msgstr ""
 
 #: src/pingus/action_name.cpp:27
@@ -532,6 +609,14 @@ msgstr ""
 msgid "Close"
 msgstr ""
 
+#: src/pingus/screens/option_menu.cpp:186
+msgid "UI Scale:"
+msgstr ""
+
+#: src/pingus/screens/option_menu.cpp:308
+msgid "UI scale limited by window size: "
+msgstr ""
+
 #: src/pingus/screens/option_menu.cpp:208
 msgid "Fullscreen"
 msgstr ""
@@ -620,6 +705,18 @@ msgstr ""
 msgid ""
 "..:: Ctrl-g: mouse grab   ::   F10: fps counter   ::   F11: "
 "fullscreen   ::   F12: screenshot ::.."
+msgstr ""
+
+#: src/pingus/screens/pingus_menu.cpp:94
+msgid "..:: F10: fps counter   ::   F12: screenshot ::.."
+msgstr ""
+
+#: src/pingus/screens/result_screen.cpp:255
+msgid "Most saved"
+msgstr ""
+
+#: src/pingus/screens/result_screen.cpp:261
+msgid "Fastest win"
 msgstr ""
 
 #: src/pingus/screens/result_screen.cpp:91
@@ -724,6 +821,26 @@ msgstr ""
 
 #: src/pingus/worldmap/worldmap_screen.cpp:113
 msgid "Leave?"
+msgstr ""
+
+#: src/pingus/pingus_main.cpp:280
+msgid "Set the window size (default 1024x768)"
+msgstr ""
+
+#: src/pingus/pingus_main.cpp:282
+msgid "Scale the interface from 100 to 300 in steps of 25 (default: 100)"
+msgstr ""
+
+#: src/pingus/pingus_main.cpp:308
+msgid "Open the sprite / animset viewer (optional FILE)"
+msgstr ""
+
+#: src/pingus/pingus_main.cpp:314
+msgid "Keep all user files in DIR"
+msgstr ""
+
+#: src/pingus/pingus_main.cpp:318
+msgid "Don't read the default configuration file"
 msgstr ""
 
 #: src/pingus/pingus_main.cpp:175
@@ -1374,7 +1491,7 @@ msgstr ""
 #: data/levels/halloween2011/halloween19-rz.pingus:6
 msgid ""
 "This is the last stage the pingus have to pass during this Halloween. Two "
-"oddly familiar column are in the way. What do they mean? The two groups of "
+"oddly familiar columns are in the way. What do they mean? The two groups of "
 "pingus have to work together to make it down the columns to the exit far "
 "below."
 msgstr ""
@@ -2149,6 +2266,24 @@ msgstr ""
 msgid "Escape from alien"
 msgstr ""
 
+#: data/levelsets/around-the-world-yoram.levelset:3
+msgid "Around the world"
+msgstr ""
+
+#: data/levelsets/around-the-world-yoram.levelset:4
+msgid ""
+"Enjoy this adventure around the world visiting\n"
+"                     different countries and landscapes."
+msgstr ""
+
+#: data/levelsets/crowdus.levelset:3
+msgid "The Eight Pingus"
+msgstr ""
+
+#: data/levelsets/crowdus.levelset:4
+msgid "Eight Pingus get separated from the others."
+msgstr ""
+
 #: data/levelsets/crystal.levelset:3
 msgid "Crystal"
 msgstr ""
@@ -2219,6 +2354,22 @@ msgstr ""
 
 #: data/levelsets/pacman.levelset:4
 msgid "Trapped in a video game"
+msgstr ""
+
+#: data/levelsets/pollution.levelset:2
+msgid "Pollution"
+msgstr ""
+
+#: data/levelsets/pollution.levelset:3
+msgid "Stop the pollution"
+msgstr ""
+
+#: data/levelsets/space-adventure.levelset:3
+msgid "Space adventure"
+msgstr ""
+
+#: data/levelsets/space-adventure.levelset:4
+msgid "Going beyond planet Earth and familiar lands"
 msgstr ""
 
 #: data/levelsets/xmas2011.levelset:3

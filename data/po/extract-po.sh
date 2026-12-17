@@ -16,9 +16,10 @@ xgettext \
     --boost \
     --directory "." \
     --output "${OUT}.tmp" \
-    --from=code=ASCII \
+    --from-code=UTF-8 \
     --keyword=_ \
     --keyword=N_ \
+    --keyword=label:2 \
     --files-from "$TMP"
 echo "done"
 
