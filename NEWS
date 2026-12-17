@@ -38,8 +38,9 @@ Pingus 0.8.0 (unreleased)
   Help or press Escape to close it.
 * Editor text fields require focus. Typing no longer triggers mapped
   actions, and Backspace removes a complete UTF-8 character.
-* New desktop profiles default to OpenGL 3.3 Core. Existing renderer
-  preferences and the SDL fallback remain available.
+* New desktop profiles default to OpenGL 3.3 Core. Pingus keeps existing
+  renderer preferences and falls back to SDL if OpenGL fails. The
+  renderer picker is gone from Options. Use --renderer for one run.
 * Windows stay responsive while screens crossfade or wipe like a
   chalkboard. Gameplay waits until the transition finishes.
 * Keep and display the fastest win and most Pingus saved independently

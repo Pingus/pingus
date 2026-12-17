@@ -113,17 +113,6 @@ OptionMenu::OptionMenu() :
     config_manager.set_ui_scale(UIScale::minimum + box->get_current_choice() * UIScale::step);
   }));
 
-  auto renderer_box = std::make_unique<ChoiceBox>(Rect());
-  renderer_box->add_choice("sdl");
-  renderer_box->add_choice("opengl");
-
-  switch(config_manager.get_renderer())
-  {
-    case FramebufferType::SDL: renderer_box->set_current_choice(0); break;
-    case FramebufferType::OPENGL: renderer_box->set_current_choice(1); break;
-    default: assert(false && "unknown renderer type");
-  }
-
   m_language = dictionary_manager.get_language();
 
   auto language_box = std::make_unique<ChoiceBox>(Rect());
@@ -180,7 +169,6 @@ OptionMenu::OptionMenu() :
   C(music_volume_box->on_change.connect(std::bind(&OptionMenu::on_music_volume_change, this, std::placeholders::_1)));
 
   C(language_box->on_change.connect(std::bind(&OptionMenu::on_language_change, this, std::placeholders::_1)));
-  C(renderer_box->on_change.connect(std::bind(&OptionMenu::on_renderer_change, this, std::placeholders::_1)));
 
   x_pos = 0;
   y_pos = 0;
@@ -195,7 +183,6 @@ OptionMenu::OptionMenu() :
 
   x_pos = 1;
   y_pos = 0;
-  add_item(_("Renderer:"), std::move(renderer_box));
   add_item(_("UI Scale:"), std::move(scale_box));
   add_item(_("Language:"), std::move(language_box));
   y_pos += 1;
@@ -440,12 +427,6 @@ OptionMenu::on_language_change(const std::string &str)
     m_language = it->second;
     config_manager.set_language(it->second);
   }
-}
-
-void
-OptionMenu::on_renderer_change(std::string const& str)
-{
-  config_manager.set_renderer(FramebufferType_from_string(str));
 }
 
 } // namespace pingus

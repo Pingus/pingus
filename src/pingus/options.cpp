@@ -239,6 +239,7 @@ CommandLineOptions::merge(CommandLineOptions const& rhs)
   Options::merge(rhs);
 
   rest.merge(rhs.rest);
+  renderer_override.merge(rhs.renderer_override);
   list_languages.merge(rhs.list_languages);
   editor.merge(rhs.editor);
   sprite_view.merge(rhs.sprite_view);

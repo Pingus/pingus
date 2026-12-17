@@ -99,7 +99,6 @@ public:
   void on_music_volume_change(int v);
 
   void on_language_change(std::string const& str);
-  void on_renderer_change(std::string const& str);
 
   void save_language();
 

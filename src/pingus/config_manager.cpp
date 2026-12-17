@@ -37,7 +37,6 @@ ConfigManager::ConfigManager() :
   on_sound_volume_change(),
   on_music_volume_change(),
   on_fullscreen_change(),
-  on_renderer_change(),
   on_resizable_change(),
   on_mouse_grab_change(),
   on_print_fps_change(),
@@ -133,18 +132,6 @@ bool
 ConfigManager::get_fullscreen() const
 {
   return m_opts.fullscreen.get();
-}
-
-void
-ConfigManager::set_renderer(FramebufferType type)
-{
-  return m_opts.framebuffer_type.set(type);
-}
-
-FramebufferType
-ConfigManager::get_renderer() const
-{
-  return m_opts.framebuffer_type.get();
 }
 
 void
@@ -294,9 +281,6 @@ void
 ConfigManager::apply(Options const& opts)
 {
   m_opts.merge(opts);
-
-  if (!m_opts.framebuffer_type.is_set())
-    set_renderer(FramebufferType::OPENGL);
 
   if (opts.master_volume.is_set())
     set_master_volume(opts.master_volume.get());

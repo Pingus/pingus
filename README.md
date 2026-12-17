@@ -122,8 +122,9 @@ Window and fullscreen
 ---------------------
 
 New profiles use OpenGL 3.3 Core by default, or OpenGL ES 2.0 on GLES
-builds. Existing renderer preferences still apply. Use `-r opengl` to
-try the shader backend or `-r sdl` to select the SDL fallback.
+builds. Pingus falls back to SDL if OpenGL fails to start. Existing
+renderer preferences still apply. For troubleshooting, use `-r opengl`
+or `-r sdl` to override the renderer for one run.
 
 Press **F11** or **Alt+Enter** to toggle fullscreen, or use `-f` to start
 fullscreen. Pingus keeps the current desktop resolution. Use

@@ -275,7 +275,7 @@ PingusMain::parse_args(int argc, char** argv)
     .add_option('f', "fullscreen", "",
                 _("Start in Fullscreen"))
     .add_option('r', "renderer", "RENDERER",
-                _("Use the given renderer (default: opengl)"))
+                _("Override the renderer for this run (default: opengl)"))
     .add_option('g', "geometry", "WIDTHxHEIGHT",
                 _("Set the window size (default 1024x768)"))
     .add_option(371, {}, "ui-scale", "PERCENT",
@@ -346,12 +346,7 @@ PingusMain::parse_args(int argc, char** argv)
         }
         else
         {
-          cmd_options.framebuffer_type.set(FramebufferType_from_string(opt.argument));
-
-          //FIXME:
-          //std::cout << "Unknown renderer: " << opt.argument
-          //<< " use '--renderer help' to get a list of available renderer" << std::endl;
-          //exit(EXIT_FAILURE);
+          cmd_options.renderer_override.set(FramebufferType_from_string(opt.argument));
         }
         break;
 
@@ -648,6 +643,8 @@ PingusMain::run(int argc, char** argv)
     // init the display
     FramebufferType fbtype = cmd_options.framebuffer_type.is_set() ?
       cmd_options.framebuffer_type.get() : FramebufferType::OPENGL;
+    if (cmd_options.renderer_override.is_set())
+      fbtype = cmd_options.renderer_override.get();
 
     bool fullscreen = cmd_options.fullscreen.is_set() ? cmd_options.fullscreen.get() : false;
     bool resizable  = cmd_options.resizable.is_set()  ? cmd_options.resizable.get()  : true;
@@ -679,9 +676,6 @@ PingusMain::run(int argc, char** argv)
       fbtype = FramebufferType::SDL;
       if (!system.create_window(fbtype, screen_size, fullscreen, resizable))
         raise_error("couldn't create SDL fallback window");
-
-      // Keep Options in sync with the renderer that actually started.
-      cmd_options.framebuffer_type.set(fbtype);
     }
 
     print_greeting_message(fbtype);

@@ -107,9 +107,10 @@
         <varlistentry>
           <term>-r, --renderer=RENDERER</term>
           <listitem>
-            <para>Choose opengl (default), sdl or null. The OpenGL backend
-            uses OpenGL 3.3 Core or OpenGL ES 2.0 depending on the build.
-            SDL is available as a fallback. The null backend disables drawing
+            <para>Override the renderer for this run. Choose opengl (default),
+            sdl or null. The OpenGL backend uses OpenGL 3.3 Core or
+            OpenGL ES 2.0 depending on the build. Pingus falls back to SDL
+            if OpenGL fails to start. The null backend disables drawing
             for debugging.</para>
           </listitem>
         </varlistentry>

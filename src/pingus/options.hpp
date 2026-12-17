@@ -141,6 +141,8 @@ struct Options
 struct CommandLineOptions : public Options
 {
   Value<std::string> rest;
+  // A one-run override must never replace the saved renderer preference.
+  Value<FramebufferType> renderer_override;
 
   // Modes
   Value<bool> list_languages;
@@ -150,6 +152,7 @@ struct CommandLineOptions : public Options
 
   CommandLineOptions() :
     rest(),
+    renderer_override(),
     list_languages(),
     editor(),
     sprite_view(),

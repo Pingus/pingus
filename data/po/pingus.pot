@@ -556,10 +556,6 @@ msgstr ""
 msgid "Print FPS"
 msgstr ""
 
-#: src/pingus/screens/option_menu.cpp:220
-msgid "Renderer:"
-msgstr ""
-
 #: src/pingus/screens/option_menu.cpp:222
 msgid "Language:"
 msgstr ""
@@ -777,7 +773,7 @@ msgid "Start in Fullscreen"
 msgstr ""
 
 #: src/pingus/pingus_main.cpp:196
-msgid "Use the given renderer (default: sdl)"
+msgid "Override the renderer for this run (default: opengl)"
 msgstr ""
 
 #: src/pingus/pingus_main.cpp:198

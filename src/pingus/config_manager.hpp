@@ -57,10 +57,6 @@ public:
   bool get_fullscreen() const;
   Signal<void(bool)> on_fullscreen_change;
 
-  void set_renderer(FramebufferType type);
-  FramebufferType get_renderer() const;
-  Signal<void(FramebufferType)> on_renderer_change;
-
   void set_resizable(bool);
   bool get_resizable() const;
   Signal<void(bool)> on_resizable_change;
