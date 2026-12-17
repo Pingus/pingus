@@ -63,18 +63,28 @@ def jackhammer():
 
 
 def bash():
-    # A padded impact followed by a few grains breaking free.
+    # Wall contacts are usually 18 ticks apart, occasionally 24 (480 ms).
+    # Let the scrape taper into the next stroke even on the longer swing.
     rng = Random(1979)
     samples = []
-    low = high = 0.0
-    for i in range(round(0.18 * RATE)):
-        t = i / RATE
+    length = round(0.52 * RATE)
+    low = body = grit = pressure = 0.0
+    next_grain = 0
+    for i in range(length):
+        u = i / (length - 1)
+        speed = sin(tau * u / 2) * (1.4 - u)
+        # A low rasp with finer grit that brightens mid-stroke.
         noise = rng.uniform(-1, 1)
-        low += 0.025 * (noise - low)
-        high += 0.33 * (noise - high)
-        thump = sin(tau * (91 * t + 1.8 * (1 - exp(-55 * t)))) * exp(-38 * t)
-        grit = exp(-48 * t) + sum(0.55 * exp(-240 * abs(t - hit)) for hit in (0.023, 0.041, 0.074))
-        samples.append((1 - exp(-950 * t)) * (thump + 1.6 * (high - low) * grit))
+        grit += (0.18 + 0.24 * speed) * (noise - grit)
+        body += 0.09 * (grit - body)
+        low += 0.028 * (body - low)
+        # Uneven friction across the wall, without separate impacts.
+        if i == next_grain:
+            next_grain += round(rng.uniform(0.002, 0.009) * RATE)
+            target = rng.uniform(0.45, 1.55)
+        pressure += 0.014 * (target - pressure)
+        scrape = (body - low) + 0.45 * pressure * (grit - body)
+        samples.append(speed ** 0.6 * pressure * scrape)
     write("bash", samples)
 
 

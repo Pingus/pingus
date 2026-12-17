@@ -5,7 +5,7 @@ Pingus 0.8.0 (unreleased)
 * Change sound samples and volume per event in sounds/events.scm.
 * Bashers, miners and diggers kick up shaded chips of terrain that
   stand out against snow and dark tunnels.
-  Basher punches thud against the wall, miners tap their picks and
+  Bashers scrape through walls, miners tap their picks and
   diggers have a soft jackhammer rattle.
 * Support disposable authentication for public Nostr reads and an
   explicit --relay-key for relays that omit their group signing key.

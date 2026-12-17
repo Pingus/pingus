@@ -11,7 +11,7 @@
     (metal-hit           (sample "chink"))
     (miner-strike        (sample "pick") (volume 0.32))
     (digger-drill        (sample "drill") (volume 0.15))
-    (basher-strike       (sample "bash") (volume 0.30))
+    (basher-strike       (sample "bash") (volume 0.14))
     (bridge-running-out  (sample "ting"))
     (armageddon-armed    (sample "tick") (volume 0.55))
     (armageddon-started  (sample "goodidea"))
