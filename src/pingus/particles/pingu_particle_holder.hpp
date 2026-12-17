@@ -20,6 +20,7 @@
 #include <vector>
 
 #include "engine/display/sprite.hpp"
+#include "math/color.hpp"
 #include "math/vector2f.hpp"
 
 class SceneContext;
@@ -51,16 +52,31 @@ private:
     PinguParticle (int x, int y, Random& rng);
   };
 
+  static constexpr int chip_lifetime = 14;
+  static constexpr int dig_sound_interval = 8;
+
+  struct Chip {
+    glm::vec2 pos;
+    glm::vec2 velocity;
+    Color color;
+    int life;
+  };
+
 private:
   Sprite surface;
   std::vector<PinguParticle> particles;
+  std::vector<Chip> chips = {};
+  int dig_sound_delay = 0;
 
 public:
   explicit PinguParticleHolder(World& world);
 
   void snapshot(Snapshot& archive);
+  void snapshot_dig_effects(Snapshot& archive);
   void add_particle (int x, int y);
 
+  /** Sample the ground before the cut. Direction is zero for a vertical drill. */
+  void add_dig_effect(int x, int y, int direction);
 
   /// Let the particle move
   void update();

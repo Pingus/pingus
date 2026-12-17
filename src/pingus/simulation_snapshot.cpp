@@ -175,12 +175,36 @@ void World::snapshot(Snapshot& archive)
   level_objects(archive, registry);
   archive(*gfx_map, *pingus);
   archive(*pingu_particle_holder, *rain_particle_holder, *smoke_particle_holder, *snow_particle_holder);
+  pingu_particle_holder->snapshot_dig_effects(archive);
 }
 
 void particles::PinguParticleHolder::snapshot(Snapshot& ar)
 {
   particle_list(ar, particles, [&](PinguParticle& p) {
     ar(p.livetime, p.use_frame2, p.pos.x, p.pos.y, p.velocity.x, p.velocity.y);
+  });
+}
+
+void particles::PinguParticleHolder::snapshot_dig_effects(Snapshot& ar)
+{
+  // Optional tail so older saves and levels without digging stay unchanged.
+  if (ar.reading() ? ar.remaining().empty() : chips.empty() && dig_sound_delay == 0)
+    return;
+
+  ar(dig_sound_delay);
+  if (dig_sound_delay < 0 || dig_sound_delay > dig_sound_interval)
+    throw std::runtime_error("Invalid digging sound delay in snapshot");
+
+  particle_list(ar, chips, [&](Chip& chip) {
+    ar(chip.pos.x, chip.pos.y, chip.velocity.x, chip.velocity.y, chip.life);
+    ar.bytes(&chip.color.r, 1);
+    ar.bytes(&chip.color.g, 1);
+    ar.bytes(&chip.color.b, 1);
+    ar.bytes(&chip.color.a, 1);
+    if (chip.life < 1 || chip.life > chip_lifetime ||
+        std::abs(chip.pos.x) > 1e7f || std::abs(chip.pos.y) > 1e7f ||
+        std::abs(chip.velocity.x) > 10 || std::abs(chip.velocity.y) > 10)
+      throw std::runtime_error("Invalid terrain chip in snapshot");
   });
 }
 

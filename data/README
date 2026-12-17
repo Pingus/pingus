@@ -12,8 +12,9 @@ levels/
 	Contains all levels files and the data, they need.
 
 sounds/
-	Contains WAV sound effects. Run python3 tools/generate-vcr-sounds.py
-	from the project root to recreate the fast-forward sounds.
+	Contains WAV sound effects. From the project root, run
+	python3 tools/generate-vcr-sounds.py for the fast-forward sounds
+	or python3 tools/generate-dig-sounds.py for the pick and drill.
 
 music/
 	Contains the music modules.

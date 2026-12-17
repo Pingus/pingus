@@ -19,11 +19,16 @@
 
 #include "engine/display/scene_context.hpp"
 #include "engine/sound/sound.hpp"
+#include "pingus/particles/pingu_particle_holder.hpp"
 #include "pingus/pingu.hpp"
 #include "pingus/pingu_enums.hpp"
 #include "pingus/world.hpp"
 
 namespace pingus::actions {
+
+namespace {
+constexpr int mine_interval = 4;
+}
 
 Miner::Miner (Pingu* p) :
   PinguAction(p),
@@ -42,7 +47,7 @@ Miner::update()
 
   delay_count += 1;
 
-  if (delay_count % 4 == 0)
+  if (delay_count % mine_interval == 0)
   {
     if (rel_getpixel(0, -1) == Groundtype::GP_NOTHING)
     {
@@ -77,24 +82,19 @@ Miner::update()
 void
 Miner::mine(bool final)
 {
-  if (!final)
+  World& world = *pingu->get_world();
+  // The pick reaches the ground on frame 4. Several cuts make up a swing.
+  if (!final && clock[pingu->direction()].entered_frame(4, mine_interval))
   {
-    if (delay_count % 2 == 0)
-    {
-      // regular mine action
-      pingu->get_world()->remove(miner_radius,
-                                    pingu->get_xi() - (miner_radius.get_width() / 2) + pingu->direction(),
-                                    pingu->get_yi() - miner_radius.get_height() + 2);
-    }
+    world.get_pingu_particle_holder()->add_dig_effect(
+      pingu->get_xi(), pingu->get_yi() + 1, pingu->direction());
   }
-  else
-  {
-    // the last mine action before switching to another action
-    CollisionMask& radius = (pingu->direction() == Direction::LEFT) ? miner_radius_left : miner_radius_right;
-    pingu->get_world()->remove(radius,
-                                  pingu->get_xi() - (radius.get_width() / 2) + pingu->direction(),
-                                  pingu->get_yi() - radius.get_height() + 2);
-  }
+
+  auto const& final_radius = pingu->direction().is_left() ? miner_radius_left : miner_radius_right;
+  auto const& radius = final ? final_radius : miner_radius;
+  world.remove(radius,
+               pingu->get_xi() - radius.get_width() / 2 + pingu->direction(),
+               pingu->get_yi() - radius.get_height() + 2);
 }
 
 void

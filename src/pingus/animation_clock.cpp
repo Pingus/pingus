@@ -77,6 +77,18 @@ AnimationClock::update()
   }
 }
 
+bool
+AnimationClock::entered_frame(int frame, int ticks) const
+{
+  if (m_finished || !m_frame_delay || frame < 0 || frame >= m_frame_count)
+    return false;
+
+  int elapsed = m_tick_count - frame * m_frame_delay;
+  if (elapsed < 0 && m_loop)
+    elapsed += m_frame_count * m_frame_delay;
+  return elapsed >= 0 && elapsed < ticks * kTickMillis;
+}
+
 void
 AnimationClock::snapshot(Snapshot& archive)
 {

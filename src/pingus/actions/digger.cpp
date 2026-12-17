@@ -18,10 +18,15 @@
 
 #include "engine/display/scene_context.hpp"
 #include "engine/sound/sound.hpp"
+#include "pingus/particles/pingu_particle_holder.hpp"
 #include "pingus/pingu.hpp"
 #include "pingus/world.hpp"
 
 namespace pingus::actions {
+
+namespace {
+constexpr int dig_interval = 4;
+}
 
 Digger::Digger(Pingu* p) :
   PinguAction(p),
@@ -51,7 +56,7 @@ Digger::update()
       dig(true);
       pingu->set_action(ActionName::WALKER);
     }
-    else if (delay_count % 4 == 0)
+    else if (delay_count % dig_interval == 0)
     {
       dig(false);
     }
@@ -80,18 +85,17 @@ Digger::have_something_to_dig()
 void
 Digger::dig(bool final)
 {
-  if (!final)
+  World& world = *pingu->get_world();
+  // Accent the first cut and every fifth cut of the drill after that.
+  if (!final && delay_count % (5 * dig_interval) == dig_interval)
   {
-    pingu->get_world()->remove(digger_radius,
-                                  pingu->get_xi() - digger_radius.get_width() / 2,
-                                  pingu->get_yi() - digger_radius.get_height() + 2);
+    world.get_pingu_particle_holder()->add_dig_effect(
+      pingu->get_xi(), pingu->get_yi() + 1, Direction::NONE);
   }
-  else
-  {
-    pingu->get_world()->remove(digger_radius_final,
-                                  pingu->get_xi() - digger_radius.get_width() / 2,
-                                  pingu->get_yi() - digger_radius.get_height() + 2);
-  }
+
+  world.remove(final ? digger_radius_final : digger_radius,
+               pingu->get_xi() - digger_radius.get_width() / 2,
+               pingu->get_yi() - digger_radius.get_height() + 2);
   pingu->set_pos(pingu->get_xi(), pingu->get_yi() + 1);
 }
 

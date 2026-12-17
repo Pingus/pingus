@@ -48,6 +48,10 @@ public:
   int frame() const { return m_frame; }
   int frame_count() const { return m_frame_count; }
 
+  /** Did the clock pass the start of this frame in the last ticks?
+      For actions that check for a strike less often than they animate. */
+  bool entered_frame(int frame, int ticks) const;
+
   /** Current frame as a fraction of the frame count, in [0, 1) */
   float progress() const;
 

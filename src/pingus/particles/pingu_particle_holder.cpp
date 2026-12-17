@@ -18,6 +18,7 @@
 
 #include "engine/display/scene_context.hpp"
 #include "pingus/collision_map.hpp"
+#include "pingus/ground_map.hpp"
 #include "pingus/world.hpp"
 
 namespace pingus::particles {
@@ -65,8 +66,54 @@ PinguParticleHolder::add_particle (int x, int y)
 }
 
 void
+PinguParticleHolder::add_dig_effect(int x, int y, int direction)
+{
+  int const ground = world->get_colmap()->getpixel(x, y);
+  if (ground != Groundtype::GP_GROUND && ground != Groundtype::GP_BRIDGE)
+    return;
+
+  // Keep simultaneous workers from stacking identical sounds.
+  if (dig_sound_delay == 0)
+  {
+    if (direction)
+      world->play_sound("pick", Vector2f(x, y), 0.32f);
+    else
+      world->play_sound("drill", Vector2f(x, y), 0.23f);
+    dig_sound_delay = dig_sound_interval;
+  }
+
+  Color const color = world->get_gfx_map()->get_pixel(x, y);
+  if (!color.a)
+    return;
+
+  // Vary the arcs locally without advancing the random stream used by snow.
+  Random rng(static_cast<uint32_t>(world->get_time()) + static_cast<uint32_t>(x));
+  for (int side : {-1, 1})
+  {
+    // Scatter to either side of the drill. At the pick, toss the
+    // forward chip more steeply so it clears the sloping tunnel wall.
+    int const offset = direction ? direction * 9 + side : side * 5;
+    float const speed = (side == direction ? 0.35f : 0.85f) + rng.next_float() * 0.25f;
+    float const lift = 1.5f + rng.next_float() * 0.5f;
+    chips.push_back({{x + offset, y - 2},
+                     {side * speed, -lift}, color, chip_lifetime});
+  }
+}
+
+void
 PinguParticleHolder::update()
 {
+  if (dig_sound_delay > 0)
+    --dig_sound_delay;
+
+  for (auto& chip : chips)
+  {
+    chip.pos += chip.velocity;
+    chip.velocity.y += world->get_gravity();
+    --chip.life;
+  }
+  std::erase_if(chips, [](Chip const& chip) { return chip.life <= 0; });
+
   // update all contained particles
   for (std::vector<PinguParticle>::iterator it=particles.begin(); it != particles.end(); ++it)
   {
@@ -149,6 +196,17 @@ PinguParticleHolder::update()
 void
 PinguParticleHolder::draw (SceneContext& gc)
 {
+  for (auto const& chip : chips)
+  {
+    int const x = static_cast<int>(chip.pos.x);
+    int const y = static_cast<int>(chip.pos.y);
+    int const size = chip.life > 4 ? 2 : 1;
+    Color color = chip.color;
+    if (chip.life < 5)
+      color.a = static_cast<uint8_t>(color.a * chip.life / 5);
+    gc.color().draw_fillrect(geom::irect(x, y, x + size, y + size), color);
+  }
+
   for (std::vector<PinguParticle>::iterator it=particles.begin(); it != particles.end(); ++it)
   {
     // skip dead particles

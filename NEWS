@@ -1,5 +1,7 @@
 Pingus 0.8.0 (unreleased)
 =========================
+* Miners and diggers kick up tiny chips of terrain with a quiet
+  pick or drill sound as they dig.
 * Support disposable authentication for public Nostr reads and an
   explicit --relay-key for relays that omit their group signing key.
 * Start fresh rewind history when leaving developer mode so rewinding

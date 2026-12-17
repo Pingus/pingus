@@ -11,6 +11,7 @@
 #include <memory>
 #include <random>
 #include <string>
+#include <vector>
 
 #include "engine/display/display.hpp"
 #include "engine/gui/gui_manager.hpp"
@@ -27,6 +28,7 @@
 #include "pingus/event_name.hpp"
 #include "pingus/globals.hpp"
 #include "pingus/ground_map.hpp"
+#include "pingus/particles/pingu_particle_holder.hpp"
 #include "pingus/path_manager.hpp"
 #include "pingus/pingu.hpp"
 #include "pingus/pingu_holder.hpp"
@@ -337,6 +339,59 @@ TEST_F(WorldTest, blocker_at_top_of_walkable_step)
   EXPECT_EQ(blocker->get_action(), ActionName::BLOCKER);
   EXPECT_GT(walker->get_x(), blocker->get_x());
   EXPECT_TRUE(walker->direction().is_right());
+}
+
+TEST_F(WorldTest, digging_effects_follow_strikes_and_expire_between_them)
+{
+  struct Recorder final : sound::PingusSoundDummy
+  {
+    std::vector<std::string> sounds;
+    void real_play_sound(std::string const& name, float, float) override { sounds.push_back(name); }
+  };
+
+  for (auto action : {ActionName::DIGGER, ActionName::MINER})
+  {
+    SCOPED_TRACE(ActionName::to_string(action));
+    auto world = make_world("");
+    run(*world, 280);
+    Surface wall(240, 60);
+    ASSERT_TRUE(SDL_FillSurfaceRect(wall.get_surface(), nullptr, 0xffffffff));
+    world->get_gfx_map()->put(wall, 200, 90);
+    for (int y = 90; y < 150; ++y)
+      for (int x = 200; x < 440; ++x)
+        world->get_colmap()->put(x, y);
+
+    for (int id : {0, 1})
+    {
+      Pingu* worker = world->get_pingus()->get_pingu(id);
+      ASSERT_NE(worker, nullptr);
+      worker->set_pos(240 + id * 160, 89);
+      if (id == 1) worker->direction().left();
+      ASSERT_TRUE(worker->request_set_action(action));
+    }
+
+    auto recorder = std::make_unique<Recorder>();
+    auto& sounds = recorder->sounds;
+    sound::PingusSound::init(std::move(recorder));
+    auto effects = [&] {
+      Snapshot archive;
+      world->get_pingu_particle_holder()->snapshot_dig_effects(archive);
+      return std::move(archive).finish();
+    };
+    auto const initial = effects();
+    auto const random = world->get_fx_random().peek();
+    run(*world, action == ActionName::DIGGER ? 4 : 16);
+    EXPECT_EQ(sounds, std::vector<std::string>{action == ActionName::DIGGER ? "drill" : "pick"});
+    run(*world, 8);
+    EXPECT_NE(effects(), initial); // Chips outlive the sound cooldown.
+    run(*world, 6);
+    EXPECT_EQ(effects(), initial);
+    EXPECT_EQ(sounds.size(), 1u);
+    run(*world, 24);
+    EXPECT_EQ(sounds.size(), 2u);
+    EXPECT_EQ(world->get_fx_random().peek(), random);
+    sound::PingusSound::init(std::make_unique<sound::PingusSoundDummy>());
+  }
 }
 
 TEST_F(WorldTest, miner_exiting_wall_keeps_visible_and_solid_terrain_aligned)

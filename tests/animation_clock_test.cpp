@@ -44,6 +44,20 @@ TEST(AnimationClockTest, looping_wraps_around)
   EXPECT_FALSE(clock.is_finished());
 }
 
+TEST(AnimationClockTest, a_short_frame_triggers_once_per_swing)
+{
+  AnimationClock clock(33, 12, true);
+  for (int tick = 1; tick <= 36; ++tick)
+  {
+    clock.update();
+    if (tick % 4 == 0)
+    {
+      EXPECT_EQ(clock.entered_frame(5, 4), tick % 12 == 8);
+      EXPECT_EQ(clock.entered_frame(11, 4), tick % 12 == 0);
+    }
+  }
+}
+
 TEST(AnimationClockTest, non_looping_finishes_on_last_frame)
 {
   AnimationClock clock(33, 3, false);
