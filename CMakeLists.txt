@@ -177,34 +177,6 @@ if(BUILD_TESTS)
   enable_testing()
 endif(BUILD_TESTS)
 
-file(GLOB PINGUS_SOURCES_CXX RELATIVE ${CMAKE_CURRENT_SOURCE_DIR}
-  src/editor/*.cpp
-  src/engine/display/*.cpp
-  src/engine/display/delta/*.cpp
-  src/engine/display/opengl/*.cpp
-  src/engine/gui/*.cpp
-  src/engine/input/*.cpp
-  src/engine/resource/*.cpp
-  src/engine/screen/*.cpp
-  src/engine/sound/*.cpp
-  src/engine/system/*.cpp
-  src/math/*.cpp
-  src/pingus/*.cpp
-  src/pingus/actions/*.cpp
-  src/pingus/colliders/*.cpp
-  src/pingus/components/*.cpp
-  src/pingus/ecs/*.cpp
-  src/pingus/movers/*.cpp
-  src/pingus/particles/*.cpp
-  src/pingus/screens/*.cpp
-  src/pingus/worldmap/*.cpp
-  src/util/*.cpp
-  )
-
-if(NOT PINGUS_ENABLE_SOUND)
-  list(FILTER PINGUS_SOURCES_CXX EXCLUDE REGEX ".*/sound_real\.cpp$")
-endif()
-
 function(build_dependencies)
   # Prefer vendored external/<dir> when present (monorepo / flake source
   # tree). find_package is only for distro builds that strip external/.
@@ -273,7 +245,226 @@ endfunction()
 build_dependencies()
 
 # Build Pingus
-add_library(libpingus STATIC ${PINGUS_SOURCES_CXX})
+add_library(libpingus STATIC
+  src/editor/action_properties.cpp
+  src/editor/button.cpp
+  src/editor/checkbox.cpp
+  src/editor/combobox.cpp
+  src/editor/editor_level.cpp
+  src/editor/editor_recovery.cpp
+  src/editor/editor_screen.cpp
+  src/editor/file_dialog.cpp
+  src/editor/file_list.cpp
+  src/editor/generic_level_obj.cpp
+  src/editor/group_level_obj.cpp
+  src/editor/gui_style.cpp
+  src/editor/icon_button.cpp
+  src/editor/inputbox.cpp
+  src/editor/label.cpp
+  src/editor/level_obj_factory.cpp
+  src/editor/level_properties.cpp
+  src/editor/message_box.cpp
+  src/editor/minimap.cpp
+  src/editor/object_properties.cpp
+  src/editor/object_selector.cpp
+  src/editor/object_selector_list.cpp
+  src/editor/object_selector_set.cpp
+  src/editor/panel.cpp
+  src/editor/viewport.cpp
+
+  src/engine/display/blitter.cpp
+  src/engine/display/camera2d.cpp
+  src/engine/display/display.cpp
+  src/engine/display/drawing_context.cpp
+  src/engine/display/font.cpp
+  src/engine/display/font_description.cpp
+  src/engine/display/framebuffer_surface.cpp
+  src/engine/display/framebuffer_type.cpp
+  src/engine/display/graphic_context_state.cpp
+  src/engine/display/null_framebuffer.cpp
+  src/engine/display/resource_modifier.cpp
+  src/engine/display/scene_context.cpp
+  src/engine/display/screenshot.cpp
+  src/engine/display/sdl_framebuffer.cpp
+  src/engine/display/sdl_framebuffer_surface_impl.cpp
+  src/engine/display/sdl_window.cpp
+  src/engine/display/sprite.cpp
+  src/engine/display/sprite_description.cpp
+  src/engine/display/sprite_impl.cpp
+  src/engine/display/surface.cpp
+  src/engine/display/truetype_font.cpp
+
+  src/engine/display/opengl/opengl_framebuffer.cpp
+  src/engine/display/opengl/opengl_framebuffer_surface_impl.cpp
+  src/engine/display/opengl/opengl_program.cpp
+  src/engine/display/opengl/opengl_wgl_load.cpp
+
+  src/engine/gui/component.cpp
+  src/engine/gui/group_component.cpp
+  src/engine/gui/gui_manager.cpp
+  src/engine/gui/surface_button.cpp
+
+  src/engine/input/controller.cpp
+  src/engine/input/controller_description.cpp
+  src/engine/input/core_driver.cpp
+  src/engine/input/driver_factory.cpp
+  src/engine/input/manager.cpp
+  src/engine/input/sdl_driver.cpp
+
+  src/engine/screen/gui_screen.cpp
+  src/engine/screen/screen_manager.cpp
+  src/engine/screen/screen_stack.cpp
+  src/engine/screen/screen_transition.cpp
+
+  src/engine/sound/sound.cpp
+  src/engine/sound/sound_dummy.cpp
+
+  src/engine/system/sdl_system.cpp
+
+  src/math/math.cpp
+  src/math/origin.cpp
+  src/math/random.cpp
+
+  src/pingus/action_holder.cpp
+  src/pingus/action_name.cpp
+  src/pingus/animation_clock.cpp
+  src/pingus/animation_set.cpp
+  src/pingus/application.cpp
+  src/pingus/capture_rectangle.cpp
+  src/pingus/collider.cpp
+  src/pingus/collision_map.cpp
+  src/pingus/collision_mask.cpp
+  src/pingus/config_manager.cpp
+  src/pingus/direction.cpp
+  src/pingus/fonts.cpp
+  src/pingus/fps_counter.cpp
+  src/pingus/game_history.cpp
+  src/pingus/game_time.cpp
+  src/pingus/gettext.cpp
+  src/pingus/global_event.cpp
+  src/pingus/globals.cpp
+  src/pingus/goal_manager.cpp
+  src/pingus/ground_map.cpp
+  src/pingus/groundtype.cpp
+  src/pingus/layer_manager.cpp
+  src/pingus/levelset.cpp
+  src/pingus/mover.cpp
+  src/pingus/object_schema.cpp
+  src/pingus/options.cpp
+  src/pingus/path_manager.cpp
+  src/pingus/pingu.cpp
+  src/pingus/pingu_action.cpp
+  src/pingus/pingu_holder.cpp
+  src/pingus/pingus_demo.cpp
+  src/pingus/pingus_level.cpp
+  src/pingus/pingus_main.cpp
+  src/pingus/plf_res_mgr.cpp
+  src/pingus/prefab_file.cpp
+  src/pingus/res_descriptor.cpp
+  src/pingus/resource.cpp
+  src/pingus/resource_manager.cpp
+  src/pingus/resume_state.cpp
+  src/pingus/savegame.cpp
+  src/pingus/savegame_manager.cpp
+  src/pingus/server.cpp
+  src/pingus/server_event.cpp
+  src/pingus/simulation_snapshot.cpp
+  src/pingus/smallmap_image.cpp
+  src/pingus/sound_event.cpp
+  src/pingus/stat_manager.cpp
+  src/pingus/state_hash.cpp
+  src/pingus/state_sprite.cpp
+  src/pingus/string_format.cpp
+  src/pingus/world.cpp
+  src/pingus/worldobj_renderer.cpp
+
+  src/pingus/actions/angel.cpp
+  src/pingus/actions/basher.cpp
+  src/pingus/actions/blocker.cpp
+  src/pingus/actions/boarder.cpp
+  src/pingus/actions/bomber.cpp
+  src/pingus/actions/bridger.cpp
+  src/pingus/actions/climber.cpp
+  src/pingus/actions/digger.cpp
+  src/pingus/actions/drown.cpp
+  src/pingus/actions/exiter.cpp
+  src/pingus/actions/faller.cpp
+  src/pingus/actions/floater.cpp
+  src/pingus/actions/jumper.cpp
+  src/pingus/actions/laser_kill.cpp
+  src/pingus/actions/miner.cpp
+  src/pingus/actions/slider.cpp
+  src/pingus/actions/smashed.cpp
+  src/pingus/actions/splashed.cpp
+  src/pingus/actions/superman.cpp
+  src/pingus/actions/waiter.cpp
+  src/pingus/actions/walker.cpp
+
+  src/pingus/colliders/pingu_collider.cpp
+
+  src/pingus/components/action_button.cpp
+  src/pingus/components/button_panel.cpp
+  src/pingus/components/check_box.cpp
+  src/pingus/components/choice_box.cpp
+  src/pingus/components/label.cpp
+  src/pingus/components/menu_button.cpp
+  src/pingus/components/pingus_counter.cpp
+  src/pingus/components/playfield.cpp
+  src/pingus/components/slider_box.cpp
+  src/pingus/components/smallmap.cpp
+  src/pingus/components/time_display.cpp
+
+  src/pingus/ecs/effects.cpp
+  src/pingus/ecs/object_factory.cpp
+  src/pingus/ecs/objects.cpp
+  src/pingus/ecs/pingus.cpp
+  src/pingus/ecs/systems.cpp
+  src/pingus/ecs/traps.cpp
+  src/pingus/ecs/weather.cpp
+
+  src/pingus/movers/linear_mover.cpp
+
+  src/pingus/particles/pingu_particle_holder.cpp
+  src/pingus/particles/rain_particle_holder.cpp
+  src/pingus/particles/smoke_particle_holder.cpp
+  src/pingus/particles/snow_particle_holder.cpp
+
+  src/pingus/screens/addon_menu.cpp
+  src/pingus/screens/credits.cpp
+  src/pingus/screens/demo_session.cpp
+  src/pingus/screens/font_test_screen.cpp
+  src/pingus/screens/game_session.cpp
+  src/pingus/screens/level_menu.cpp
+  src/pingus/screens/option_menu.cpp
+  src/pingus/screens/pingus_menu.cpp
+  src/pingus/screens/playback.cpp
+  src/pingus/screens/result_screen.cpp
+  src/pingus/screens/sprite_viewer_screen.cpp
+  src/pingus/screens/start_screen.cpp
+  src/pingus/screens/story_screen.cpp
+
+  src/pingus/worldmap/dot.cpp
+  src/pingus/worldmap/dot_factory.cpp
+  src/pingus/worldmap/drawable_factory.cpp
+  src/pingus/worldmap/graph.cpp
+  src/pingus/worldmap/level_dot.cpp
+  src/pingus/worldmap/path.cpp
+  src/pingus/worldmap/path_drawable.cpp
+  src/pingus/worldmap/path_graph.cpp
+  src/pingus/worldmap/pingus.cpp
+  src/pingus/worldmap/pingus_worldmap.cpp
+  src/pingus/worldmap/sprite_drawable.cpp
+  src/pingus/worldmap/story_dot.cpp
+  src/pingus/worldmap/worldmap.cpp
+  src/pingus/worldmap/worldmap_component.cpp
+  src/pingus/worldmap/worldmap_screen.cpp
+  src/pingus/worldmap/worldmap_story.cpp
+
+  src/util/pathname.cpp
+  src/util/reader.cpp
+  src/util/snapshot.cpp
+  src/util/system.cpp
+  src/util/writer.cpp)
 set_target_properties(libpingus PROPERTIES OUTPUT_NAME pingus)
 target_include_directories(libpingus PUBLIC src/)
 target_include_directories(libpingus SYSTEM PRIVATE "${STB_INCLUDE_DIR}")
@@ -313,6 +504,7 @@ target_link_libraries(libpingus PUBLIC
   ${PINGUS_OPTIONAL_LIBS}
   ${PINGUS_GL_LIBS})
 if(PINGUS_ENABLE_SOUND)
+  target_sources(libpingus PRIVATE src/engine/sound/sound_real.cpp)
   target_link_libraries(libpingus PUBLIC wstsound::wstsound)
 endif()
 
@@ -351,10 +543,16 @@ file(COPY ${CMAKE_CURRENT_SOURCE_DIR}/data
   DESTINATION ${CMAKE_CURRENT_BINARY_DIR})
 
 if(BUILD_EXTRA)
-  file(GLOB PINGUS_EXTRA_SOURCES_CXX RELATIVE ${CMAKE_CURRENT_SOURCE_DIR}
-    extra/*.cpp)
-  foreach(EXTRA_SOURCE ${PINGUS_EXTRA_SOURCES_CXX})
-    string(REGEX REPLACE ".*/\([^/]*\).cpp" "\\1" EXTRA_EXE ${EXTRA_SOURCE})
+  foreach(EXTRA_SOURCE IN ITEMS
+    extra/image-info.cpp
+    extra/pingus-headless.cpp
+    extra/pingus-level-resave.cpp
+    extra/pingus-level-resource-check.cpp
+    extra/pingus-level.cpp
+    extra/pingus-level2png.cpp
+    extra/pingus-levelset.cpp
+    extra/pingus-po-extract.cpp)
+    get_filename_component(EXTRA_EXE ${EXTRA_SOURCE} NAME_WLE)
     add_executable(${EXTRA_EXE} ${EXTRA_SOURCE})
     set_target_properties(${EXTRA_EXE} PROPERTIES RUNTIME_OUTPUT_DIRECTORY "extra/")
     target_compile_options(${EXTRA_EXE} PRIVATE ${WARNINGS_CXX_FLAGS})
@@ -366,33 +564,46 @@ if(BUILD_TESTS)
   find_package(GTest REQUIRED)
 
   # build interactive tests
-  file(GLOB UITEST_PINGUS_SOURCES RELATIVE ${CMAKE_CURRENT_SOURCE_DIR} uitest/*_test.cpp)
-  add_executable(uitest_pingus ${UITEST_PINGUS_SOURCES})
+  add_executable(uitest_pingus
+    uitest/sound_test.cpp
+    uitest/system_test.cpp)
   target_link_libraries(uitest_pingus libpingus uitest uitest_main)
 
-  file(GLOB PINGUS_TEST_SOURCES_CXX RELATIVE ${CMAKE_CURRENT_SOURCE_DIR}
-    test/*_test.cpp)
-  foreach(TEST_SOURCE ${PINGUS_TEST_SOURCES_CXX})
-    string(REGEX REPLACE ".*/\([^/]*\).cpp" "\\1" TEST_EXE ${TEST_SOURCE})
+  foreach(TEST_SOURCE IN ITEMS
+    test/frame_layer_test.cpp
+    test/input_test.cpp
+    test/pathname_opendir_recursive_util.cpp
+    test/pathname_opendir_util.cpp
+    test/system_write_file_util.cpp)
+    get_filename_component(TEST_EXE ${TEST_SOURCE} NAME_WLE)
     add_executable(${TEST_EXE} ${TEST_SOURCE})
     set_target_properties(${TEST_EXE} PROPERTIES RUNTIME_OUTPUT_DIRECTORY "test/")
     target_compile_options(${TEST_EXE} PRIVATE ${WARNINGS_CXX_FLAGS})
     target_link_libraries(${TEST_EXE} libpingus)
   endforeach(TEST_SOURCE)
 
-  file(GLOB PINGUS_UTIL_SOURCES_CXX RELATIVE ${CMAKE_CURRENT_SOURCE_DIR}
-    test/*_util.cpp)
-  foreach(UTIL_SOURCE ${PINGUS_UTIL_SOURCES_CXX})
-    string(REGEX REPLACE ".*/\([^/]*\).cpp" "\\1" UTIL_EXE ${UTIL_SOURCE})
-    add_executable(${UTIL_EXE} ${UTIL_SOURCE})
-    set_target_properties(${UTIL_EXE} PROPERTIES RUNTIME_OUTPUT_DIRECTORY "test/")
-    target_compile_options(${UTIL_EXE} PRIVATE ${WARNINGS_CXX_FLAGS})
-    target_link_libraries(${UTIL_EXE} libpingus)
-  endforeach(UTIL_SOURCE)
-
-  file(GLOB TEST_PINGUS_SOURCES_CXX RELATIVE ${CMAKE_CURRENT_SOURCE_DIR}
-    tests/*_test.cpp)
-  add_executable(test_pingus ${TEST_PINGUS_SOURCES_CXX})
+  add_executable(test_pingus
+    tests/animation_clock_test.cpp
+    tests/animation_set_test.cpp
+    tests/camera2d_test.cpp
+    tests/editor_level_test.cpp
+    tests/font_test.cpp
+    tests/glm_test.cpp
+    tests/gui_focus_test.cpp
+    tests/list_scroll_test.cpp
+    tests/music_test.cpp
+    tests/object_schema_test.cpp
+    tests/playback_test.cpp
+    tests/random_test.cpp
+    tests/registry_test.cpp
+    tests/savegame_test.cpp
+    tests/screen_stack_test.cpp
+    tests/snapshot_test.cpp
+    tests/system_test.cpp
+    tests/ui_scale_test.cpp
+    tests/user_directories_test.cpp
+    tests/world_test.cpp
+    tests/write_file_test.cpp)
   target_include_directories(test_pingus PUBLIC src/ tests/)
   target_link_libraries(test_pingus libpingus GTest::GTest GTest::Main ${CMAKE_THREAD_LIBS_INIT})
   target_compile_options(test_pingus PRIVATE ${WARNINGS_CXX_FLAGS})
