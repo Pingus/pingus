@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 3.6)
+cmake_minimum_required(VERSION 3.6...3.10)
 project(xdgcpp VERSION 0.1.0)
 
 option(WARNINGS "Enable extra compiler warnings" OFF)
