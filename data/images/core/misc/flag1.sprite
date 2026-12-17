@@ -1,3 +1,6 @@
-(pingus-sprite 
+(pingus-sprite
   (image "flag1.png")
-  (origin "bottom_center"))
+  (origin "bottom_center")
+  (speed 66)
+  (loop #t)
+  (array 6 4))

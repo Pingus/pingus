@@ -1,5 +1,6 @@
 Pingus 0.8.0 (unreleased)
 =========================
+* Flags beside level exits now wave in the breeze.
 * Language changes in Options now update open menus, level briefings,
   stories and the editor without restarting Pingus.
 * Update the Swedish translation, including level hints and story text.

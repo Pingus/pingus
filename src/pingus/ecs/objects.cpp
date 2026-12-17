@@ -51,6 +51,7 @@ void update_exits(World& world, ecs::Registry& reg)
 {
   reg.each<Transform, TriggerZone, Owner, Exit>([&](ecs::Entity, Transform& transform, TriggerZone& zone, Owner& owner, Exit& exit) {
     exit.sprite.update();
+    exit.flag.update();
 
     for_each_pingu(world, [&](Pingu& pingu) {
       if (pingu.get_owner() == owner.owner_id &&
