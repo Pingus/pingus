@@ -19,9 +19,9 @@
 #include <strut/to_string.hpp>
 
 #include "engine/display/scene_context.hpp"
-#include "engine/sound/sound.hpp"
 #include "pingus/gettext.h"
 #include "pingus/pingu.hpp"
+#include "pingus/sound_event.hpp"
 #include "pingus/world.hpp"
 
 namespace pingus::actions {
@@ -154,7 +154,7 @@ Bridger::place_a_brick()
   bricks--;
 
   if (bricks < 4)
-    pingus::sound::PingusSound::play_sound("ting");
+    sound_event("bridge-running-out").play();
 
   if (pingu->direction().is_right())
   {

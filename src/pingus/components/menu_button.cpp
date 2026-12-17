@@ -17,9 +17,9 @@
 #include "pingus/components/menu_button.hpp"
 
 #include "engine/display/drawing_context.hpp"
-#include "engine/sound/sound.hpp"
 #include "math/vector2i.hpp"
 #include "pingus/screens/pingus_menu.hpp"
+#include "pingus/sound_event.hpp"
 
 namespace pingus {
 
@@ -90,7 +90,7 @@ void
 MenuButton::on_pointer_enter()
 {
   mouse_over = true;
-  pingus::sound::PingusSound::play_sound ("tick");
+  sound_event("menu-hover").play();
   //log_info("X: " << this << "enter");
   menu->set_hint(desc);
 }

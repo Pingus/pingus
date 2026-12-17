@@ -24,13 +24,13 @@
 #include "engine/display/display.hpp"
 #include "engine/gui/gui_manager.hpp"
 #include "engine/screen/screen_manager.hpp"
-#include "engine/sound/sound.hpp"
 #include "pingus/components/check_box.hpp"
 #include "pingus/components/choice_box.hpp"
 #include "pingus/components/slider_box.hpp"
 #include "pingus/config_manager.hpp"
 #include "pingus/fonts.hpp"
 #include "pingus/gettext.h"
+#include "pingus/sound_event.hpp"
 #include "tinygettext/dictionary_manager.hpp"
 #include "util/system.hpp"
 
@@ -56,12 +56,12 @@ public:
   void on_pointer_enter () override
   {
     SurfaceButton::on_pointer_enter();
-    pingus::sound::PingusSound::play_sound("tick");
+    sound_event("menu-hover").play();
   }
 
   void on_click() override {
     parent->on_escape_press();
-    pingus::sound::PingusSound::play_sound("yipee");
+    sound_event("menu-confirmed").play();
   }
 
 private:

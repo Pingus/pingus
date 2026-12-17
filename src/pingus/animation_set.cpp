@@ -34,10 +34,15 @@ EffectTrigger read_effect(std::string const& animation, ReaderObject const& read
   if (type == "sound")
   {
     SoundEffect sound;
-    if (!mapping.read("name", sound.name)) {
-      throw std::runtime_error("animation '" + animation + "': sound effect needs 'name'");
-    }
-    mapping.read("volume", sound.volume);
+    std::string event;
+    bool const named = mapping.read("name", sound.name);
+    if (mapping.read("event", event) == named)
+      throw std::runtime_error("animation '" + animation + "': sound needs either 'event' or 'name'");
+    if (!named)
+      sound = sound_event(event);
+    float volume = 1.0f;
+    mapping.read("volume", volume);
+    sound.volume *= volume;
     trigger.effect = sound;
   }
   else if (type == "particles")

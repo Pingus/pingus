@@ -16,16 +16,10 @@
 #include "math/vector2f.hpp"
 #include "pingus/animation_clock.hpp"
 #include "pingus/direction.hpp"
+#include "pingus/sound_event.hpp"
 #include "util/reader.hpp"
 
 namespace pingus {
-
-/** Play a sound */
-struct SoundEffect
-{
-  std::string name = {};
-  float volume = 1.0f;
-};
 
 /** Emit particles at the object's position plus offset. 'kind' is one of
     the particle systems ("pingu", "smoke"), 'spread' adds a random

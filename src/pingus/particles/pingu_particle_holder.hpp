@@ -68,6 +68,7 @@ private:
   std::vector<Chip> chips = {};
   int pick_sound_delay = 0;
   int drill_sound_delay = 0;
+  int bash_sound_delay = 0;
 
 public:
   explicit PinguParticleHolder(World& world);

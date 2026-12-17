@@ -4,6 +4,7 @@
 #include <gtest/gtest.h>
 
 #include "engine/sound/sound_dummy.hpp"
+#include "pingus/path_manager.hpp"
 #include "pingus/screens/playback.hpp"
 #include "pingus/game_time.hpp"
 
@@ -48,6 +49,7 @@ TEST(PlaybackTest, wall_clock_speed_does_not_change_level_time)
 
 TEST(PlaybackTest, winding_tracks_mode_changes_and_session_lifetime)
 {
+  g_path_manager.set_path("data/");
   auto backend = std::make_unique<RecordingSound>();
   auto& log = *backend;
   sound::PingusSound::init(std::move(backend));

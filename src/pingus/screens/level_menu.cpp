@@ -18,12 +18,12 @@
 #include "engine/gui/list_scroll.hpp"
 #include "engine/gui/surface_button.hpp"
 #include "engine/screen/screen_manager.hpp"
-#include "engine/sound/sound.hpp"
 #include "math/random.hpp"
 #include "pingus/fonts.hpp"
 #include "pingus/gettext.h"
 #include "pingus/globals.hpp"
 #include "pingus/screens/start_screen.hpp"
+#include "pingus/sound_event.hpp"
 #include "util/system.hpp"
 
 namespace pingus {
@@ -55,7 +55,7 @@ public:
   void on_pointer_enter() override
   {
     SurfaceButton::on_pointer_enter();
-    pingus::sound::PingusSound::play_sound ("tick");
+    sound_event("menu-hover").play();
   }
 
 private:
@@ -85,7 +85,7 @@ public:
   void on_pointer_enter() override
   {
     SurfaceButton::on_pointer_enter();
-    pingus::sound::PingusSound::play_sound("tick");
+    sound_event("menu-hover").play();
   }
 
 private:

@@ -6,7 +6,6 @@
 
 #include "pingus/ecs/system_parts.hpp"
 
-#include "engine/sound/sound.hpp"
 #include "pingus/particles/pingu_particle_holder.hpp"
 #include "pingus/particles/smoke_particle_holder.hpp"
 
@@ -26,7 +25,7 @@ void fire_effect(World& world, Effect const& effect, Vector2f const& pos, std::v
 {
   if (auto* sound = std::get_if<SoundEffect>(&effect))
   {
-    sound::PingusSound::play_sound(sound->name, sound->volume);
+    sound->play();
   }
   else if (auto* particles = std::get_if<ParticlesEffect>(&effect))
   {

@@ -19,11 +19,11 @@
 #include <logmich/log.hpp>
 
 #include "engine/display/scene_context.hpp"
-#include "engine/sound/sound.hpp"
 #include "pingus/globals.hpp"
 #include "pingus/particles/pingu_particle_holder.hpp"
 #include "pingus/pingu.hpp"
 #include "pingus/pingu_enums.hpp"
+#include "pingus/sound_event.hpp"
 #include "pingus/world.hpp"
 
 namespace pingus::actions {
@@ -87,7 +87,7 @@ Basher::update()
           || rel_getpixel(0, pingu_height) == Groundtype::GP_SOLID)
       {
         // Change direction and let walk code walk forward/up to get out.
-        pingus::sound::PingusSound::play_sound("chink");
+        sound_event("metal-hit").play();
         pingu->direction().change();
         pingu->set_action(ActionName::WALKER);
       }

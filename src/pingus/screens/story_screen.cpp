@@ -27,6 +27,7 @@
 #include "pingus/gettext.h"
 #include "pingus/globals.hpp"
 #include "pingus/screens/credits.hpp"
+#include "pingus/sound_event.hpp"
 #include "util/pathname.hpp"
 
 namespace pingus {
@@ -82,7 +83,7 @@ public:
   void on_pointer_enter() override
   {
     SurfaceButton::on_pointer_enter();
-    pingus::sound::PingusSound::play_sound ("tick");
+    sound_event("menu-hover").play();
   }
 
   void on_click() override
@@ -124,7 +125,7 @@ public:
   void on_pointer_enter() override
   {
     SurfaceButton::on_pointer_enter();
-    pingus::sound::PingusSound::play_sound ("tick");
+    sound_event("menu-hover").play();
   }
 
   void on_click() override

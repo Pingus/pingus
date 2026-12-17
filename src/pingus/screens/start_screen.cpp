@@ -24,12 +24,12 @@
 #include "engine/gui/gui_manager.hpp"
 #include "engine/gui/surface_button.hpp"
 #include "engine/screen/screen_manager.hpp"
-#include "engine/sound/sound.hpp"
 #include "pingus/fonts.hpp"
 #include "pingus/game_time.hpp"
 #include "pingus/gettext.h"
 #include "pingus/globals.hpp"
 #include "pingus/screens/game_session.hpp"
+#include "pingus/sound_event.hpp"
 #include "pingus/string_format.hpp"
 
 namespace pingus {
@@ -79,14 +79,14 @@ public:
 
   void on_click() override
   {
-    pingus::sound::PingusSound::play_sound("yipee");
+    sound_event("level-started").play();
     parent->start_game();
   }
 
   void on_pointer_enter() override
   {
     SurfaceButton::on_pointer_enter();
-    pingus::sound::PingusSound::play_sound ("tick");
+    sound_event("menu-hover").play();
   }
 
 private:
@@ -123,7 +123,7 @@ public:
   void on_pointer_enter() override
   {
     SurfaceButton::on_pointer_enter();
-    pingus::sound::PingusSound::play_sound ("tick");
+    sound_event("menu-hover").play();
   }
 
 private:

@@ -28,6 +28,7 @@
 #include "pingus/savegame_manager.hpp"
 #include "pingus/gettext.h"
 #include "pingus/screens/game_session.hpp"
+#include "pingus/sound_event.hpp"
 #include "pingus/string_format.hpp"
 
 namespace pingus {
@@ -65,13 +66,13 @@ public:
   void on_pointer_enter() override
   {
     SurfaceButton::on_pointer_enter();
-    pingus::sound::PingusSound::play_sound("tick");
+    sound_event("menu-hover").play();
   }
 
   void on_click() override
   {
     parent->close_screen();
-    pingus::sound::PingusSound::play_sound("yipee");
+    sound_event("menu-confirmed").play();
   }
 
 private:
@@ -108,7 +109,7 @@ public:
   void on_pointer_enter() override
   {
     SurfaceButton::on_pointer_enter();
-    pingus::sound::PingusSound::play_sound ("tick");
+    sound_event("menu-hover").play();
   }
 
 private:
@@ -152,7 +153,7 @@ public:
   void on_pointer_enter() override
   {
     SurfaceButton::on_pointer_enter();
-    pingus::sound::PingusSound::play_sound ("tick");
+    sound_event("menu-hover").play();
   }
 
 private:

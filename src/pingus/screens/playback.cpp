@@ -7,6 +7,7 @@
 #include <cmath>
 
 #include "pingus/globals.hpp"
+#include "pingus/sound_event.hpp"
 
 namespace pingus {
 
@@ -31,17 +32,17 @@ Playback::set_mode(Mode mode)
 
   if (mode == FastForward)
   {
-    sound::PingusSound::play_sound("vcr-engage", 0.65f);
-    m_winding = sound::PingusSound::play_loop("vcr-wind", 0.35f);
+    sound_event("fast-forward-start").play();
+    m_winding = sound_event("fast-forward-loop").loop();
   }
   else if (m_mode == FastForward)
   {
     m_winding.reset();
-    sound::PingusSound::play_sound("vcr-release", 0.65f);
+    sound_event("fast-forward-end").play();
   }
   else
   {
-    sound::PingusSound::play_sound(mode == Paused ? "plop2" : "tick", 0.55f);
+    sound_event(mode == Paused ? "paused" : "resumed").play();
   }
 
   m_mode = mode;

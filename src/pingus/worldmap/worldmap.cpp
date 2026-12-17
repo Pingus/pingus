@@ -21,6 +21,7 @@
 #include "engine/sound/sound.hpp"
 #include "pingus/gettext.h"
 #include "pingus/globals.hpp"
+#include "pingus/sound_event.hpp"
 #include "pingus/stat_manager.hpp"
 #include "pingus/worldmap/drawable_factory.hpp"
 #include "pingus/worldmap/level_dot.hpp"
@@ -207,7 +208,7 @@ Worldmap::on_primary_button_press(int x, int y)
       }
       else
       {
-        pingus::sound::PingusSound::play_sound("chink");
+        sound_event("route-blocked").play();
       }
     }
   }

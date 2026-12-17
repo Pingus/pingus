@@ -25,9 +25,9 @@
 #include "engine/gui/gui_manager.hpp"
 #include "engine/gui/surface_button.hpp"
 #include "engine/screen/screen_manager.hpp"
-#include "engine/sound/sound.hpp"
 #include "pingus/fonts.hpp"
 #include "pingus/gettext.h"
+#include "pingus/sound_event.hpp"
 #include "pingus/stat_manager.hpp"
 #include "util/pathname.hpp"
 
@@ -52,12 +52,12 @@ public:
   void on_pointer_enter() override
   {
     SurfaceButton::on_pointer_enter();
-    pingus::sound::PingusSound::play_sound("tick");
+    sound_event("menu-hover").play();
   }
 
   void on_click() override {
     parent->on_escape_press();
-    pingus::sound::PingusSound::play_sound("yipee");
+    sound_event("menu-confirmed").play();
   }
 
 private:

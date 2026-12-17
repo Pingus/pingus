@@ -22,11 +22,11 @@
 #include <strut/to_string.hpp>
 
 #include "engine/display/drawing_context.hpp"
-#include "engine/sound/sound.hpp"
 #include "pingus/animation_set.hpp"
 #include "pingus/fonts.hpp"
 #include "pingus/globals.hpp"
 #include "pingus/server.hpp"
+#include "pingus/sound_event.hpp"
 
 namespace pingus {
 
@@ -157,12 +157,12 @@ ButtonPanel::set_button(int n)
 {
   if (n < 0 || n >= static_cast<int>(buttons.size()))
   {
-    sound::PingusSound::play_sound("chink", 0.35f);
+    sound_event("action-unavailable").play();
   }
   else if (current_button != static_cast<size_t>(n))
   {
     current_button = static_cast<size_t>(n);
-    sound::PingusSound::play_sound("tick", 0.5f);
+    sound_event("action-selected").play();
   }
 }
 

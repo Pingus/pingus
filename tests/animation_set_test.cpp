@@ -84,8 +84,22 @@ TEST(AnimationSetTest, invalid_effects)
     return AnimationSet::from_reader(doc.get_root());
   };
   EXPECT_THROW(load("(sound (name \"x\"))"), std::runtime_error);                   // no at-step
+  EXPECT_THROW(load("(sound (at-step 0) (event \"a\") (name \"b\"))"), std::runtime_error);
   EXPECT_THROW(load("(explode (at-step 1))"), std::runtime_error);                  // unknown effect
   EXPECT_THROW(load("(particles (at-step 1) (kind \"fire\"))"), std::runtime_error); // unknown kind
+}
+
+TEST(AnimationSetTest, sound_events_resolve_the_sample_and_scale_its_volume)
+{
+  g_path_manager.set_path("data/");
+  auto const doc = ReaderDocument::from_string(
+    "(pingus-animset (animations (a (sprite \"a\") (effects"
+    "  (sound (at-step 1) (event \"bomber-exploded\") (volume 0.5))))))");
+  auto const set = AnimationSet::from_reader(doc.get_root());
+  auto const& effect = std::get<SoundEffect>(set.get_animation("a").effects.at(0).effect);
+  EXPECT_EQ(effect.name, "plop");
+  EXPECT_FLOAT_EQ(effect.volume, 0.25f);
+  EXPECT_THROW(sound_event("unknown-event"), std::runtime_error);
 }
 
 TEST(AnimationSetTest, inline_frames)

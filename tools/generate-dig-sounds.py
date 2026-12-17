@@ -2,7 +2,7 @@
 # SPDX-FileCopyrightText: 2026 Ingo Ruhnke <grumbel@gmail.com>
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Synthesize short pick and drill strikes for data/sounds."""
+"""Synthesize digging and action feedback for data/sounds."""
 
 from math import exp, sin, tau
 from pathlib import Path
@@ -62,6 +62,36 @@ def jackhammer():
     write("drill", samples)
 
 
+def bash():
+    # A padded impact followed by a few grains breaking free.
+    rng = Random(1979)
+    samples = []
+    low = high = 0.0
+    for i in range(round(0.18 * RATE)):
+        t = i / RATE
+        noise = rng.uniform(-1, 1)
+        low += 0.025 * (noise - low)
+        high += 0.33 * (noise - high)
+        thump = sin(tau * (91 * t + 1.8 * (1 - exp(-55 * t)))) * exp(-38 * t)
+        grit = exp(-48 * t) + sum(0.55 * exp(-240 * abs(t - hit)) for hit in (0.023, 0.041, 0.074))
+        samples.append((1 - exp(-950 * t)) * (thump + 1.6 * (high - low) * grit))
+    write("bash", samples)
+
+
+def reject():
+    # Two short descending notes with rounded attacks and no ringing tail.
+    samples = []
+    for pitch, duration in [(392, 0.065), (262, 0.09)]:
+        for i in range(round(duration * RATE)):
+            t = i / RATE
+            phase = tau * pitch * t
+            envelope = (1 - exp(-450 * t)) * (1 - t / duration) ** 2
+            samples.append(envelope * (sin(phase) + 0.16 * sin(2 * phase)))
+    write("reject", samples)
+
+
 if __name__ == "__main__":
     pick()
     jackhammer()
+    bash()
+    reject()

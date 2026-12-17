@@ -12,9 +12,16 @@ levels/
 	Contains all levels files and the data, they need.
 
 sounds/
-	Contains WAV sound effects. From the project root, run
+	Edit sounds/events.scm to change which WAV plays for each game
+	event. A sample is the filename without .wav. Events can share
+	a sample at different volumes. Use (silent #t) to mute an event
+	or (optional #t) for a sample supplied by an add-on. Restart the
+	game after editing the map.
+
+	To regenerate the synthetic effects, run
 	python3 tools/generate-vcr-sounds.py for the fast-forward sounds
-	or python3 tools/generate-dig-sounds.py for the pick and drill.
+	or python3 tools/generate-dig-sounds.py for the tool and rejection
+	sounds from the project root.
 
 music/
 	Contains the music modules.

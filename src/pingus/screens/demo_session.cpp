@@ -33,6 +33,7 @@
 #include "pingus/globals.hpp"
 #include "pingus/pingus_demo.hpp"
 #include "pingus/server.hpp"
+#include "pingus/sound_event.hpp"
 #include "pingus/world.hpp"
 
 namespace pingus {
@@ -188,7 +189,7 @@ DemoSession::on_fast_forward_press()
 {
   fast_forward = !fast_forward;
   if (is_pause())
-    sound::PingusSound::play_sound("tick", 0.4f);
+    sound_event("demo-speed-selected").play();
   else
     playback.set_mode(fast_forward ? Playback::FastForward : Playback::Normal);
 }
@@ -215,7 +216,7 @@ DemoSession::restart()
   if (playback.mode() == Playback::FastForward)
     playback.set_mode(Playback::Normal);
   else
-    sound::PingusSound::play_sound("tick", 0.55f);
+    sound_event("demo-restarted").play();
 
   ScreenManager::instance()->replace_screen(std::make_shared<DemoSession>(pathname));
 }

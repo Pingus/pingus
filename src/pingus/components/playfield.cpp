@@ -19,12 +19,12 @@
 #include "engine/display/display.hpp"
 #include "engine/display/framebuffer.hpp"
 #include "engine/gui/gui_manager.hpp"
-#include "engine/sound/sound.hpp"
 #include "pingus/globals.hpp"
 #include "pingus/pingu.hpp"
 #include "pingus/pingu_holder.hpp"
 #include "pingus/screens/game_session.hpp"
 #include "pingus/server.hpp"
+#include "pingus/sound_event.hpp"
 #include "pingus/world.hpp"
 
 namespace pingus {
@@ -197,8 +197,8 @@ Playfield::on_primary_button_press(int, int)
 
     if (current_pingu)
     {
-      if (!server->send_pingu_action_event(current_pingu, session->get_action_name()))
-        sound::PingusSound::play_sound("chink", 0.35f);
+      bool const assigned = server->send_pingu_action_event(current_pingu, session->get_action_name());
+      sound_event(assigned ? "action-assigned" : "action-rejected").play();
     }
     else
     {

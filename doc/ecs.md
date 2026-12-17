@@ -172,10 +172,16 @@ start). Looping and restarted animations fire them again.
 ```scheme
 (bomber (left ...) (right ...)
   (effects
-    (sound (at-step 10) (name "plop") (volume 0.5))
+    (sound (at-step 10) (event "bomber-exploded"))
     (particles (at-step 13) (kind "pingu") (offset 0 -5))
     (overlay (at-step 13) (animation "explosion") (offset -32 -48))))
 ```
+
+Game code calls `sound_event("action-rejected").play()`. Animation sets
+use the same event names. `data/sounds/events.scm` assigns each event
+a sample and volume or marks it silent. An animation's optional
+`volume` multiplies the event volume. Older animation sets can still
+specify a sample directly with `(name "plop")` in place of `event`.
 
 The effect types are a fixed vocabulary implemented in C++
 (`src/pingus/ecs/effects.cpp`): `sound`, `particles` (kinds `pingu`,

@@ -18,6 +18,7 @@
 #define HEADER_PINGUS_PINGUS_WORLD_HPP
 
 #include <string>
+#include <string_view>
 #include <vector>
 
 #include "ecs/registry.hpp"
@@ -156,15 +157,8 @@ public:
   /** @return true if the world is currently doing an armageddon */
   bool check_armageddon() const { return do_armageddon; }
 
-  /** Play a sound as if it would have been generated at the given
-      position, adjust panning and volume by the position relative to
-      the center of the screen
-      @param name The name of the sound to play ("ohno", not "sounds/ohno.wav")
-      @param pos Position from which the sound seems to come (z-pos is
-      going to be ignored) void play_sound (std::string name, const
-      @param volume The volume of the sound
-  */
-  void play_sound (std::string const& name, Vector2f const& pos, float volume = 0.5f);
+  /** Play the event at the given world position. */
+  void play_sound_event(std::string_view event, Vector2f const& pos);
 
   PinguHolder* get_pingus(void) const;
 

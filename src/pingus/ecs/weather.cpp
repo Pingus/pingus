@@ -10,10 +10,10 @@
 #include <logmich/log.hpp>
 
 #include "engine/display/scene_context.hpp"
-#include "engine/sound/sound.hpp"
 #include "pingus/globals.hpp"
 #include "pingus/particles/rain_particle_holder.hpp"
 #include "pingus/particles/snow_particle_holder.hpp"
+#include "pingus/sound_event.hpp"
 
 namespace pingus::systems {
 
@@ -54,7 +54,7 @@ void update_rain_generators(World& world, ecs::Registry& reg)
       rain.do_thunder = true;
       rain.thunder_count = 1.0f;
       rain.waiter_count = 1.0f;
-      sound::PingusSound::play_sound("thunder");
+      sound_event("thunder").play();
     }
 
     if (rain.do_thunder) {

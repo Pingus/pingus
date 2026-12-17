@@ -18,10 +18,10 @@
 #include "pingus/actions/miner.hpp"
 
 #include "engine/display/scene_context.hpp"
-#include "engine/sound/sound.hpp"
 #include "pingus/particles/pingu_particle_holder.hpp"
 #include "pingus/pingu.hpp"
 #include "pingus/pingu_enums.hpp"
+#include "pingus/sound_event.hpp"
 #include "pingus/world.hpp"
 
 namespace pingus::actions {
@@ -60,7 +60,7 @@ Miner::update()
     {
       // stop mining when hitting solid ground
       if (rel_getpixel(0, -1) == Groundtype::GP_SOLID)
-        pingus::sound::PingusSound::play_sound("chink");
+        sound_event("metal-hit").play();
 
       mine(true);
 

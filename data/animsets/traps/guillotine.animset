@@ -7,4 +7,4 @@
           (loop #f)
           (effects
             ;; FIXME: should be a different sound
-            (sound (at-step 7) (name "splash") (volume 0.5))))))
+            (sound (at-step 7) (event "guillotine-hit"))))))

@@ -188,7 +188,8 @@ void particles::PinguParticleHolder::snapshot(Snapshot& ar)
 void particles::PinguParticleHolder::snapshot_dig_effects(Snapshot& ar)
 {
   // Optional tail so older saves and levels without digging stay unchanged.
-  if (ar.reading() ? ar.remaining().empty() : chips.empty() && !pick_sound_delay && !drill_sound_delay)
+  bool const inactive = chips.empty() && !pick_sound_delay && !drill_sound_delay && !bash_sound_delay;
+  if (ar.reading() ? ar.remaining().empty() : inactive)
     return;
 
   ar(pick_sound_delay);
@@ -203,11 +204,14 @@ void particles::PinguParticleHolder::snapshot_dig_effects(Snapshot& ar)
         std::abs(chip.velocity.x) > 10 || std::abs(chip.velocity.y) > 10)
       throw std::runtime_error("Invalid terrain chip in snapshot");
   });
-  // The original cooldown was shared. Old snapshots have no separate drill timer.
-  if (ar.reading() ? !ar.remaining().empty() : drill_sound_delay != 0)
+  // Older saves can end before either of the independent tool timers.
+  if (ar.reading() ? !ar.remaining().empty() : drill_sound_delay || bash_sound_delay)
     ar(drill_sound_delay);
+  if (ar.reading() ? !ar.remaining().empty() : bash_sound_delay != 0)
+    ar(bash_sound_delay);
   if (pick_sound_delay < 0 || pick_sound_delay > dig_sound_interval ||
-      drill_sound_delay < 0 || drill_sound_delay > dig_sound_interval)
+      drill_sound_delay < 0 || drill_sound_delay > dig_sound_interval ||
+      bash_sound_delay < 0 || bash_sound_delay > dig_sound_interval)
     throw std::runtime_error("Invalid digging sound delay in snapshot");
 }
 

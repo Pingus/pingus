@@ -1,9 +1,11 @@
 Pingus 0.8.0 (unreleased)
 =========================
-* Remove the plop when assigning an action. Rejected assignments
-  still give an audible warning.
+* Successful assignments are quiet. Rejected commands use a short
+  descending tone. Only hitting metal makes a chink.
+* Change sound samples and volume per event in sounds/events.scm.
 * Bashers, miners and diggers kick up chips of terrain as they work.
-  Miners tap their picks and diggers have a soft jackhammer rattle.
+  Basher punches thud against the wall, miners tap their picks and
+  diggers have a soft jackhammer rattle.
 * Support disposable authentication for public Nostr reads and an
   explicit --relay-key for relays that omit their group signing key.
 * Start fresh rewind history when leaving developer mode so rewinding
@@ -62,8 +64,8 @@ Pingus 0.8.0 (unreleased)
   new chalk scrollbar. The thumb shows how much of the list is visible.
 * Fast-forward now sounds like a VCR winding tape in levels and demos.
   Pause, resume and single-step controls also give audible feedback.
-* Changing actions now makes a click. Successful and rejected assignments
-  have distinct sounds. Unused number keys keep the current selection.
+* Changing actions now makes a click. Unused number keys keep the
+  current selection.
 * Small text in the level editor and sprite viewer now uses Source Sans 3
   and stays sharp at larger UI scales.
 * The Pollution levelset now has its own icon.

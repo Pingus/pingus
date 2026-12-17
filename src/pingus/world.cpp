@@ -23,7 +23,6 @@
 #include <logmich/log.hpp>
 
 #include "engine/display/scene_context.hpp"
-#include "engine/sound/sound.hpp"
 #include "pingus/collision_map.hpp"
 #include "pingus/ground_map.hpp"
 #include "pingus/particles/pingu_particle_holder.hpp"
@@ -37,6 +36,7 @@
 #include "pingus/object_schema.hpp"
 #include "pingus/pingus_level.hpp"
 #include "pingus/prefab_file.hpp"
+#include "pingus/sound_event.hpp"
 
 namespace pingus {
 
@@ -320,7 +320,7 @@ World::get_time() const
 void
 World::armageddon(void)
 {
-  pingus::sound::PingusSound::play_sound("goodidea");
+  sound_event("armageddon-started").play();
   do_armageddon = true;
   armageddon_count = 0;
 }
@@ -338,23 +338,10 @@ World::get_gfx_map() const
 }
 
 void
-World::play_sound(std::string const& name, Vector2f const& /* pos */, float volume)
+World::play_sound_event(std::string_view event, Vector2f const& /* pos */)
 {
-  // FIXME: Stereo is for the moment disabled
-  /*
-    Vector2f center = view->get_center();
-    float panning = pos.x - center.x;
-    panning /= view->get_width()/2;
-
-    if (panning > 1.0f)
-    panning = 1.0f;
-
-    if (panning < -1.0f)
-    panning = -1.0f;
-  */
-  float panning = 0.0f;
-
-  pingus::sound::PingusSound::play_sound(name, volume, panning);
+  // World sounds are centered until the listener follows the camera.
+  sound_event(event).play();
 }
 
 Pingu*

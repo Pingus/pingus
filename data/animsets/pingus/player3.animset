@@ -9,8 +9,8 @@
              (right-frames (position 0 30)))
     (bomber (frames (image "images/pingus/player3/bomber.png") (offset 0 2) (origin "bottom_center") (speed 60) (loop #f) (array 16 1) (size 32 32))
             (effects
-              (sound (at-step 0) (name "ohno") (volume 0.5))
-              (sound (at-step 10) (name "plop") (volume 0.5))
+              (sound (at-step 0) (event "bomber-countdown"))
+              (sound (at-step 10) (event "bomber-exploded"))
               (particles (at-step 13) (kind "pingu") (offset 0 -5))
               (overlay (at-step 13) (animation "explosion") (offset -32 -48))))
     (bridger (frames (image "images/pingus/player3/bridger.png") (offset 0 2) (origin "bottom_center") (speed 66) (loop #f) (array 15 1) (size 32 32))
@@ -27,7 +27,7 @@
           (left-frames (offset -2 2))
           (right-frames (offset 0 2) (position 0 32))
           (effects
-            (sound (at-step 0) (name "yipee"))))
+            (sound (at-step 0) (event "pingu-exited"))))
     (faller (frames (image "images/pingus/player3/faller.png") (offset 0 2) (origin "bottom_center") (speed 100) (loop #t) (array 8 1) (size 32 32)))
     (tumbler (frames (image "images/pingus/player3/tumble.png") (offset 0 2) (origin "bottom_center") (speed 100) (loop #t) (array 8 1) (size 32 32)))
     (floater (frames (image "images/pingus/player3/floater.png") (offset 0 2) (origin "bottom_center") (speed 100) (loop #t) (array 8 1) (size 32 32)))
@@ -43,7 +43,7 @@
     (smashed (sprite "pingus/player3/bomber"))
     (splashed (frames (image "images/pingus/player3/splat.png") (offset 0 2) (origin "bottom_center") (speed 33) (loop #f) (array 16 1) (size 32 32))
               (effects
-                (sound (at-step 0) (name "splash") (volume 0.5))))
+                (sound (at-step 0) (event "pingu-splashed"))))
     (superman (frames (image "images/pingus/player3/superman.png") (speed 100) (loop #t) (array 8 1) (size 30 30)))
     (waiter (frames (image "images/pingus/player3/waiter.png") (offset 0 2) (origin "bottom_center") (speed 100) (loop #t) (array 6 1) (size 32 32)))
     (walker (frames (image "images/pingus/player3/walker.png") (offset 0 2) (origin "bottom_center") (speed 60) (loop #t) (array 8 1) (size 32 32))

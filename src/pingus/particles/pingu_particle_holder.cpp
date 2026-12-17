@@ -76,10 +76,7 @@ PinguParticleHolder::add_dig_effect(int x, int y, int direction)
   int& delay = direction ? pick_sound_delay : drill_sound_delay;
   if (delay == 0)
   {
-    if (direction)
-      world->play_sound("pick", Vector2f(x, y), 0.32f);
-    else
-      world->play_sound("drill", Vector2f(x, y), 0.15f);
+    world->play_sound_event(direction ? "miner-strike" : "digger-drill", Vector2f(x, y));
     delay = dig_sound_interval;
   }
 
@@ -122,6 +119,12 @@ PinguParticleHolder::add_bash_effect(int x, int y, int direction)
     if (ground != Groundtype::GP_GROUND && ground != Groundtype::GP_BRIDGE)
       continue;
 
+    if (bash_sound_delay == 0)
+    {
+      world->play_sound_event("basher-strike", Vector2f(x, y));
+      bash_sound_delay = dig_sound_interval;
+    }
+
     Color const color = world->get_gfx_map()->get_pixel(x, y + height);
     if (!color.a)
       continue;
@@ -139,6 +142,8 @@ PinguParticleHolder::update()
     --pick_sound_delay;
   if (drill_sound_delay > 0)
     --drill_sound_delay;
+  if (bash_sound_delay > 0)
+    --bash_sound_delay;
 
   for (auto& chip : chips)
   {

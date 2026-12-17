@@ -38,6 +38,7 @@
 #include "pingus/resume_state.hpp"
 #include "util/system.hpp"
 #include "pingus/server.hpp"
+#include "pingus/sound_event.hpp"
 #include "pingus/state_hash.hpp"
 #include "pingus/world.hpp"
 #include "util/pathname.hpp"
@@ -45,6 +46,12 @@
 using namespace pingus;
 
 namespace {
+
+struct Recorder final : sound::PingusSoundDummy
+{
+  std::vector<std::string> sounds;
+  void real_play_sound(std::string const& name, float, float) override { sounds.push_back(name); }
+};
 
 class WorldTest : public ::testing::Test
 {
@@ -348,14 +355,26 @@ TEST_F(WorldTest, blocker_at_top_of_walkable_step)
   EXPECT_TRUE(walker->direction().is_right());
 }
 
+TEST_F(WorldTest, metal_sound_is_reserved_for_terrain)
+{
+  auto recorder = std::make_unique<Recorder>();
+  auto& sounds = recorder->sounds;
+  sound::PingusSound::init(std::move(recorder));
+  sound_event("action-assigned").play();
+  EXPECT_TRUE(sounds.empty());
+  sound_event("action-rejected").play();
+  EXPECT_EQ(sounds, std::vector<std::string>{"reject"});
+  for (auto event : {"action-unavailable", "history-unavailable", "route-blocked"})
+  {
+    EXPECT_NE(sound_event(event).name, "chink");
+  }
+  sound_event("metal-hit").play();
+  EXPECT_EQ(sounds, (std::vector<std::string>{"reject", "chink"}));
+  sound::PingusSound::init(std::make_unique<sound::PingusSoundDummy>());
+}
+
 TEST_F(WorldTest, digging_effects_follow_strikes_and_expire_after_stopping)
 {
-  struct Recorder final : sound::PingusSoundDummy
-  {
-    std::vector<std::string> sounds;
-    void real_play_sound(std::string const& name, float, float) override { sounds.push_back(name); }
-  };
-
   for (auto action : {ActionName::DIGGER, ActionName::MINER})
   {
     SCOPED_TRACE(ActionName::to_string(action));
@@ -434,13 +453,19 @@ TEST_F(WorldTest, basher_kicks_up_chips_only_when_striking_a_wall)
 
     auto const initial = digging_effects(*world);
     ASSERT_TRUE(worker->request_set_action(ActionName::BASHER));
+    auto recorder = std::make_unique<Recorder>();
+    auto& sounds = recorder->sounds;
+    sound::PingusSound::init(std::move(recorder));
     run(*world, 12);
     EXPECT_EQ(digging_effects(*world), initial);
+    EXPECT_TRUE(sounds.empty());
     run(*world, 18);
     EXPECT_EQ(world->get_colmap()->getpixel(edge, 132), Groundtype::GP_NOTHING);
     EXPECT_NE(digging_effects(*world), initial);
     run(*world, 14);
     EXPECT_EQ(digging_effects(*world), initial);
+    EXPECT_EQ(sounds, std::vector<std::string>{"bash"});
+    sound::PingusSound::init(std::make_unique<sound::PingusSoundDummy>());
   }
 }
 

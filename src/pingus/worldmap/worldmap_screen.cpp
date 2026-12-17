@@ -23,6 +23,7 @@
 #include "pingus/fonts.hpp"
 #include "pingus/gettext.h"
 #include "pingus/screens/story_screen.hpp"
+#include "pingus/sound_event.hpp"
 #include "pingus/worldmap/pingus.hpp"
 #include "pingus/worldmap/worldmap.hpp"
 #include "pingus/worldmap/worldmap_component.hpp"
@@ -74,7 +75,7 @@ void
 WorldmapScreenCreditsButton::on_pointer_enter()
 {
   SurfaceButton::on_pointer_enter();
-  pingus::sound::PingusSound::play_sound ("tick");
+  sound_event("menu-hover").play();
 }
 
 void
@@ -103,7 +104,7 @@ void
 WorldmapScreenCloseButton::on_pointer_enter()
 {
   SurfaceButton::on_pointer_enter();
-  pingus::sound::PingusSound::play_sound ("tick");
+  sound_event("menu-hover").play();
 }
 
 void

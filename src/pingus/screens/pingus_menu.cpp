@@ -30,6 +30,7 @@
 #include "pingus/screens/option_menu.hpp"
 #include "pingus/screens/start_screen.hpp"
 #include "pingus/screens/story_screen.hpp"
+#include "pingus/sound_event.hpp"
 #include "pingus/worldmap/worldmap_screen.hpp"
 #include "pingus/stat_manager.hpp"
 
@@ -118,7 +119,7 @@ PingusMenu::do_quit()
 void
 PingusMenu::do_start(const std::string &filename)
 { // Start the story or worldmap mode
-  pingus::sound::PingusSound::play_sound ("letsgo");
+  sound_event("worldmap-started").play();
 
   std::shared_ptr<pingus::worldmap::WorldmapScreen> worldmap_screen = std::make_shared<pingus::worldmap::WorldmapScreen>();
   worldmap_screen->load(Pathname(filename, Pathname::DATA_PATH));

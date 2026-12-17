@@ -36,6 +36,7 @@
 #include "pingus/resume_state.hpp"
 #include "pingus/savegame_manager.hpp"
 #include "pingus/screens/result_screen.hpp"
+#include "pingus/sound_event.hpp"
 #include "pingus/world.hpp"
 
 namespace pingus {
@@ -261,7 +262,7 @@ GameSession::seek(int ticks)
     auto restored = ticks == 0 ? server->undo() : server->rewind(ticks);
     if (!restored)
     {
-      sound::PingusSound::play_sound("chink", 0.35f);
+      sound_event("history-unavailable").play();
       return;
     }
 
@@ -311,7 +312,7 @@ void
 GameSession::on_single_step_press()
 {
   if (get_pause())
-    sound::PingusSound::play_sound("tick", 0.4f);
+    sound_event("single-step").play();
   else
     set_pause(true);
 

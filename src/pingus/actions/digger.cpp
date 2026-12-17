@@ -17,9 +17,9 @@
 #include "pingus/actions/digger.hpp"
 
 #include "engine/display/scene_context.hpp"
-#include "engine/sound/sound.hpp"
 #include "pingus/particles/pingu_particle_holder.hpp"
 #include "pingus/pingu.hpp"
+#include "pingus/sound_event.hpp"
 #include "pingus/world.hpp"
 
 namespace pingus::actions {
@@ -70,7 +70,7 @@ Digger::have_something_to_dig()
   {
     if (rel_getpixel(0, -1) ==  Groundtype::GP_SOLID)
     {
-      pingus::sound::PingusSound::play_sound("chink");
+      sound_event("metal-hit").play();
       return false;
     }
     else

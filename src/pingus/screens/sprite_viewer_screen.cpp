@@ -14,7 +14,6 @@
 #include "engine/display/sprite_description.hpp"
 #include "engine/input/event.hpp"
 #include "engine/screen/screen_manager.hpp"
-#include "engine/sound/sound.hpp"
 #include "pingus/fonts.hpp"
 #include "util/pathname.hpp"
 
@@ -297,7 +296,7 @@ SpriteViewerScreen::fire_effect(Effect const& effect)
                         static_cast<float>(size.height() / 2));
 
   if (auto const* sound = std::get_if<SoundEffect>(&effect)) {
-    sound::PingusSound::play_sound(sound->name, sound->volume);
+    sound->play();
   } else if (auto const* particles = std::get_if<ParticlesEffect>(&effect)) {
     for (int i = 0; i < particles->count; ++i) {
       float const sx = particles->spread.x() != 0.0f
