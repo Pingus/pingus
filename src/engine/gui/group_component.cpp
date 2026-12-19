@@ -231,6 +231,18 @@ GroupComponent::on_mouse_wheel(float x, float y)
 }
 
 void
+GroupComponent::on_pinch(pingus::input::PinchEvent const& ev)
+{
+  // A touch pinch holds the primary button, so the pressed component is
+  // the one under the gesture. A trackpad pinch has no button held.
+  Component* target = grabbed_comp ? grabbed_comp :
+    primary_pressed_comp ? primary_pressed_comp :
+    secondary_pressed_comp ? secondary_pressed_comp : mouse_over_comp;
+  if (target && target->is_visible())
+    target->on_pinch(ev);
+}
+
+void
 GroupComponent::on_pointer_move(int x, int y)
 {
   Vector2i mouse_pos = drawing_context.screen_to_world(Vector2i(x, y));

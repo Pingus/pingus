@@ -73,6 +73,7 @@ public:
   void on_pointer_leave() override;
 
   void on_mouse_wheel(float x, float y) override;
+  void on_pinch(pingus::input::PinchEvent const& ev) override;
   void on_pointer_move(int x, int y) override;
 
   void add(std::unique_ptr<Component> comp);

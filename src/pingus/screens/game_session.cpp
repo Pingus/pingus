@@ -219,6 +219,7 @@ GameSession::update_input(pingus::input::Event const& event)
 
     case pingus::input::POINTER_EVENT_TYPE:
     case pingus::input::MOUSE_WHEEL_EVENT_TYPE:
+    case pingus::input::PINCH_EVENT_TYPE:
       // Ignore, is handled in GUIScreen
       break;
 

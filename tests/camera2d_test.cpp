@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Ingo Ruhnke <grumbel@gmail.com>
 // SPDX-License-Identifier: GPL-3.0-or-later
 
+#include <cmath>
+
 #include <gtest/gtest.h>
 
 #include "engine/display/camera2d.hpp"
@@ -102,6 +104,42 @@ TEST(Camera2DTest, fractional_draw_and_picking_match_and_restore_ui)
   EXPECT_EQ(fb.painted.bottomright(), camera.pixel_at(object.bottomright()));
   EXPECT_EQ(camera.world_at(fb.painted.topleft()), object.topleft());
   EXPECT_EQ(camera.world_at(fb.painted.bottomright()), object.bottomright());
+}
+
+TEST(Camera2DTest, pinch_keeps_the_anchor_and_uses_wheel_limits)
+{
+  Camera2D camera;
+  camera.set_level({3000, 2000});
+  camera.resize({0, 0, 800, 600});
+  camera.center_on({1221, 983});
+  geom::ipoint const pointer(203, 197);
+  auto const picked = camera.world_at(pointer);
+
+  camera.pinch(1.5f, static_cast<float>(pointer.x()), static_cast<float>(pointer.y()), 0, 0);
+  EXPECT_NEAR(camera.zoom(), 1.5, 1e-9);
+  auto const zoomed = camera.world_at(pointer);
+  EXPECT_LE(std::abs(zoomed.x() - picked.x()), 1);
+  EXPECT_LE(std::abs(zoomed.y() - picked.y()), 1);
+
+  camera.pinch(1.2f, 233, 185, 30, -12);
+  auto const panned = camera.world_at({233, 185});
+  EXPECT_LE(std::abs(panned.x() - picked.x()), 1);
+  EXPECT_LE(std::abs(panned.y() - picked.y()), 1);
+  EXPECT_NEAR(camera.zoom(), 1.8, 1e-5);
+
+  camera.zoom_at({233, 185}, 1);
+  EXPECT_EQ(camera.zoom(), 2);
+
+  camera.pinch(10, 233, 185, 0, 0);
+  EXPECT_EQ(camera.zoom(), 4);
+  camera.pinch(0.01f, 233, 185, 0, 0);
+  EXPECT_NEAR(camera.zoom(), 800.0 / 3000, 1e-9);
+
+  Camera2D small;
+  small.set_level({100, 80});
+  small.resize({0, 0, 800, 600});
+  small.pinch(0.1f, 400, 300, 0, 0);
+  EXPECT_EQ(small.zoom(), 1);
 }
 
 TEST(Camera2DTest, restores_zoom_focus_and_fit_across_window_sizes)

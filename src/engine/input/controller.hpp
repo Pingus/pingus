@@ -59,10 +59,11 @@ public:
   ControllerKeyboard* get_keyboard(int id);
 
   void add_axis_event(int id, float pos);
-  void add_button_event(int id, ButtonState state);
+  void add_button_event(int id, ButtonState state, bool touch = false);
   void add_pointer_event(int id, float x, float y);
   void add_scroller_event(int id, float xrel, float yrel);
   void add_mouse_wheel_event(SDL_MouseWheelEvent const& ev);
+  void add_pinch_event(float scale, float x, float y, float dx, float dy, bool active);
   void add_keyboard_event(SDL_KeyboardEvent const& ev);
   void add_text_input_event(SDL_TextInputEvent const& ev);
 

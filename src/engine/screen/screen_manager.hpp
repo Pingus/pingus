@@ -24,6 +24,7 @@
 #include <geom/fwd.hpp>
 
 #include "engine/input/controller.hpp"
+#include "engine/input/pinch.hpp"
 #include "engine/screen/screen_stack.hpp"
 #include "engine/screen/screen_transition.hpp"
 #include "engine/display/sprite.hpp"
@@ -52,6 +53,7 @@ private:
   FrameLayer::Effect next_effect = FrameLayer::Effect::Fade;
 
   Vector2i mouse_pos;
+  pingus::input::PinchRecognizer pinch;
 
   bool record_input;
   bool playback_input;

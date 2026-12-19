@@ -68,20 +68,25 @@ class Button : public Control
 {
 protected:
   ButtonState state;
+  bool touch_source;
 
 public:
   Button(Control* parent_) :
     Control(parent_),
-    state(BUTTON_RELEASED)
+    state(BUTTON_RELEASED),
+    touch_source(false)
   {}
 
   bool get_state() const { return state; }
+  bool from_touch() const { return touch_source; }
 
-  virtual void set_state(ButtonState new_state)
+  virtual void set_state(ButtonState new_state, bool touch = false)
   {
-    if (new_state != state)
+    bool const from_touch = touch && new_state == BUTTON_PRESSED;
+    if (new_state != state || from_touch != touch_source)
     {
       state = new_state;
+      touch_source = from_touch;
       notify_parent();
     }
   }
@@ -114,19 +119,19 @@ public:
   void update(Control* /* ctrl */) override
   {
     ButtonState new_state = BUTTON_RELEASED;
+    bool touch = false;
 
     for(auto i = buttons.begin();
         i != buttons.end(); ++i)
     {
       if ((*i)->get_state() == BUTTON_PRESSED)
+      {
         new_state = BUTTON_PRESSED;
+        touch = (*i)->from_touch();
+      }
     }
 
-    if (new_state != state)
-    {
-      state = new_state;
-      notify_parent();
-    }
+    set_state(new_state, touch);
   }
 };
 
@@ -144,7 +149,7 @@ public:
   {}
 
   void notify_parent() override {
-    controller->add_button_event(id, state);
+    controller->add_button_event(id, state, from_touch());
   }
 
 private:

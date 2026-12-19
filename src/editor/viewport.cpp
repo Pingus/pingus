@@ -666,6 +666,17 @@ Viewport::on_mouse_wheel(float, float y)
     camera.zoom_at(editor->get_gui_manager()->get_pointer_pixels(), y);
 }
 
+void
+Viewport::on_pinch(pingus::input::PinchEvent const& ev)
+{
+  if (!ev.active)
+    return;
+  // A pinch is not a selection stroke, an object drag, or a scroll band.
+  if (current_action != NOTHING)
+    current_action = NOTHING;
+  camera.pinch(ev.scale, ev.x, ev.y, ev.dx, ev.dy);
+}
+
 Vector2i
 Viewport::pointer_world_pos() const
 {

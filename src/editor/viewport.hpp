@@ -144,6 +144,7 @@ public:
   void move_objects(Vector2i const& offset);
 
   void on_mouse_wheel(float x, float y) override;
+  void on_pinch(pingus::input::PinchEvent const& ev) override;
   Vector2i pointer_world_pos() const;
 
   void update_layout() override;

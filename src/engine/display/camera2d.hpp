@@ -20,7 +20,11 @@ public:
   void resize(geom::irect const& area);
   void center_on(geom::ipoint const& pos);
   void pan(geom::ioffset pixels);
+  void pan(double dx, double dy);
   void zoom_at(geom::ipoint const& pointer, float wheel);
+  /** Scale around a framebuffer pixel and pan by the finger travel.
+      The anchor is clamped into the viewport. Scale 1 leaves the zoom alone. */
+  void pinch(float scale, float x, float y, float dx, float dy);
   void reset_zoom();
   void fit();
 

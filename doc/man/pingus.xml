@@ -328,10 +328,11 @@ Keypad Enter resets it. Game time always uses 50 ticks per second.</para>
       </para>
       <variablelist>
         <varlistentry>
-          <term>Mouse wheel, Z, Shift+Z</term>
+          <term>Mouse wheel, pinch, Z, Shift+Z</term>
           <listitem>
             <para>In the game and editor, zoom around the pointer with the
-            wheel. Press Z for the original size or Shift+Z to fit the level.</para>
+            wheel or a two-finger pinch. Moving the fingers pans the level.
+            Press Z for the original size or Shift+Z to fit the level.</para>
           </listitem>
         </varlistentry>
 

@@ -201,9 +201,9 @@ Controller::add_axis_event(int id, float pos)
 }
 
 void
-Controller::add_button_event(int id, ButtonState state)
+Controller::add_button_event(int id, ButtonState state, bool touch)
 {
-  events.push_back(makeButtonEvent(id, state));
+  events.push_back(makeButtonEvent(id, state, touch));
 }
 
 void
@@ -225,6 +225,12 @@ void
 Controller::add_mouse_wheel_event(SDL_MouseWheelEvent const& ev)
 {
   events.push_back(makeMouseWheelEvent(ev));
+}
+
+void
+Controller::add_pinch_event(float scale, float x, float y, float dx, float dy, bool active)
+{
+  events.push_back(makePinchEvent(scale, x, y, dx, dy, active));
 }
 
 void

@@ -69,11 +69,23 @@ GUIScreen::on_mouse_wheel(float x, float y)
 }
 
 void
+GUIScreen::on_pinch(pingus::input::PinchEvent const& ev)
+{
+  gui_manager->on_pinch(ev);
+}
+
+void
 GUIScreen::update_input(pingus::input::Event const& event)
 {
   if (event.type == input::MOUSE_WHEEL_EVENT_TYPE)
   {
     on_mouse_wheel(event.wheel.x, event.wheel.y);
+    return;
+  }
+
+  if (event.type == input::PINCH_EVENT_TYPE)
+  {
+    on_pinch(event.pinch);
     return;
   }
 

@@ -38,6 +38,7 @@ class Scroller;
 struct AxisEvent;
 struct ButtonEvent;
 struct Event;
+struct PinchEvent;
 struct ScrollEvent;
 
 typedef std::shared_ptr<Controller> ControllerPtr;

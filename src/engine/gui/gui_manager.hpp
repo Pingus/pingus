@@ -38,6 +38,7 @@ class GUIManager : public GroupComponent
 {
 private:
   Vector2i pointer_pixels;
+  bool from_touch = false;
 
 public:
   GUIManager();
@@ -46,6 +47,8 @@ public:
 
   /** Native pointer position for views with pixel-precise picking. */
   Vector2i get_pointer_pixels() const { return pointer_pixels; }
+  /** True when the button event currently being dispatched came from a finger. */
+  bool pointer_from_touch() const { return from_touch; }
 
   void update(float delta) override;
   virtual void update(pingus::input::Event const& event);

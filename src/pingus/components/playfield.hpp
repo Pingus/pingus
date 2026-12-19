@@ -61,6 +61,10 @@ private:
 
   Vector2i mouse_pos;
   Vector2i drag_origin;
+  /** Touch press on a penguin waits for release so a second finger can pinch. */
+  bool touch_tap;
+  bool pinching;
+  Vector2i touch_tap_pos;
 
 public:
   Playfield(Server*, GameSession*, gui::GUIManager const& gui_manager, Playback const& playback);
@@ -84,6 +88,7 @@ public:
   void on_secondary_button_release (int x, int y) override;
   void on_pointer_move (int x, int y) override;
   void on_mouse_wheel(float x, float y) override;
+  void on_pinch(pingus::input::PinchEvent const& ev) override;
   void on_key_pressed(pingus::input::KeyboardEvent const& ev) override;
 
   void enable_scroll_mode();
@@ -100,6 +105,8 @@ public:
 
 private:
   Vector2i pointer_position() const;
+  void command_pingu(Vector2i const& pointer);
+  void resume_touch_scroll();
 
   Playfield (Playfield const&);
   Playfield& operator= (Playfield const&);

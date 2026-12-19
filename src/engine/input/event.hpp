@@ -32,7 +32,8 @@ enum EventType { BUTTON_EVENT_TYPE,
                  SCROLLER_EVENT_TYPE,
                  KEYBOARD_EVENT_TYPE,
                  TEXT_INPUT_EVENT_TYPE,
-                 MOUSE_WHEEL_EVENT_TYPE };
+                 MOUSE_WHEEL_EVENT_TYPE,
+                 PINCH_EVENT_TYPE };
 
 enum ButtonState { BUTTON_RELEASED, BUTTON_PRESSED };
 
@@ -42,6 +43,8 @@ struct ButtonEvent
 {
   EventName   name;
   ButtonState state;
+  /** True when the press came from a touch finger rather than a mouse. */
+  bool touch;
 };
 
 struct PointerEvent
@@ -68,6 +71,20 @@ struct MouseWheelEvent
 {
   float x;
   float y;
+};
+
+/** Two-finger pinch. @c scale is the multiplier since the previous sample.
+    @c x and @c y are the anchor in framebuffer pixels. @c dx and @c dy move
+    the level with the fingers. @c active is false for the sample that ends
+    the gesture. */
+struct PinchEvent
+{
+  float scale;
+  float x;
+  float y;
+  float dx;
+  float dy;
+  bool active;
 };
 
 /** The key fields of an SDL_KeyboardEvent (SDL3 has no SDL_Keysym). */
@@ -102,6 +119,7 @@ struct Event
     AxisEvent axis;
     ScrollEvent scroll;
     MouseWheelEvent wheel;
+    PinchEvent pinch;
     KeyboardEvent keyboard;
     TextInputEvent text;
   };
@@ -109,13 +127,29 @@ struct Event
 
 typedef std::vector<Event> EventLst;
 
-inline Event makeButtonEvent(EventName name, ButtonState state)
+inline Event makeButtonEvent(EventName name, ButtonState state, bool touch = false)
 {
   Event event;
 
   event.type  = BUTTON_EVENT_TYPE;
   event.button.name  = name;
   event.button.state = state;
+  event.button.touch = touch;
+
+  return event;
+}
+
+inline Event makePinchEvent(float scale, float x, float y, float dx, float dy, bool active)
+{
+  Event event;
+
+  event.type = PINCH_EVENT_TYPE;
+  event.pinch.scale = scale;
+  event.pinch.x = x;
+  event.pinch.y = y;
+  event.pinch.dx = dx;
+  event.pinch.dy = dy;
+  event.pinch.active = active;
 
   return event;
 }

@@ -85,6 +85,8 @@ public:
 
   virtual void on_mouse_wheel(float /* x */, float /* y */) {}
 
+  virtual void on_pinch(pingus::input::PinchEvent const& /* ev */) {}
+
   virtual void on_scroller_move (float /* x */, float /* y */) {}
 
   /** Emitted whenever a keyboard character is pressed.  Only certain

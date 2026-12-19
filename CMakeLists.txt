@@ -309,6 +309,7 @@ add_library(libpingus STATIC
   src/engine/input/core_driver.cpp
   src/engine/input/driver_factory.cpp
   src/engine/input/manager.cpp
+  src/engine/input/pinch.cpp
   src/engine/input/sdl_driver.cpp
 
   src/engine/screen/gui_screen.cpp
@@ -593,6 +594,7 @@ if(BUILD_TESTS)
     tests/list_scroll_test.cpp
     tests/music_test.cpp
     tests/object_schema_test.cpp
+    tests/pinch_test.cpp
     tests/playback_test.cpp
     tests/random_test.cpp
     tests/registry_test.cpp

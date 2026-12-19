@@ -275,10 +275,8 @@ SDLDriver::dispatch_event(SDL_Event const& event)
       {
         if (event.button.button == (*i).button)
         {
-          if (event.button.down)
-            (*i).binding->set_state(BUTTON_PRESSED);
-          else
-            (*i).binding->set_state(BUTTON_RELEASED);
+          bool const touch = event.button.which == SDL_TOUCH_MOUSEID;
+          (*i).binding->set_state(event.button.down ? BUTTON_PRESSED : BUTTON_RELEASED, touch);
         }
       }
       break;

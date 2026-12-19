@@ -17,11 +17,19 @@
 #include "engine/screen/screen_manager.hpp"
 
 #include <algorithm>
+#include <cmath>
 #include <cstdio>
 #include <iostream>
+#include <optional>
 #include <utility>
 
+#include <SDL3/SDL_mouse.h>
+#include <SDL3/SDL_version.h>
+#include <SDL3/SDL_video.h>
+
 #include <logmich/log.hpp>
+
+#include <geom/point.hpp>
 
 #include "engine/display/display.hpp"
 #include "engine/display/drawing_context.hpp"
@@ -65,6 +73,39 @@ void write_events(std::ostream& out, std::vector<pingus::input::Event> const& ev
   {
     write(out, *i);
   }
+}
+
+geom::fpoint
+touch_pixels(SDL_TouchFingerEvent const& finger)
+{
+  int width = 0;
+  int height = 0;
+  if (SDL_Window* window = SDL_GetWindowFromID(finger.windowID))
+    SDL_GetWindowSizeInPixels(window, &width, &height);
+  if (width <= 0 || height <= 0)
+  {
+    auto const size = Display::get_pixel_size();
+    width = std::max(1, size.width());
+    height = std::max(1, size.height());
+  }
+  return {finger.x * static_cast<float>(width), finger.y * static_cast<float>(height)};
+}
+
+geom::fpoint
+pointer_pixels()
+{
+  float x = 0;
+  float y = 0;
+  SDL_GetMouseState(&x, &y);
+  SDL_Window* window = SDL_GetMouseFocus();
+  float const density = window ? SDL_GetWindowPixelDensity(window) : 1.f;
+  return {x * density, y * density};
+}
+
+void
+emit_pinch(pingus::input::Controller& controller, pingus::input::PinchRecognizer::Sample const& sample)
+{
+  controller.add_pinch_event(sample.scale, sample.x, sample.y, sample.dx, sample.dy, sample.active);
 }
 
 void read_events(std::istream& out, std::vector<pingus::input::Event>& events)
@@ -335,6 +376,38 @@ ScreenManager::process_events()
         // Wheel ticks are independent of the configured playfield scroller.
         input_controller->add_mouse_wheel_event(event.wheel);
         break;
+
+      case SDL_EVENT_FINGER_DOWN:
+      case SDL_EVENT_FINGER_UP:
+      case SDL_EVENT_FINGER_MOTION:
+      case SDL_EVENT_FINGER_CANCELED:
+      {
+        auto const pixels = touch_pixels(event.tfinger);
+        bool const down = event.type == SDL_EVENT_FINGER_DOWN || event.type == SDL_EVENT_FINGER_MOTION;
+        if (auto const sample = pinch.finger(event.tfinger.touchID, event.tfinger.fingerID,
+                                              pixels.x(), pixels.y(), down))
+          emit_pinch(*input_controller, *sample);
+        break;
+      }
+
+#if SDL_VERSION_ATLEAST(3, 4, 0)
+      case SDL_EVENT_PINCH_BEGIN:
+      case SDL_EVENT_PINCH_UPDATE:
+      case SDL_EVENT_PINCH_END:
+      {
+        auto const anchor = pointer_pixels();
+        std::optional<pingus::input::PinchRecognizer::Sample> sample;
+        if (event.type == SDL_EVENT_PINCH_BEGIN)
+          sample = pinch.platform_begin(anchor.x(), anchor.y());
+        else if (event.type == SDL_EVENT_PINCH_UPDATE)
+          sample = pinch.platform_update(event.pinch.scale, anchor.x(), anchor.y());
+        else
+          sample = pinch.platform_end(anchor.x(), anchor.y());
+        if (sample)
+          emit_pinch(*input_controller, *sample);
+        break;
+      }
+#endif
 
       case SDL_EVENT_MOUSE_MOTION:
       case SDL_EVENT_TEXT_INPUT:

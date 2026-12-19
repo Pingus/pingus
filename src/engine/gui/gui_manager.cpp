@@ -63,6 +63,7 @@ GUIManager::update(pingus::input::Event const& event)
       break;
 
     case pingus::input::BUTTON_EVENT_TYPE:
+      from_touch = event.button.touch;
       if (event.button.name == PRIMARY_BUTTON)
       {
         if (event.button.state == pingus::input::BUTTON_PRESSED)

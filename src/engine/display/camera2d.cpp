@@ -5,6 +5,7 @@
 
 #include <algorithm>
 #include <array>
+#include <cmath>
 #include <stdexcept>
 
 #include "engine/display/framebuffer.hpp"
@@ -159,9 +160,15 @@ Camera2D::restore(View const& saved)
 }
 
 void
+Camera2D::pan(double dx, double dy)
+{
+  place(zoom(), m_x + dx, m_y + dy);
+}
+
+void
 Camera2D::pan(geom::ioffset pixels)
 {
-  place(zoom(), m_x + pixels.x(), m_y + pixels.y());
+  pan(static_cast<double>(pixels.x()), static_cast<double>(pixels.y()));
 }
 
 double
@@ -197,6 +204,31 @@ Camera2D::reset_zoom()
   m_fitted = false;
   m_wheel = 0;
   rescale(1.0, midpoint(m_area));
+}
+
+void
+Camera2D::pinch(float scale, float x, float y, float dx, float dy)
+{
+  if (std::isfinite(dx) && std::isfinite(dy) && (dx != 0.f || dy != 0.f))
+  {
+    m_fitted = false;
+    pan(static_cast<double>(dx), static_cast<double>(dy));
+  }
+  if (!std::isfinite(scale) || scale <= 0.f || scale == 1.f)
+    return;
+  if (m_viewport.width() < 1 || m_viewport.height() < 1)
+    return;
+
+  geom::ipoint anchor(static_cast<int>(std::lround(x)), static_cast<int>(std::lround(y)));
+  anchor = {std::clamp(anchor.x(), m_viewport.left(), m_viewport.right() - 1),
+            std::clamp(anchor.y(), m_viewport.top(), m_viewport.bottom() - 1)};
+  double const limited = std::clamp(zoom() * static_cast<double>(scale),
+                                     std::min(1.0, fit_scale()), steps.back());
+  if (limited == zoom())
+    return;
+  m_fitted = false;
+  m_wheel = 0;
+  rescale(limited, anchor);
 }
 
 void

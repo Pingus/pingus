@@ -1,5 +1,8 @@
 Pingus 0.8.0 (unreleased)
 =========================
+* Pinch on a touchscreen or trackpad to zoom during play and in the
+  editor. The level stays under the fingers, and moving them pans the
+  view. A one-finger tap still commands a penguin.
 * Flags beside level exits now wave in the breeze.
 * Language changes in Options now update open menus, level briefings,
   stories and the editor without restarting Pingus.

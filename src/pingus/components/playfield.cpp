@@ -16,6 +16,8 @@
 
 #include "pingus/components/playfield.hpp"
 
+#include <SDL3/SDL_mouse.h>
+
 #include "engine/display/display.hpp"
 #include "engine/display/framebuffer.hpp"
 #include "engine/gui/gui_manager.hpp"
@@ -46,7 +48,10 @@ Playfield::Playfield(Server* server_, GameSession* session_, gui::GUIManager con
   camera(),
   capture_rectangle(session),
   mouse_pos(),
-  drag_origin()
+  drag_origin(),
+  touch_tap(false),
+  pinching(false),
+  touch_tap_pos()
 {
   camera.set_level(Size(server->get_world()->get_width(), server->get_world()->get_height()));
   resize();
@@ -134,7 +139,7 @@ Playfield::update(float delta)
 
   // mouse_pos defaults to (0,0); without a real move that forces continuous
   // scroll to the top-left under fullscreen auto-scroll (common on Android).
-  if (globals::auto_scrolling && !mouse_scrolling && mouse_pos_valid
+  if (globals::auto_scrolling && !mouse_scrolling && !pinching && mouse_pos_valid
       && (Display::is_fullscreen() || Display::has_grab()))
   {
     scroll_speed = static_cast<int>(800 * delta);
@@ -155,14 +160,58 @@ Playfield::update(float delta)
 void
 Playfield::on_mouse_wheel(float, float y)
 {
-  if (!mouse_scrolling)
+  if (!mouse_scrolling && !pinching)
     camera.zoom_at(pointer_position(), y);
+}
+
+void
+Playfield::command_pingu(Vector2i const& pointer)
+{
+  current_pingu = current_pingu_find(Vector2f(camera.world_at(pointer)));
+  if (!current_pingu || !session)
+    return;
+  bool const assigned = server->send_pingu_action_event(current_pingu, session->get_action_name());
+  sound_event(assigned ? "action-assigned" : "action-rejected").play();
+}
+
+void
+Playfield::resume_touch_scroll()
+{
+  float x = 0;
+  float y = 0;
+  if ((SDL_GetMouseState(&x, &y) & SDL_BUTTON_LMASK) == 0)
+    return;
+  mouse_scrolling = true;
+  primary_scroll_drag = true;
+  scroll_center = pointer_position();
+  drag_origin = camera.pixel_at({0, 0});
+  mouse_pos = scroll_center;
+  mouse_pos_valid = true;
+}
+
+void
+Playfield::on_pinch(pingus::input::PinchEvent const& ev)
+{
+  if (!ev.active)
+  {
+    pinching = false;
+    resume_touch_scroll();
+    return;
+  }
+
+  // The first finger may already be dragging the level. The pinch owns
+  // both the pan and the zoom until it ends.
+  pinching = true;
+  touch_tap = false;
+  if (mouse_scrolling)
+    cancel_drag();
+  camera.pinch(ev.scale, ev.x, ev.y, ev.dx, ev.dy);
 }
 
 void
 Playfield::reset_zoom(bool fit)
 {
-  if (mouse_scrolling) return;
+  if (mouse_scrolling || pinching) return;
   if (fit)
     camera.fit();
   else
@@ -201,8 +250,19 @@ Playfield::on_primary_button_press(int, int)
 
     if (current_pingu)
     {
-      bool const assigned = server->send_pingu_action_event(current_pingu, session->get_action_name());
-      sound_event(assigned ? "action-assigned" : "action-rejected").play();
+      // A mouse click commands immediately. A finger waits until release:
+      // the second contact of a pinch would otherwise spend an action.
+      if (gui_manager.pointer_from_touch())
+      {
+        touch_tap = true;
+        touch_tap_pos = pointer;
+        mouse_pos = pointer;
+        mouse_pos_valid = true;
+      }
+      else
+      {
+        command_pingu(pointer);
+      }
     }
     else
     {
@@ -222,6 +282,14 @@ Playfield::on_primary_button_release(int x, int y)
 {
   (void)x;
   (void)y;
+  if (touch_tap)
+  {
+    touch_tap = false;
+    auto const pointer = pointer_position();
+    auto const delta = pointer - touch_tap_pos;
+    if (!pinching && delta.x() * delta.x() + delta.y() * delta.y() <= 16 * 16)
+      command_pingu(pointer);
+  }
   if (primary_scroll_drag)
     cancel_drag();
 }

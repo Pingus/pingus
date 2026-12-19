@@ -192,7 +192,9 @@ Level zoom
 ----------
 
 Roll the mouse wheel over the level to zoom in or out around the pointer.
-Press **Z** for the original size or **Shift+Z** to fit the whole level.
+A two-finger pinch on a touchscreen or trackpad zooms the same way, and
+moving those fingers pans the level. Press **Z** for the original size
+or **Shift+Z** to fit the whole level.
 The editor opens levels fitted to its canvas. Click the canvas to give it
 keyboard focus after editing a text field. The minimap shows the visible
 area at every zoom level.
