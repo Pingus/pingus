@@ -22,6 +22,7 @@
 #include "sound_file.hpp"
 
 #include <libmodplug/modplug.h>
+#include <iosfwd>
 
 namespace wstsound {
 

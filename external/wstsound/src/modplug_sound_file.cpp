@@ -18,6 +18,7 @@
 
 #include "modplug_sound_file.hpp"
 
+#include <istream>
 #include <limits>
 #include <vector>
 
