@@ -48,10 +48,11 @@ Inputbox::draw(DrawingContext& gc)
   gc.draw_fillrect(rect, bg_color);
   gc.draw_rect(rect, has_focus() ? Color(255,128,0) : Color(0,0,0));
 
-  gc.print_left(pingus::fonts::editor,
-                Vector2i(rect.left() + 5,
-                         rect.top() + rect.height()/2 - pingus::fonts::editor.get_height()/2),
-                m_text);
+  // Pasted text can be longer than the box.
+  int const height = pingus::fonts::editor.get_height();
+  gc.print_fitted(pingus::fonts::editor, geom::origin::TOP_LEFT,
+                  {rect.left() + 5, rect.top() + rect.height()/2 - height/2},
+                  {rect.width() - 10, height}, m_text);
 }
 
 void
@@ -81,6 +82,16 @@ Inputbox::on_key_pressed(input::KeyboardEvent const& ev)
       }
     }
   }
+  else if (ev.keysym.sym == SDLK_V && (ev.keysym.mod & SDL_KMOD_CTRL))
+  {
+    if (char* clipboard = SDL_GetClipboardText())
+    {
+      std::string text(clipboard);
+      SDL_free(clipboard);
+      std::erase_if(text, [](unsigned char c) { return c < 0x20 || c == 0x7f; });
+      insert(text);
+    }
+  }
   else if (ev.keysym.sym == SDLK_RETURN) // enter
   {
     try {
@@ -97,7 +108,13 @@ Inputbox::on_key_pressed(input::KeyboardEvent const& ev)
 void
 Inputbox::on_text_input(input::TextInputEvent const& ev)
 {
-  m_text += ev.text;
+  insert(ev.text);
+}
+
+void
+Inputbox::insert(std::string_view text)
+{
+  m_text += text;
   try {
     on_change(m_text);
     m_faulty_input = false;

@@ -17,6 +17,8 @@
 #ifndef HEADER_PINGUS_EDITOR_INPUTBOX_HPP
 #define HEADER_PINGUS_EDITOR_INPUTBOX_HPP
 
+#include <string_view>
+
 #include "util/signal.hpp"
 
 #include "engine/gui/rect_component.hpp"
@@ -47,6 +49,8 @@ public:
   Signal<void (std::string const&)> on_enter;
 
 private:
+  void insert(std::string_view text);
+
   Inputbox (Inputbox const&);
   Inputbox& operator= (Inputbox const&);
 };
