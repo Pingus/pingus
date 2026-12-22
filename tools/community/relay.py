@@ -187,13 +187,26 @@ class Relay:
             query.update(ids=[identifier], limit=1)
         return await self.query(query)
 
+    async def join(self, group):
+        """Ask for membership. Open groups accept this without a moderator."""
+        require(self.key, "Missing signing key")
+        await self.metadata(group)
+        if self.challenge and not self.authenticated:
+            await self.authenticate()
+        try:
+            await self.acknowledge("EVENT", sign(self.key, 9021, [["h", group]]))
+        except ValueError as exc:
+            # The relay's prefix for somebody who is a member already.
+            if "duplicate:" not in str(exc):
+                raise
+
     async def publish(self, group, level, difficulty, labels, prior=None):
         require(self.key, "Missing signing key")
         metadata = await self.metadata(group)
         if tags(metadata, "restricted"):
             members = await self.metadata(group, 39002)
             author = self.key.public_key_xonly.format().hex()
-            require(any(t and t[0] == author for t in tags(members, "p")), "Membership required")
+            require(any(t and t[0] == author for t in tags(members, "p")), "Membership required. Join the group first")
         timeline = await self.query({"#h": [group], "limit": 50})
         timeline = [event for event in timeline if tags(event, "h") == [[group]]]
         event = make_level(self.key, group, level, difficulty, labels, prior, timeline)

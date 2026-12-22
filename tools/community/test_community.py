@@ -15,10 +15,12 @@ from pathlib import Path
 from coincurve import PrivateKey
 from websockets.asyncio.server import serve
 
-from community import Library, migration_hints
+from community import ERRORS, Library, migration_hints
+from identity import Identities, npub, parse_secret, public
 from level import MAX_RAW, pack, unpack, validate
 from protocol import check_group, decode, encode, make_level, one, read_level, sign, tags, verified
 from relay import open_relay
+from ui import Interface, address, answer, sexp
 
 DATA = Path(os.environ.get("TEST_DATA", "data"))
 SAMPLE = DATA / "levels/tutorial/basher-tutorial-grumbel.pingus"
@@ -73,6 +75,51 @@ class LevelTests(unittest.TestCase):
             decode('{"self":"1","self":"2"}')
 
 
+class IdentityTests(unittest.TestCase):
+    def test_nip19_vectors(self):
+        self.assertEqual(npub("7e7e9c42a91bfef19fa929e5fda1b72e0ebc1a4c1141673e2794234d86addf4e"),
+                         "npub10elfcs4fr0l0r8af98jlmgdh9c8tcxjvz9qkw038js35mp4dma8qzvjptg")
+        nsec = "nsec1vl029mgpspedva04g90vltkh6fvh240zqtv9k0t9af8935ke9laqsnlfe5"
+        secret = "67dea2ed018072d675f5415ecfaed7d2597555e202d85b3d65ea4e58d2d92ffa"
+        for text in (nsec, nsec.upper(), secret, f" {nsec}\n"):
+            self.assertEqual(parse_secret(text).secret.hex(), secret)
+        for bad in ("", nsec[:-1] + "q", nsec[:-1], nsec.replace("nsec", "npub"), "0" * 64, "Nsec" + nsec[4:]):
+            with self.assertRaises(ValueError) as caught:
+                parse_secret(bad)
+            self.assertFalse(bad and bad in str(caught.exception))
+
+    def test_store(self):
+        with tempfile.TemporaryDirectory() as root:
+            store = Identities(Path(root) / "identities")
+            self.assertEqual((store.list(), store.active()), ([], ""))
+            first = store.add("Jörg")
+            key = PrivateKey()
+            second = store.add("beta 2", key)
+            self.assertEqual(second, public(key))
+            self.assertEqual(store.active(), second)
+            store.activate(first)
+            self.assertEqual(store.active(), first)
+            self.assertEqual(store.list(), [("beta 2", second), ("Jörg", first)])
+            self.assertEqual(store.load(second)[1].secret, key.secret)
+            self.assertEqual(store.directory.stat().st_mode & 0o777, 0o700)
+            for path in store.directory.iterdir():
+                self.assertEqual(path.stat().st_mode & 0o777, 0o600)
+            for name, imported in (("beta 2", None), ("BETA 2", None), ("other", key), ("", None),
+                                   ("../x", None), ("a" * 33, None), ("a\nb", None)):
+                with self.assertRaises(ValueError):
+                    store.add(name, imported)
+            for identifier in ("", "0" * 64, "../active"):
+                with self.assertRaises(ValueError):
+                    store.activate(identifier)
+
+    def test_reply_and_address(self):
+        self.assertEqual(sexp(["a", ["b", 'x"\\\n(y'], ["c", True]]), '(a (b "x\\"\\\\ (y") (c #t))')
+        self.assertEqual(address("relay.example'abc"), ("wss://relay.example", "abc"))
+        self.assertEqual(address(" wss://relay.example/ "), ("wss://relay.example", ""))
+        with self.assertRaises(ValueError):
+            address("ws://relay.example")
+
+
 class TestRelay:
     """Independent TLS endpoint with deliberately unfiltered query responses."""
 
@@ -82,6 +129,7 @@ class TestRelay:
         self.advertise_self = True
         self.limits = {}
         self.reject = False
+        self.joinable = True
         self.auths = 0
         self.require_read_auth = False
         self.authors = set()
@@ -120,7 +168,15 @@ class TestRelay:
                 await socket.send(encode(["OK", payload["id"], bool(authenticated), ""]))
             elif verb == "EVENT":
                 ok = bool(verified(payload) and authenticated == payload["pubkey"] and not self.reject)
-                if ok:
+                if ok and payload["kind"] == 9021:
+                    members = tags(self.events[2], "p")
+                    if [payload["pubkey"]] in members or not self.joinable:
+                        reason = "duplicate: already a member" if self.joinable else "blocked: closed"
+                        await socket.send(encode(["OK", payload["id"], False, reason]))
+                        continue
+                    self.events[2] = sign(self.key, 39002, [["d", GROUP], *(["p", *m] for m in members),
+                                                            ["p", payload["pubkey"]]])
+                elif ok:
                     self.events.append(payload)
                 await socket.send(encode(["OK", payload["id"], ok, "" if ok else "restricted: denied"]))
 
@@ -176,6 +232,54 @@ class RelayTests(unittest.IsolatedAsyncioTestCase):
         with contextlib.redirect_stdout(output):
             await migration_hints(self.library, self.a.url, GROUP, [self.b.url], tls=self.tls)
         self.assertEqual(decode(output.getvalue())["possible_move_or_fork"], self.b.url)
+
+    async def test_game_interface(self):
+        root = Path(self.temp)
+        levels = root / "profile/levels"
+        (levels / "mine").mkdir(parents=True)
+        draft = levels / "mine/draft.pingus"
+        draft.write_bytes(SAMPLE.read_bytes())
+        interface = Interface(self.library, Identities(root / "profile/identities"), levels, self.tls)
+
+        async def ask(command, **fields):
+            lines = [f"{key}={value}\n" for key, value in dict(command=command, **fields).items()]
+            return await answer(interface, "".join(lines).encode(), ERRORS)
+
+        self.assertEqual(await ask("state"), "(pingus-community (identities) (groups))")
+        self.assertIn('(name "Tux")', await ask("create", name="Tux"))
+        identity = interface.identities.active()
+        self.assertIn('(secret "nsec1', await ask("export", id=identity))
+        where = dict(relay=self.a.url, group=GROUP)
+        self.assertIn(f'(id "{GROUP}")', await ask("groups", relay=self.a.url))
+        self.assertIn(f'(id "{GROUP}")', await ask("groups", relay=f"{self.a.url}'{GROUP}"))
+        self.assertIn("(levels)", await ask("browse", name="Snowy", **where))
+        self.assertIn('(name "Snowy")', await ask("state"))
+
+        self.assertIn('(path "mine/draft.pingus")', await ask("drafts"))
+        self.assertIn(f'(sha256 "{self.level.checksum}")', await ask("check", path="mine/draft.pingus"))
+        publish = dict(where, identity=identity, path="mine/draft.pingus",
+                       sha256=self.level.checksum, difficulty="easy")
+        self.assertIn("Join the group first", await ask("publish", **publish))
+        for _ in range(2):
+            self.assertEqual(await ask("join", identity=identity, **where), "(pingus-community)")
+        self.assertIn("changed", await ask("publish", **dict(publish, sha256="0" * 64)))
+        self.assertRegex(await ask("publish", **publish), r'\(id "[0-9a-f]{64}"\)')
+        self.a.joinable = False
+        self.assertIn("blocked: closed", await ask("join", identity=identity, **where))
+
+        identifier = self.a.events[-1]["id"]
+        self.assertEqual(self.a.events[-1]["pubkey"], identity)
+        self.assertIn("(installed #f)", await ask("browse", **where))
+        # Everything after browsing works from the signed cached event.
+        self.a.reject = True
+        self.assertIn(identifier + ".png", await ask("preview", id=identifier))
+        self.assertIn(identifier + ".pingus", await ask("install", id=identifier))
+        self.assertIn("(installed #t)", await ask("installed"))
+        self.assertIn(identifier + ".pingus", await ask("play", id=identifier))
+        self.assertNotIn(identifier, await ask("drafts"))
+        self.assertIn("Unknown request", await ask("nonsense"))
+        self.assertIn("(error", await ask("preview", id="../x"))
+        self.assertIn("(error", await answer(interface, b"command", ERRORS))
 
     async def test_read_auth_uses_a_fresh_identity_per_connection(self):
         self.a.require_read_auth = True

@@ -10,15 +10,16 @@ import http.client
 import os
 import subprocess
 import sys
-import tempfile
 from pathlib import Path
 
 from coincurve import PrivateKey
 from websockets.exceptions import WebSocketException
 
+from identity import Identities
 from level import MAX_RAW, require, validate
-from protocol import DIFFICULTIES, HEX, decode, encode, one, read_level, tags
+from protocol import DIFFICULTIES, HEX, atomic, bounded, decode, encode, one, read_level, tags
 from relay import MAX_MESSAGE, normalize, open_relay
+from ui import MAX_REQUEST, Interface, answer
 
 ERRORS = (ValueError, OSError, http.client.HTTPException, WebSocketException)
 
@@ -26,25 +27,6 @@ ERRORS = (ValueError, OSError, http.client.HTTPException, WebSocketException)
 def directory(kind, default):
     root = Path(os.environ.get("XDG_" + kind + "_HOME", ""))
     return (root if root.is_absolute() else Path.home() / default) / "pingus-0.8"
-
-
-def atomic(path, content):
-    path.parent.mkdir(parents=True, exist_ok=True)
-    with tempfile.NamedTemporaryFile(dir=path.parent, delete=False) as out:
-        temporary = Path(out.name)
-        try:
-            out.write(content)
-            out.close()
-            temporary.replace(path)
-        finally:
-            temporary.unlink(missing_ok=True)
-
-
-def bounded(path, limit):
-    with path.open("rb") as stream:
-        raw = stream.read(limit + 1)
-    require(len(raw) <= limit, "File too large")
-    return raw
 
 
 class Library:
@@ -68,7 +50,16 @@ class Library:
         require(not stored or supplied is None or stored == supplied, "Relay identity changed")
         return stored or supplied
 
-    async def remember(self, relay, group):
+    def known(self):
+        """Groups read before, without contacting a relay."""
+        found = []
+        for path in self.sources.glob("*.json"):
+            record = decode(bounded(path, MAX_MESSAGE))
+            if self.source_file(record["url"], record["group"]) == path:
+                found.append(record)
+        return sorted(found, key=lambda record: (record["url"], record["group"]))
+
+    async def remember(self, relay, group, name=""):
         previous = self.source(relay.url, group)
         admins = previous.get("admins", [])
         # Admin lists are optional. Never accept admin keys from a user event.
@@ -76,7 +67,8 @@ class Library:
                                      "#d": [group], "limit": 4})
         if records and tags(records[0], "d") == [[group]]:
             admins = [t[0] for t in tags(records[0], "p") if t and HEX.fullmatch(t[0])][:32]
-        record = dict(url=relay.url, group=group, identity=relay.identity, admins=admins)
+        record = dict(url=relay.url, group=group, identity=relay.identity, admins=admins,
+                      name=name or previous.get("name", ""))
         atomic(self.source_file(relay.url, group), encode(record).encode())
 
     def preview(self, event, group):
@@ -94,10 +86,13 @@ class Library:
         atomic(base.with_suffix(".pingus"), level.raw)
         return base.with_suffix(".pingus")
 
-    def local(self, identifier):
+    def record(self, identifier):
         require(HEX.fullmatch(identifier), "Expected full event ID")
+        return decode(bounded(self.installed / (identifier + ".json"), 2 * MAX_MESSAGE))
+
+    def local(self, identifier):
+        record = self.record(identifier)
         base = self.installed / identifier
-        record = decode(bounded(base.with_suffix(".json"), 2 * MAX_MESSAGE))
         event = record["event"]
         level = read_level(event, record["group"], self.data)
         path = base.with_suffix(".pingus")
@@ -162,7 +157,11 @@ def launch(args, path, edit=False):
 
 async def run(args):
     library = Library(args.data, args.userdir)
-    if args.command == "play":
+    if args.command == "ui":
+        root = args.userdir or directory("DATA", ".local/share")
+        interface = Interface(library, Identities(root / "identities"), root / "levels")
+        print(await answer(interface, sys.stdin.buffer.read(MAX_REQUEST + 1), ERRORS))
+    elif args.command == "play":
         launch(args, library.local(args.id))
     elif args.command == "installed":
         for path in sorted(library.installed.glob("*.json")):
@@ -217,6 +216,7 @@ def main():
     parser.add_argument("--binary", default="pingus")
     parser.add_argument("--userdir", type=Path)
     commands = parser.add_subparsers(dest="command", required=True)
+    commands.add_parser("ui", help="Answer one request of the game's community screen")
     commands.add_parser("installed", help="List installed levels offline")
     commands.add_parser("play", help="Play an installed level offline").add_argument("id")
     remote = argparse.ArgumentParser(add_help=False)

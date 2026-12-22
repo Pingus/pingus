@@ -19,7 +19,7 @@ stdenvNoCC.mkDerivation {
 
   installPhase = ''
     mkdir -p "$out/bin" "$out/libexec"
-    cp community.py level.py protocol.py relay.py "$out/libexec/"
+    cp community.py identity.py level.py protocol.py relay.py ui.py "$out/libexec/"
     cat > "$out/bin/pingus-community" <<SCRIPT
     #!${runtimeShell}
     exec ${python}/bin/python3 -EsB "$out/libexec/community.py" \

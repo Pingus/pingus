@@ -141,6 +141,7 @@ def entrance(props):
 class Level:
     raw: bytes
     title: str
+    author: str
     license: str
     size: tuple
     pieces: list
@@ -185,7 +186,8 @@ def validate(raw: bytes, data: Path):
     license_name = scalar(head, "license")
     require(license_name in ("GPLv3+", "GPL-3.0-or-later", "CC0-1.0", "CC-BY-SA-4.0"), "Unsupported license")
     scalar(head, "description")
-    scalar(head, "author")
+    author = scalar(head, "author")
+    require(len(author) <= 200 and author.isprintable(), "Invalid author")
     music = scalar(head, "music")
     if music not in ("", "none"):
         resource(data / "music", music, [""])
@@ -264,4 +266,4 @@ def validate(raw: bytes, data: Path):
                 require(len(props[key]) == 1 and type(props[key][0]) in (float, int)
                         and abs(props[key][0]) <= 100, "Invalid background motion")
     require(all(counts.values()), "Missing entrance or exit")
-    return Level(raw, title, license_name, tuple(size), pieces)
+    return Level(raw, title, author, license_name, tuple(size), pieces)

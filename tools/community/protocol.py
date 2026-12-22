@@ -5,7 +5,9 @@
 import hashlib
 import json
 import re
+import tempfile
 import time
+from pathlib import Path
 
 from coincurve import PublicKeyXOnly
 
@@ -30,6 +32,25 @@ def decode(message):
         return json.loads(message, object_pairs_hook=unique)
     except RecursionError as exc:
         raise ValueError("JSON too deeply nested") from exc
+
+
+def atomic(path, content):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.NamedTemporaryFile(dir=path.parent, delete=False) as out:
+        temporary = Path(out.name)
+        try:
+            out.write(content)
+            out.close()
+            temporary.replace(path)
+        finally:
+            temporary.unlink(missing_ok=True)
+
+
+def bounded(path, limit):
+    with path.open("rb") as stream:
+        raw = stream.read(limit + 1)
+    require(len(raw) <= limit, "File too large")
+    return raw
 
 
 def digest(event):
