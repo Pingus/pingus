@@ -408,6 +408,7 @@ add_library(libpingus STATIC
   src/pingus/components/check_box.cpp
   src/pingus/components/choice_box.cpp
   src/pingus/components/label.cpp
+  src/pingus/components/level_list.cpp
   src/pingus/components/menu_button.cpp
   src/pingus/components/pingus_counter.cpp
   src/pingus/components/playfield.cpp
