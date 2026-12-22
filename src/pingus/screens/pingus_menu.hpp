@@ -43,6 +43,7 @@ private:
   MenuButton* editor_button;
   MenuButton* contrib_button;
   MenuButton* options_button;
+  MenuButton* community_button;
 
   void show_credits();
 
@@ -51,6 +52,7 @@ private:
   void do_edit();
 
   void create_background(Size const& size);
+  void position_last_row();
 
 public:
   PingusMenu();

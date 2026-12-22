@@ -134,10 +134,12 @@ fullscreen. Pingus keeps the current desktop resolution. Use
 Community levels
 ----------------
 
-The optional [Nostr companion](doc/community-levels.md) browses public
-NIP-29 groups, previews and installs levels for offline play and offers
-to publish a saved editor file. Public reads use a disposable identity
-if the relay requests authentication. Run `nix run .#pingus-community -- --help`.
+Community in the main menu browses public [Nostr groups](doc/community-levels.md),
+previews and installs levels for offline play, manages signing identities
+and publishes levels saved in the editor. Public reads use a disposable
+identity if the relay requests authentication. CMake builds need
+`-DWITH_COMMUNITY=ON` and Python 3 with coincurve, websockets and Pillow.
+The same functions are available as `nix run .#pingus-community -- --help`.
 No relay or account is required to run Pingus.
 
 

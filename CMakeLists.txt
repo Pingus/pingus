@@ -56,6 +56,22 @@ if(NOT PROJECT_VERSION_FULL)
   set(PROJECT_VERSION_FULL "${PROJECT_VERSION}" CACHE STRING "Full version string" FORCE)
 endif()
 
+option(WITH_COMMUNITY "Add the Community menu (needs Python 3 with coincurve, websockets and Pillow)" OFF)
+if(WITH_COMMUNITY)
+  # The game starts this helper for networking and signing, see
+  # doc/community-levels.md.
+  find_package(Python3 REQUIRED COMPONENTS Interpreter)
+  execute_process(
+    COMMAND "${Python3_EXECUTABLE}" -c "import coincurve, websockets, PIL"
+    RESULT_VARIABLE _pingus_community_result)
+  if(NOT _pingus_community_result EQUAL 0)
+    message(FATAL_ERROR "WITH_COMMUNITY: ${Python3_EXECUTABLE} lacks coincurve, websockets or Pillow")
+  endif()
+  set(PINGUS_COMMUNITY_DIR "${CMAKE_INSTALL_FULL_LIBEXECDIR}/${PROJECT_NAME}" CACHE PATH
+    "Runtime directory of the community helper")
+  message(STATUS "Community helper: ${Python3_EXECUTABLE} ${PINGUS_COMMUNITY_DIR}/community.py")
+endif()
+
 option(PINGUS_USE_GLES "Prefer OpenGL ES (Emscripten / some embedded)" OFF)
 option(PINGUS_NO_XDGCPP "Skip xdgcpp (embedded ports without XDG Base Dir)" OFF)
 if(EMSCRIPTEN)
@@ -335,6 +351,7 @@ add_library(libpingus STATIC
   src/pingus/collider.cpp
   src/pingus/collision_map.cpp
   src/pingus/collision_mask.cpp
+  src/pingus/community_client.cpp
   src/pingus/config_manager.cpp
   src/pingus/direction.cpp
   src/pingus/fonts.cpp
@@ -405,6 +422,7 @@ add_library(libpingus STATIC
 
   src/pingus/components/action_button.cpp
   src/pingus/components/button_panel.cpp
+  src/pingus/components/chalk_button.cpp
   src/pingus/components/check_box.cpp
   src/pingus/components/choice_box.cpp
   src/pingus/components/label.cpp
@@ -432,6 +450,7 @@ add_library(libpingus STATIC
   src/pingus/particles/snow_particle_holder.cpp
 
   src/pingus/screens/addon_menu.cpp
+  src/pingus/screens/community_screen.cpp
   src/pingus/screens/credits.cpp
   src/pingus/screens/demo_session.cpp
   src/pingus/screens/font_test_screen.cpp
@@ -482,6 +501,10 @@ endif()
 target_compile_definitions(libpingus PUBLIC
   -DPINGUS_DEFAULT_DATADIR="${_pingus_default_datadir}")
 message(STATUS "PINGUS_DEFAULT_DATADIR=${_pingus_default_datadir}")
+if(WITH_COMMUNITY)
+  set_source_files_properties(src/pingus/community_client.cpp PROPERTIES COMPILE_DEFINITIONS
+    "PINGUS_COMMUNITY_PYTHON=\"${Python3_EXECUTABLE}\";PINGUS_COMMUNITY_SCRIPT=\"${PINGUS_COMMUNITY_DIR}/community.py\"")
+endif()
 if(EMSCRIPTEN)
   # Guaranteed on libpingus sources (add_definitions alone is easy to miss with
   # some emcmake/Ninja generators).
@@ -588,6 +611,7 @@ if(BUILD_TESTS)
     tests/animation_clock_test.cpp
     tests/animation_set_test.cpp
     tests/camera2d_test.cpp
+    tests/community_client_test.cpp
     tests/editor_level_test.cpp
     tests/font_test.cpp
     tests/glm_test.cpp
@@ -661,6 +685,17 @@ install(TARGETS pingus
 
 install(DIRECTORY data/ DESTINATION ${CMAKE_INSTALL_DATADIR}/${PROJECT_NAME}
   PATTERN "*~" EXCLUDE)
+
+if(WITH_COMMUNITY)
+  install(FILES
+    tools/community/community.py
+    tools/community/identity.py
+    tools/community/level.py
+    tools/community/protocol.py
+    tools/community/relay.py
+    tools/community/ui.py
+    DESTINATION ${CMAKE_INSTALL_LIBEXECDIR}/${PROJECT_NAME})
+endif()
 
 install(FILES
   ${CMAKE_CURRENT_SOURCE_DIR}/doc/man/pingus.6

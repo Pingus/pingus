@@ -27,6 +27,7 @@
 , wstsound
 , xdgcpp
 , useGLES2 ? false
+, communityPython ? null
 , libglvnd ? null
 , addDriverRunpath ? null
 }:
@@ -55,6 +56,9 @@ stdenv.mkDerivation rec {
     "-DBUILD_TESTS=OFF" # tests fail due to SDLmain vs GTest::Main
     "-DPROJECT_VERSION_FULL=${pingus_version}"
     "-DPINGUS_USE_GLES=${if useGLES2 then "ON" else "OFF"}"
+  ] ++ lib.optionals (communityPython != null) [
+    "-DWITH_COMMUNITY=ON"
+    "-DPython3_EXECUTABLE=${communityPython}/bin/python3"
   ];
 
   nativeBuildInputs = [

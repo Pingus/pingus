@@ -1,10 +1,42 @@
 # Community levels over Nostr
 
-`pingus-community` is an optional desktop command-line prototype. It
-runs separately from the game and editor. You choose the relay and group.
-There is no default relay, central account service or background sync.
+The Community entry of the main menu browses, plays and publishes levels
+in public Nostr groups. `pingus-community` offers the same operations on
+the command line. You choose the relay and group. There is no default
+relay, central account service or background sync.
 
-## Browse and play
+## In the game
+
+- **Browse**: enter the address of a relay, such as `relay.example`, and
+  pick one of its groups. For a group that is not listed, enter
+  `relay.example'group-id`. Groups you have opened are remembered.
+  Select a level for its preview, then install it to play it.
+- **Installed** lists the installed levels and works offline.
+- **Publish** lists the levels saved in the editor. The game checks the
+  level and shows its author credit, license, group and identity before
+  anything is sent. The author credit is stored in the level and can
+  contain your e-mail address. The level goes to the group last opened
+  under Browse.
+- **Identities** creates signing keys, imports an `nsec1` secret key
+  from the clipboard and switches between them. The highlighted identity
+  signs. Its name is only shown to you, others see the public key.
+
+Some groups only accept levels from members. **Join group** asks the
+relay for membership. An open group usually grants it at once, others
+need a moderator or refuse.
+
+Secret keys are stored **unencrypted** under
+`$XDG_DATA_HOME/pingus-0.8/identities/`, readable only by your user
+account. **Copy secret key** puts the key on the clipboard for a backup.
+A lost key cannot be replaced, and anybody who has it can publish as you.
+To remove an identity, delete the file named after its public key in hex.
+
+The menu entry exists in builds with `-DWITH_COMMUNITY=ON`, including the
+Linux and macOS packages of the flake. The option needs Python 3 with
+coincurve, websockets and Pillow. Windows, Android, web and R36S builds
+do not have it.
+
+## Browse and play on the command line
 
 Run these commands from a checkout. Replace the example relay, group and
 event ID with values from a public group that accepts Pingus levels.
@@ -65,7 +97,7 @@ The supplied key must agree with any saved key and advertised `self`.
 The NIP-11 `pubkey` field identifies the administrator. The client never
 automatically trusts that field for group signatures.
 
-## Share a level
+## Share a level from the command line
 
 Choose a group that wants level posts. To edit an existing file, save it
 in place and close the editor. The following command opens the editor
@@ -82,7 +114,8 @@ times. Use `--prior EVENT_ID` to refer to an earlier revision.
 **Publishing is public.** Check the file, author credit, license, checksum,
 relay and group before typing `publish`. The prototype asks for a 64-digit
 hex secret at a hidden terminal prompt. Use a dedicated test key. The
-tool signs locally and does not save the key. It has no hardware signer,
+tool signs locally and does not save the key. It does not use the
+identities of the game. It has no hardware signer,
 key vault or guaranteed erasure of Python process memory. A relay can
 require membership, authentication or other conditions. A successful
 command prints the event ID after the relay acknowledges it. Rejection
@@ -106,8 +139,9 @@ checks the relay's group metadata, supported kinds and size limits. A
 restricted group requires a signed member list including the author.
 Publication includes up to three recent non-self references from the
 group and handles [NIP-42](https://github.com/nostr-protocol/nips/blob/master/42.md)
-challenges. The relay decides whether a post is accepted. Private groups,
-join requests, external assets and unauthenticated WebSockets are outside
+challenges. Joining sends a kind 9021 request without an invite code.
+The relay decides whether a post is accepted. Private groups, invite
+codes, external assets and unauthenticated WebSockets are outside
 this prototype.
 
 Only a subset of version 3 editor files is accepted. Limits include
@@ -119,6 +153,13 @@ verification establishes authorship of the event. It cannot guarantee
 the quality or solvability of a level.
 
 ## Implementation and tests
+
+The game contains no network or key handling code. For each operation
+`CommunityClient` starts `community.py ui`, writes the request to its
+standard input and reads one s-expression back without blocking the main
+loop. Secret keys never appear in the process arguments. Browsing keeps
+the signed events in the cache, and preview and installation verify them
+again. Leaving a page stops its request, except while publishing.
 
 Xanatoo's relay client currently includes document rendering, store,
 network and TLS code. Its verification and signing code also depends on

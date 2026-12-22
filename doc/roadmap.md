@@ -142,6 +142,9 @@ See [community levels](community-levels.md) for usage, protocol and limits.
   Test NIP-42, timeline references, rejection and forks with two local
   TLS relays. Round-trip all 21 tutorials and play an installed level
   with the relay shut down.
+- [x] Add a Community screen to the main menu for identities, browsing,
+  installing, joining and publishing. Networking and signing stay in the
+  helper process.
 - [x] Consider curated lists, ratings, comments and solution demos.
   Keep them separate until the basic format has interoperability data.
 - [ ] Verify interoperability with independent public relay implementations

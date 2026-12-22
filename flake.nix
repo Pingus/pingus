@@ -121,6 +121,9 @@
                 };
           };
 
+        # Interpreter of tools/community, used by the game and the standalone tool.
+        communityPython = pkgs.python3.withPackages (ps: [ ps.coincurve ps.websockets ps.pillow ]);
+
         mkPingus = { pkgs', pname ? "pingus", useGLES2 ? false }:
           let
             libs = mkLibs pkgs';
@@ -151,6 +154,7 @@
             libGL = if win then null else pkgs'.libGL;
             libGLU = if win then null else pkgs'.libGLU;
             inherit useGLES2;
+            communityPython = if win then null else communityPython;
             libglvnd = if win || !useGLES2 then null else pkgs'.libglvnd;
             addDriverRunpath = if win || !useGLES2 then null else pkgs'.addDriverRunpath;
 
@@ -401,7 +405,10 @@
         packages =
           {
             default = pingusNative;
-            pingus-community = pkgs.callPackage ./nix/community.nix { pingus = pingusNative; };
+            pingus-community = pkgs.callPackage ./nix/community.nix {
+              inherit communityPython;
+              pingus = pingusNative;
+            };
             pingus = pingusNative;
             pingus-gles2 = pingusGles2;
           }
@@ -510,6 +517,9 @@
               -DBUILD_EXTRA=OFF \
               -DBUILD_TESTS=OFF \
               -DDATA_PREFIX="$PINGUS_SOURCE/data" \
+              -DWITH_COMMUNITY=ON \
+              -DPython3_EXECUTABLE=${communityPython}/bin/python3 \
+              -DPINGUS_COMMUNITY_DIR="$PINGUS_SOURCE/tools/community" \
               "''${_ccache_args[@]}"
           ''
         );

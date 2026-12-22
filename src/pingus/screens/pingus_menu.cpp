@@ -20,11 +20,13 @@
 #include "editor/editor_screen.hpp"
 #include "engine/screen/screen_manager.hpp"
 #include "engine/sound/sound.hpp"
+#include "pingus/community_client.hpp"
 #include "pingus/components/menu_button.hpp"
 #include "pingus/gettext.h"
 #include "pingus/layer_manager.hpp"
 #include "pingus/plf_res_mgr.hpp"
 #include "pingus/resource.hpp"
+#include "pingus/screens/community_screen.hpp"
 #include "pingus/screens/credits.hpp"
 #include "pingus/screens/level_menu.hpp"
 #include "pingus/screens/option_menu.hpp"
@@ -47,7 +49,8 @@ PingusMenu::PingusMenu() :
   quit_button(),
   editor_button(),
   contrib_button(),
-  options_button()
+  options_button(),
+  community_button()
 {
   is_init = false;
 
@@ -85,6 +88,11 @@ PingusMenu::PingusMenu() :
     N_("Exit"),
     N_("..:: Bye, bye ::.."));
 #endif
+
+  if (CommunityClient::available())
+    community_button = gui_manager->create<MenuButton>(
+      this, Vector2i(), N_("Community"), N_("..:: Share levels with others ::.."));
+  position_last_row();
 
   logo = Sprite("core/misc/logo");
 
@@ -201,6 +209,10 @@ PingusMenu::on_click(MenuButton* button)
   {
     ScreenManager::instance()->push_screen(std::make_shared<LevelMenu>());
   }
+  else if (button == community_button)
+  {
+    ScreenManager::instance()->push_screen(std::make_shared<CommunityScreen>());
+  }
   else if (button == options_button)
   {
     ScreenManager::instance()->push_screen(std::make_shared<OptionMenu>());
@@ -281,9 +293,18 @@ PingusMenu::resize(Size const& size_)
   options_button->set_pos(size.width()/2 + 125,
                           size.height()/2 + 50);
 
+  position_last_row();
+}
+
+void
+PingusMenu::position_last_row()
+{
+  // Exit stays centered in builds without the community helper.
+  int const offset = community_button && quit_button ? 125 : 0;
+  if (community_button)
+    community_button->set_pos(size.width()/2 - offset, size.height()/2 + 120);
   if (quit_button)
-    quit_button->set_pos(size.width()/2,
-                         size.height()/2 + 120);
+    quit_button->set_pos(size.width()/2 + offset, size.height()/2 + 120);
 }
 
 } // namespace pingus

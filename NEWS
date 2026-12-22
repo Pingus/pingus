@@ -1,5 +1,10 @@
 Pingus 0.8.0 (unreleased)
 =========================
+* Add Community to the main menu: create or import Nostr identities,
+  browse, preview, install and play levels from public groups, join a
+  group and publish levels saved in the editor (desktop Linux and macOS
+  builds with WITH_COMMUNITY).
+* Paste into text fields with Ctrl+V.
 * Pinch on a touchscreen or trackpad to zoom during play and in the
   editor. The level stays under the fingers, and moving them pans the
   view. A one-finger tap still commands a penguin.
