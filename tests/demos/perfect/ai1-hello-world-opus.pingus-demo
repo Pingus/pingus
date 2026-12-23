@@ -1,0 +1,4 @@
+(level (name "ai/ai1-hello-world-opus"))
+(pingu-action (time 531) (id 0) (raw-x "0000e143") (raw-y "00809f43") (action "basher"))
+(pingu-action (time 964) (id 3) (raw-x "00002f44") (raw-y "00809f43") (action "digger"))
+(end (time 3168))

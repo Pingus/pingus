@@ -1,0 +1,583 @@
+(pingus-level
+  (version 3)
+  (head
+    (license "GPLv3+")
+    (levelname "One-Shot Learner")
+    (description "Eight skills, one try each, no training data. Everything you have learned so far is in here somewhere. Plan first, then generate.")
+    (author "Opus5.6")
+    (number-of-pingus 20)
+    (number-to-save 17)
+    (time -1)
+    (music "pingus-6.it")
+    (actions
+      (basher 1)
+      (blocker 1)
+      (bomber 1)
+      (bridger 1)
+      (climber 1)
+      (digger 1)
+      (floater 1)
+      (miner 1))
+    (levelsize 1696 896))
+  (objects
+    (surface-background
+      (surface
+        (image "textures/ai_network")
+        (modifier "ROT0"))
+      (position 0 0 -150)
+      (colori 0 0 0 0)
+      (stretch-x #f)
+      (stretch-y #f)
+      (keep-aspect #f)
+      (scroll-x 0)
+      (scroll-y 0)
+      (para-x 0.5)
+      (para-y 0.5))
+    (groundpiece
+      (type "solid")
+      (surface
+        (image "groundpieces/solid/ai/heatsink_vert")
+        (modifier "ROT0"))
+      (position 0 128 0))
+    (groundpiece
+      (type "solid")
+      (surface
+        (image "groundpieces/solid/ai/heatsink_vert")
+        (modifier "ROT0"))
+      (position 0 256 0))
+    (groundpiece
+      (type "ground")
+      (surface
+        (image "groundpieces/ground/ai/pcb_top_256")
+        (modifier "ROT0"))
+      (position 0 384 0))
+    (groundpiece
+      (type "ground")
+      (surface
+        (image "groundpieces/ground/ai/pcb_top_256")
+        (modifier "ROT0"))
+      (position 256 384 0))
+    (groundpiece
+      (type "ground")
+      (surface
+        (image "groundpieces/ground/ai/pcb_top_256")
+        (modifier "ROT0"))
+      (position 512 384 0))
+    (groundpiece
+      (type "ground")
+      (surface
+        (image "groundpieces/ground/ai/pcb_top_128")
+        (modifier "ROT0"))
+      (position 768 384 0))
+    (groundpiece
+      (type "ground")
+      (surface
+        (image "groundpieces/ground/ai/pcb_fill_256")
+        (modifier "ROT0"))
+      (position 0 448 0))
+    (groundpiece
+      (type "ground")
+      (surface
+        (image "groundpieces/ground/ai/pcb_fill_256")
+        (modifier "ROT0"))
+      (position 256 448 0))
+    (groundpiece
+      (type "ground")
+      (surface
+        (image "groundpieces/ground/ai/pcb_fill_256")
+        (modifier "ROT0"))
+      (position 512 448 0))
+    (groundpiece
+      (type "ground")
+      (surface
+        (image "groundpieces/ground/ai/pcb_fill_128")
+        (modifier "ROT0"))
+      (position 768 448 0))
+    (groundpiece
+      (type "ground")
+      (surface
+        (image "groundpieces/ground/ai/pcb_fill_256")
+        (modifier "ROT0"))
+      (position 0 512 0))
+    (groundpiece
+      (type "ground")
+      (surface
+        (image "groundpieces/ground/ai/pcb_fill_256")
+        (modifier "ROT0"))
+      (position 256 512 0))
+    (groundpiece
+      (type "ground")
+      (surface
+        (image "groundpieces/ground/ai/pcb_fill_256")
+        (modifier "ROT0"))
+      (position 512 512 0))
+    (groundpiece
+      (type "ground")
+      (surface
+        (image "groundpieces/ground/ai/pcb_fill_128")
+        (modifier "ROT0"))
+      (position 768 512 0))
+    (groundpiece
+      (type "solid")
+      (surface
+        (image "groundpieces/solid/ai/chip_large")
+        (modifier "ROT0"))
+      (position 512 64 0))
+    (groundpiece
+      (type "solid")
+      (surface
+        (image "groundpieces/solid/ai/chip_large")
+        (modifier "ROT0"))
+      (position 512 128 0))
+    (groundpiece
+      (type "solid")
+      (surface
+        (image "groundpieces/solid/ai/chip_large")
+        (modifier "ROT0"))
+      (position 512 192 0))
+    (groundpiece
+      (type "solid")
+      (surface
+        (image "groundpieces/solid/ai/chip_large")
+        (modifier "ROT0"))
+      (position 512 256 0))
+    (switchdoor-door
+      (position 512 320 0)
+      (id "one")
+      (height 16))
+    (switchdoor-switch
+      (position 690 344 0)
+      (target-id "one"))
+    (liquid
+      (surface
+        (image "liquids/tokens")
+        (modifier "ROT0"))
+      (position 880 832 -10)
+      (speed 0)
+      (repeat 1))
+    (groundpiece
+      (type "ground")
+      (surface
+        (image "groundpieces/ground/ai/pcb_fill_256")
+        (modifier "ROT0"))
+      (position 0 832 0))
+    (groundpiece
+      (type "ground")
+      (surface
+        (image "groundpieces/ground/ai/pcb_fill_256")
+        (modifier "ROT0"))
+      (position 256 832 0))
+    (groundpiece
+      (type "ground")
+      (surface
+        (image "groundpieces/ground/ai/pcb_fill_256")
+        (modifier "ROT0"))
+      (position 512 832 0))
+    (groundpiece
+      (type "ground")
+      (surface
+        (image "groundpieces/ground/ai/pcb_fill_128")
+        (modifier "ROT0"))
+      (position 768 832 0))
+    (groundpiece
+      (type "ground")
+      (surface
+        (image "groundpieces/ground/ai/pcb_fill_128")
+        (modifier "ROT0"))
+      (position 0 576 0))
+    (groundpiece
+      (type "ground")
+      (surface
+        (image "groundpieces/ground/ai/pcb_fill_128")
+        (modifier "ROT0"))
+      (position 768 576 0))
+    (groundpiece
+      (type "ground")
+      (surface
+        (image "groundpieces/ground/ai/pcb_fill_128")
+        (modifier "ROT0"))
+      (position 0 640 0))
+    (groundpiece
+      (type "ground")
+      (surface
+        (image "groundpieces/ground/ai/pcb_fill_128")
+        (modifier "ROT0"))
+      (position 768 640 0))
+    (groundpiece
+      (type "ground")
+      (surface
+        (image "groundpieces/ground/ai/pcb_fill_128")
+        (modifier "ROT0"))
+      (position 0 704 0))
+    (groundpiece
+      (type "ground")
+      (surface
+        (image "groundpieces/ground/ai/pcb_fill_128")
+        (modifier "ROT0"))
+      (position 768 704 0))
+    (groundpiece
+      (type "ground")
+      (surface
+        (image "groundpieces/ground/ai/pcb_fill_128")
+        (modifier "ROT0"))
+      (position 0 768 0))
+    (groundpiece
+      (type "ground")
+      (surface
+        (image "groundpieces/ground/ai/pcb_fill_128")
+        (modifier "ROT0"))
+      (position 768 768 0))
+    (groundpiece
+      (type "ground")
+      (surface
+        (image "groundpieces/ground/ai/neuron")
+        (modifier "ROT0"))
+      (position 176 580 0))
+    (groundpiece
+      (type "ground")
+      (surface
+        (image "groundpieces/ground/ai/neuron")
+        (modifier "ROT0"))
+      (position 324 580 0))
+    (groundpiece
+      (type "ground")
+      (surface
+        (image "groundpieces/ground/ai/neuron")
+        (modifier "ROT0"))
+      (position 472 580 0))
+    (groundpiece
+      (type "ground")
+      (surface
+        (image "groundpieces/ground/ai/neuron")
+        (modifier "ROT0"))
+      (position 620 580 0))
+    (groundpiece
+      (type "ground")
+      (surface
+        (image "groundpieces/ground/ai/neuron")
+        (modifier "ROT0"))
+      (position 176 664 0))
+    (groundpiece
+      (type "ground")
+      (surface
+        (image "groundpieces/ground/ai/neuron")
+        (modifier "ROT0"))
+      (position 324 664 0))
+    (groundpiece
+      (type "ground")
+      (surface
+        (image "groundpieces/ground/ai/neuron")
+        (modifier "ROT0"))
+      (position 472 664 0))
+    (groundpiece
+      (type "ground")
+      (surface
+        (image "groundpieces/ground/ai/neuron")
+        (modifier "ROT0"))
+      (position 620 664 0))
+    (groundpiece
+      (type "ground")
+      (surface
+        (image "groundpieces/ground/ai/neuron")
+        (modifier "ROT0"))
+      (position 176 748 0))
+    (groundpiece
+      (type "ground")
+      (surface
+        (image "groundpieces/ground/ai/neuron")
+        (modifier "ROT0"))
+      (position 324 748 0))
+    (groundpiece
+      (type "ground")
+      (surface
+        (image "groundpieces/ground/ai/neuron")
+        (modifier "ROT0"))
+      (position 472 748 0))
+    (groundpiece
+      (type "ground")
+      (surface
+        (image "groundpieces/ground/ai/neuron")
+        (modifier "ROT0"))
+      (position 620 748 0))
+    (groundpiece
+      (type "solid")
+      (surface
+        (image "groundpieces/solid/ai/chip_small")
+        (modifier "ROT0"))
+      (position 928 448 0))
+    (groundpiece
+      (type "solid")
+      (surface
+        (image "groundpieces/solid/ai/chip_small")
+        (modifier "ROT0"))
+      (position 928 512 0))
+    (groundpiece
+      (type "solid")
+      (surface
+        (image "groundpieces/solid/ai/chip_small")
+        (modifier "ROT0"))
+      (position 928 576 0))
+    (groundpiece
+      (type "solid")
+      (surface
+        (image "groundpieces/solid/ai/chip_small")
+        (modifier "ROT0"))
+      (position 928 640 0))
+    (groundpiece
+      (type "solid")
+      (surface
+        (image "groundpieces/solid/ai/chip_small")
+        (modifier "ROT0"))
+      (position 928 704 0))
+    (groundpiece
+      (type "solid")
+      (surface
+        (image "groundpieces/solid/ai/chip_small")
+        (modifier "ROT0"))
+      (position 928 768 0))
+    (groundpiece
+      (type "solid")
+      (surface
+        (image "groundpieces/solid/ai/chip_small")
+        (modifier "ROT0"))
+      (position 928 832 0))
+    (groundpiece
+      (type "ground")
+      (surface
+        (image "groundpieces/ground/ai/pcb_top_256")
+        (modifier "ROT0"))
+      (position 928 384 0))
+    (groundpiece
+      (type "ground")
+      (surface
+        (image "groundpieces/ground/ai/pcb_top_256")
+        (modifier "ROT0"))
+      (position 1184 384 0))
+    (groundpiece
+      (type "ground")
+      (surface
+        (image "groundpieces/ground/ai/pcb_top_128")
+        (modifier "ROT0"))
+      (position 1440 384 0))
+    (groundpiece
+      (type "ground")
+      (surface
+        (image "groundpieces/ground/ai/pcb_top_64")
+        (modifier "ROT0"))
+      (position 1568 384 0))
+    (groundpiece
+      (type "solid")
+      (surface
+        (image "groundpieces/solid/ai/chip_small")
+        (modifier "ROT0"))
+      (position 1632 128 0))
+    (groundpiece
+      (type "solid")
+      (surface
+        (image "groundpieces/solid/ai/chip_small")
+        (modifier "ROT0"))
+      (position 1632 192 0))
+    (groundpiece
+      (type "solid")
+      (surface
+        (image "groundpieces/solid/ai/chip_small")
+        (modifier "ROT0"))
+      (position 1632 256 0))
+    (groundpiece
+      (type "solid")
+      (surface
+        (image "groundpieces/solid/ai/chip_small")
+        (modifier "ROT0"))
+      (position 1632 320 0))
+    (groundpiece
+      (type "solid")
+      (surface
+        (image "groundpieces/solid/ai/chip_small")
+        (modifier "ROT0"))
+      (position 1632 384 0))
+    (groundpiece
+      (type "solid")
+      (surface
+        (image "groundpieces/solid/ai/chip_small")
+        (modifier "ROT0"))
+      (position 1632 448 0))
+    (groundpiece
+      (type "solid")
+      (surface
+        (image "groundpieces/solid/ai/chip_small")
+        (modifier "ROT0"))
+      (position 1632 512 0))
+    (groundpiece
+      (type "solid")
+      (surface
+        (image "groundpieces/solid/ai/chip_small")
+        (modifier "ROT0"))
+      (position 1632 576 0))
+    (groundpiece
+      (type "solid")
+      (surface
+        (image "groundpieces/solid/ai/chip_small")
+        (modifier "ROT0"))
+      (position 1632 640 0))
+    (groundpiece
+      (type "solid")
+      (surface
+        (image "groundpieces/solid/ai/chip_small")
+        (modifier "ROT0"))
+      (position 1632 704 0))
+    (groundpiece
+      (type "solid")
+      (surface
+        (image "groundpieces/solid/ai/chip_small")
+        (modifier "ROT0"))
+      (position 1632 768 0))
+    (groundpiece
+      (type "solid")
+      (surface
+        (image "groundpieces/solid/ai/chip_small")
+        (modifier "ROT0"))
+      (position 1632 832 0))
+    (groundpiece
+      (type "ground")
+      (surface
+        (image "groundpieces/ground/ai/pcb_top_256")
+        (modifier "ROT0"))
+      (position 992 576 0))
+    (groundpiece
+      (type "ground")
+      (surface
+        (image "groundpieces/ground/ai/pcb_top_256")
+        (modifier "ROT0"))
+      (position 1248 576 0))
+    (groundpiece
+      (type "ground")
+      (surface
+        (image "groundpieces/ground/ai/pcb_top_128")
+        (modifier "ROT0"))
+      (position 1504 576 0))
+    (groundpiece
+      (type "ground")
+      (surface
+        (image "groundpieces/ground/ai/pcb_fill_256")
+        (modifier "ROT0"))
+      (position 992 640 0))
+    (groundpiece
+      (type "ground")
+      (surface
+        (image "groundpieces/ground/ai/pcb_fill_256")
+        (modifier "ROT0"))
+      (position 1248 640 0))
+    (groundpiece
+      (type "ground")
+      (surface
+        (image "groundpieces/ground/ai/pcb_fill_128")
+        (modifier "ROT0"))
+      (position 1504 640 0))
+    (groundpiece
+      (type "ground")
+      (surface
+        (image "groundpieces/ground/ai/pcb_top_256")
+        (modifier "ROT0"))
+      (position 992 832 0))
+    (groundpiece
+      (type "ground")
+      (surface
+        (image "groundpieces/ground/ai/pcb_top_256")
+        (modifier "ROT0"))
+      (position 1248 832 0))
+    (groundpiece
+      (type "ground")
+      (surface
+        (image "groundpieces/ground/ai/pcb_top_128")
+        (modifier "ROT0"))
+      (position 1504 832 0))
+    (groundpiece
+      (type "ground")
+      (surface
+        (image "groundpieces/ground/ai/pcb_wall")
+        (modifier "ROT0"))
+      (position 1216 704 0))
+    (exit
+      (surface
+        (image "exits/ai")
+        (modifier "ROT0"))
+      (position 1086 832 -40)
+      (owner-id 0))
+    (prefab
+      (name "prefabs/entrances/ai")
+      (position 110 200 0)
+      (overrides
+        (direction "right")
+        (release-rate 60)))
+    (hotspot
+      (surface
+        (image "hotspots/ai/terminal_oneshot")
+        (modifier "ROT0"))
+      (position 200 246 -50)
+      (speed 0)
+      (parallax 0))
+    (hotspot
+      (surface
+        (image "hotspots/ai/robot")
+        (modifier "ROT0"))
+      (position 1536 280 -50)
+      (speed 0)
+      (parallax 0))
+    (hotspot
+      (surface
+        (image "hotspots/ai/rack")
+        (modifier "ROT0"))
+      (position 1100 192 -50)
+      (speed 0)
+      (parallax 0))
+    (hotspot
+      (surface
+        (image "hotspots/ai/rack")
+        (modifier "ROT0"))
+      (position 1196 192 -50)
+      (speed 0)
+      (parallax 0))
+    (hotspot
+      (surface
+        (image "groundpieces/ground/ai/token_07")
+        (modifier "ROT0"))
+      (position 1080 470 -50)
+      (speed 0)
+      (parallax 0))
+    (hotspot
+      (surface
+        (image "groundpieces/ground/ai/token_08")
+        (modifier "ROT0"))
+      (position 1164 470 -50)
+      (speed 0)
+      (parallax 0))
+    (hotspot
+      (surface
+        (image "groundpieces/ground/ai/token_09")
+        (modifier "ROT0"))
+      (position 1248 470 -50)
+      (speed 0)
+      (parallax 0))
+    (hotspot
+      (surface
+        (image "groundpieces/ground/ai/token_10")
+        (modifier "ROT0"))
+      (position 1332 470 -50)
+      (speed 0)
+      (parallax 0))
+    (hotspot
+      (surface
+        (image "groundpieces/ground/ai/token_11")
+        (modifier "ROT0"))
+      (position 1416 470 -50)
+      (speed 0)
+      (parallax 0))
+    (hotspot
+      (surface
+        (image "groundpieces/ground/ai/token_12")
+        (modifier "ROT0"))
+      (position 1500 470 -50)
+      (speed 0)
+      (parallax 0))))
+
+;; EOF ;;

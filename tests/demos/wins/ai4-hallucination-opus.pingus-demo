@@ -1,0 +1,6 @@
+(level (name "ai/ai4-hallucination-opus"))
+(pingu-action (time 308) (id 0) (raw-x "00002544") (raw-y "00007f43") (action "digger"))
+(pingu-action (time 377) (id 1) (raw-x "0000d743") (raw-y "00007f43") (action "blocker"))
+(pingu-action (time 686) (id 0) (raw-x "00803944") (raw-y "0080df43") (action "basher"))
+(armageddon (time 2288))
+(end (time 2447))

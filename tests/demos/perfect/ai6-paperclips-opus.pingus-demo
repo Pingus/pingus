@@ -1,0 +1,6 @@
+(level (name "ai/ai6-paperclips-opus"))
+(pingu-action (time 599) (id 0) (raw-x "00301b44") (raw-y "00809f43") (action "digger"))
+(pingu-action (time 1080) (id 0) (raw-x "00404944") (raw-y "0080ff43") (action "basher"))
+(pingu-action (time 1592) (id 9) (raw-x "00b07e44") (raw-y "0080ff43") (action "bridger"))
+(pingu-action (time 2191) (id 9) (raw-x "00d88644") (raw-y "0080f043") (action "bridger"))
+(end (time 5028))

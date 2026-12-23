@@ -1,0 +1,201 @@
+(pingus-level
+  (version 3)
+  (head
+    (license "GPLv3+")
+    (levelname "Attention Is All You Need")
+    (description "Tokens to the left, tokens to the right, and nobody is looking where they go. Two attention heads will keep the crowd in place while somebody builds a way out. One head may have to be pruned later.")
+    (author "Opus5.6")
+    (number-of-pingus 20)
+    (number-to-save 17)
+    (time -1)
+    (music "pingus-2.it")
+    (actions
+      (blocker 2)
+      (bridger 3)
+      (bomber 1))
+    (levelsize 1384 640))
+  (objects
+    (surface-background
+      (surface
+        (image "textures/ai_network")
+        (modifier "ROT0"))
+      (position 0 0 -150)
+      (colori 0 0 0 0)
+      (stretch-x #f)
+      (stretch-y #f)
+      (keep-aspect #f)
+      (scroll-x 0)
+      (scroll-y 0)
+      (para-x 0.5)
+      (para-y 0.5))
+    (groundpiece
+      (type "ground")
+      (surface
+        (image "groundpieces/ground/ai/pcb_top_256")
+        (modifier "ROT0"))
+      (position 320 320 0))
+    (groundpiece
+      (type "ground")
+      (surface
+        (image "groundpieces/ground/ai/pcb_top_256")
+        (modifier "ROT0"))
+      (position 576 320 0))
+    (groundpiece
+      (type "ground")
+      (surface
+        (image "groundpieces/ground/ai/pcb_fill_256")
+        (modifier "ROT0"))
+      (position 320 384 0))
+    (groundpiece
+      (type "ground")
+      (surface
+        (image "groundpieces/ground/ai/pcb_fill_256")
+        (modifier "ROT0"))
+      (position 576 384 0))
+    (groundpiece
+      (type "solid")
+      (surface
+        (image "groundpieces/solid/ai/chip_large")
+        (modifier "ROT0"))
+      (position 448 448 0))
+    (groundpiece
+      (type "solid")
+      (surface
+        (image "groundpieces/solid/ai/chip_large")
+        (modifier "ROT0"))
+      (position 576 448 0))
+    (groundpiece
+      (type "ground")
+      (surface
+        (image "groundpieces/ground/ai/pcb_top_256")
+        (modifier "ROT0"))
+      (position 936 320 0))
+    (groundpiece
+      (type "ground")
+      (surface
+        (image "groundpieces/ground/ai/pcb_top_128")
+        (modifier "ROT0"))
+      (position 1192 320 0))
+    (groundpiece
+      (type "ground")
+      (surface
+        (image "groundpieces/ground/ai/pcb_top_64")
+        (modifier "ROT0"))
+      (position 1320 320 0))
+    (groundpiece
+      (type "ground")
+      (surface
+        (image "groundpieces/ground/ai/pcb_fill_256")
+        (modifier "ROT0"))
+      (position 936 384 0))
+    (groundpiece
+      (type "ground")
+      (surface
+        (image "groundpieces/ground/ai/pcb_fill_128")
+        (modifier "ROT0"))
+      (position 1192 384 0))
+    (groundpiece
+      (type "ground")
+      (surface
+        (image "groundpieces/ground/ai/pcb_fill_64")
+        (modifier "ROT0"))
+      (position 1320 384 0))
+    (groundpiece
+      (type "solid")
+      (surface
+        (image "groundpieces/solid/ai/chip_large")
+        (modifier "ROT0"))
+      (position 1064 448 0))
+    (groundpiece
+      (type "solid")
+      (surface
+        (image "groundpieces/solid/ai/chip_small")
+        (modifier "ROT0"))
+      (position 1192 448 0))
+    (liquid
+      (surface
+        (image "liquids/tokens")
+        (modifier "ROT0"))
+      (position 0 576 20)
+      (speed 0)
+      (repeat 22))
+    (groundpiece
+      (type "solid")
+      (surface
+        (image "groundpieces/solid/ai/chip_small")
+        (modifier "ROT0"))
+      (position 1320 64 0))
+    (groundpiece
+      (type "solid")
+      (surface
+        (image "groundpieces/solid/ai/chip_small")
+        (modifier "ROT0"))
+      (position 1320 128 0))
+    (groundpiece
+      (type "solid")
+      (surface
+        (image "groundpieces/solid/ai/chip_small")
+        (modifier "ROT0"))
+      (position 1320 192 0))
+    (groundpiece
+      (type "solid")
+      (surface
+        (image "groundpieces/solid/ai/chip_small")
+        (modifier "ROT0"))
+      (position 1320 256 0))
+    (prefab
+      (name "prefabs/entrances/ai")
+      (position 560 150 0)
+      (overrides
+        (direction "misc")
+        (release-rate 60)))
+    (hotspot
+      (surface
+        (image "hotspots/ai/terminal_attention")
+        (modifier "ROT0"))
+      (position 590 182 -50)
+      (speed 0)
+      (parallax 0))
+    (exit
+      (surface
+        (image "exits/ai")
+        (modifier "ROT0"))
+      (position 1186 320 -40)
+      (owner-id 0))
+    (hotspot
+      (surface
+        (image "hotspots/ai/robot")
+        (modifier "ROT0"))
+      (position 990 216 -50)
+      (speed 0)
+      (parallax 0))
+    (hotspot
+      (surface
+        (image "groundpieces/ground/ai/token_01")
+        (modifier "ROT0"))
+      (position 60 480 -50)
+      (speed 0)
+      (parallax 0))
+    (hotspot
+      (surface
+        (image "groundpieces/ground/ai/token_02")
+        (modifier "ROT0"))
+      (position 130 420 -50)
+      (speed 0)
+      (parallax 0))
+    (hotspot
+      (surface
+        (image "groundpieces/ground/ai/token_03")
+        (modifier "ROT0"))
+      (position 215 500 -50)
+      (speed 0)
+      (parallax 0))
+    (hotspot
+      (surface
+        (image "groundpieces/ground/ai/token_08")
+        (modifier "ROT0"))
+      (position 870 500 -50)
+      (speed 0)
+      (parallax 0))))
+
+;; EOF ;;

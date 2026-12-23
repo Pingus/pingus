@@ -1,0 +1,16 @@
+;; -*- scheme -*-
+(pingus-levelset
+ (title "Artificial Pinguligence")
+ (description "Seven levels hallucinated by Opus5.6")
+ (image  "levelsets/ai")
+ (levels
+  (level (filename "ai/ai1-hello-world-opus"))
+  (level (filename "ai/ai2-gradient-descent-opus"))
+  (level (filename "ai/ai3-attention-opus"))
+  (level (filename "ai/ai4-hallucination-opus"))
+  (level (filename "ai/ai5-off-switch-opus"))
+  (level (filename "ai/ai6-paperclips-opus"))
+  (level (filename "ai/ai7-one-shot-opus"))
+  ))
+
+;; EOF ;;

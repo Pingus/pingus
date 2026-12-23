@@ -1,5 +1,8 @@
 Pingus 0.8.0 (unreleased)
 =========================
+* New levelset "Artificial Pinguligence" by Opus5.6: seven levels about
+  loss landscapes, off switches and paperclips, with new circuit board,
+  chip, paperclip and token ground pieces for the editor.
 * Add Community to the main menu: create or import Nostr identities,
   browse, preview, install and play levels from public groups, join a
   group and publish levels saved in the editor (desktop Linux and macOS

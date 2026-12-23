@@ -1,0 +1,3 @@
+(level (name "ai/ai2-gradient-descent-opus"))
+(pingu-action (time 738) (id 0) (raw-x "00802744") (raw-y "0000ae43") (action "basher"))
+(end (time 3155))

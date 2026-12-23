@@ -1,0 +1,239 @@
+(pingus-level
+  (version 3)
+  (head
+    (license "GPLv3+")
+    (levelname "Hello, Wall!")
+    (description "The first program every penguin runs. There is a circuit board in the way and the output is one floor down. Bash through the board, then dig to the lower floor.")
+    (author "Opus5.6")
+    (number-of-pingus 20)
+    (number-to-save 15)
+    (time -1)
+    (music "pingus-3.it")
+    (actions
+      (basher 3)
+      (digger 3))
+    (levelsize 1024 640))
+  (objects
+    (surface-background
+      (surface
+        (image "textures/ai_network")
+        (modifier "ROT0"))
+      (position 0 0 -150)
+      (colori 0 0 0 0)
+      (stretch-x #f)
+      (stretch-y #f)
+      (keep-aspect #f)
+      (scroll-x 0)
+      (scroll-y 0)
+      (para-x 0.5)
+      (para-y 0.5))
+    (groundpiece
+      (type "solid")
+      (surface
+        (image "groundpieces/solid/ai/heatsink_vert")
+        (modifier "ROT0"))
+      (position 0 64 0))
+    (groundpiece
+      (type "solid")
+      (surface
+        (image "groundpieces/solid/ai/heatsink_vert")
+        (modifier "ROT0"))
+      (position 0 192 0))
+    (groundpiece
+      (type "solid")
+      (surface
+        (image "groundpieces/solid/ai/chip_small")
+        (modifier "ROT0"))
+      (position 960 128 0))
+    (groundpiece
+      (type "solid")
+      (surface
+        (image "groundpieces/solid/ai/chip_small")
+        (modifier "ROT0"))
+      (position 960 192 0))
+    (groundpiece
+      (type "solid")
+      (surface
+        (image "groundpieces/solid/ai/chip_small")
+        (modifier "ROT0"))
+      (position 960 256 0))
+    (groundpiece
+      (type "solid")
+      (surface
+        (image "groundpieces/solid/ai/chip_small")
+        (modifier "ROT0"))
+      (position 960 320 0))
+    (groundpiece
+      (type "solid")
+      (surface
+        (image "groundpieces/solid/ai/chip_small")
+        (modifier "ROT0"))
+      (position 960 384 0))
+    (groundpiece
+      (type "solid")
+      (surface
+        (image "groundpieces/solid/ai/chip_small")
+        (modifier "ROT0"))
+      (position 960 448 0))
+    (groundpiece
+      (type "solid")
+      (surface
+        (image "groundpieces/solid/ai/chip_small")
+        (modifier "ROT0"))
+      (position 960 512 0))
+    (groundpiece
+      (type "solid")
+      (surface
+        (image "groundpieces/solid/ai/chip_small")
+        (modifier "ROT0"))
+      (position 960 576 0))
+    (groundpiece
+      (type "ground")
+      (surface
+        (image "groundpieces/ground/ai/pcb_top_256")
+        (modifier "ROT0"))
+      (position 0 320 0))
+    (groundpiece
+      (type "ground")
+      (surface
+        (image "groundpieces/ground/ai/pcb_top_256")
+        (modifier "ROT0"))
+      (position 256 320 0))
+    (groundpiece
+      (type "ground")
+      (surface
+        (image "groundpieces/ground/ai/pcb_top_256")
+        (modifier "ROT0"))
+      (position 512 320 0))
+    (groundpiece
+      (type "ground")
+      (surface
+        (image "groundpieces/ground/ai/pcb_top_128")
+        (modifier "ROT0"))
+      (position 768 320 0))
+    (groundpiece
+      (type "ground")
+      (surface
+        (image "groundpieces/ground/ai/pcb_top_64")
+        (modifier "ROT0"))
+      (position 896 320 0))
+    (groundpiece
+      (type "ground")
+      (surface
+        (image "groundpieces/ground/ai/pcb_wall")
+        (modifier "ROT0"))
+      (position 480 192 0))
+    (groundpiece
+      (type "ground")
+      (surface
+        (image "groundpieces/ground/ai/pcb_wall")
+        (modifier "ROT0"))
+      (position 480 64 0))
+    (prefab
+      (name "prefabs/entrances/ai")
+      (position 110 170 0)
+      (overrides
+        (direction "right")
+        (release-rate 60)))
+    (hotspot
+      (surface
+        (image "hotspots/ai/terminal_hello")
+        (modifier "ROT0"))
+      (position 220 182 -50)
+      (speed 0)
+      (parallax 0))
+    (hotspot
+      (surface
+        (image "hotspots/ai/rack")
+        (modifier "ROT0"))
+      (position 640 128 -50)
+      (speed 0)
+      (parallax 0))
+    (hotspot
+      (surface
+        (image "hotspots/ai/rack")
+        (modifier "ROT0"))
+      (position 736 128 -50)
+      (speed 0)
+      (parallax 0))
+    (groundpiece
+      (type "solid")
+      (surface
+        (image "groundpieces/solid/ai/heatsink_vert")
+        (modifier "ROT0"))
+      (position 0 384 0))
+    (groundpiece
+      (type "ground")
+      (surface
+        (image "groundpieces/ground/ai/pcb_top_256")
+        (modifier "ROT0"))
+      (position 0 512 0))
+    (groundpiece
+      (type "ground")
+      (surface
+        (image "groundpieces/ground/ai/pcb_top_256")
+        (modifier "ROT0"))
+      (position 256 512 0))
+    (groundpiece
+      (type "ground")
+      (surface
+        (image "groundpieces/ground/ai/pcb_top_256")
+        (modifier "ROT0"))
+      (position 512 512 0))
+    (groundpiece
+      (type "ground")
+      (surface
+        (image "groundpieces/ground/ai/pcb_top_128")
+        (modifier "ROT0"))
+      (position 768 512 0))
+    (groundpiece
+      (type "ground")
+      (surface
+        (image "groundpieces/ground/ai/pcb_top_64")
+        (modifier "ROT0"))
+      (position 896 512 0))
+    (groundpiece
+      (type "ground")
+      (surface
+        (image "groundpieces/ground/ai/pcb_fill_256")
+        (modifier "ROT0"))
+      (position 0 576 0))
+    (groundpiece
+      (type "ground")
+      (surface
+        (image "groundpieces/ground/ai/pcb_fill_256")
+        (modifier "ROT0"))
+      (position 256 576 0))
+    (groundpiece
+      (type "ground")
+      (surface
+        (image "groundpieces/ground/ai/pcb_fill_256")
+        (modifier "ROT0"))
+      (position 512 576 0))
+    (groundpiece
+      (type "ground")
+      (surface
+        (image "groundpieces/ground/ai/pcb_fill_128")
+        (modifier "ROT0"))
+      (position 768 576 0))
+    (groundpiece
+      (type "ground")
+      (surface
+        (image "groundpieces/ground/ai/pcb_fill_64")
+        (modifier "ROT0"))
+      (position 896 576 0))
+    (exit
+      (surface
+        (image "exits/ai")
+        (modifier "ROT0"))
+      (position 180 512 -40)
+      (owner-id 0))
+    (hotspot
+      (surface
+        (image "hotspots/ai/robot")
+        (modifier "ROT0"))
+      (position 280 408 -50)
+      (speed 0)
+      (parallax 0))))
+
+;; EOF ;;

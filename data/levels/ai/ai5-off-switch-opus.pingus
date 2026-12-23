@@ -1,0 +1,271 @@
+(pingus-level
+  (version 3)
+  (head
+    (license "GPLv3+")
+    (levelname "The Off Switch")
+    (description "The safety team installed an off switch. It opens the door, and it is on the wrong side of the door. Send one brave researcher over the tower. It is a long way down.")
+    (author "Opus5.6")
+    (number-of-pingus 20)
+    (number-to-save 18)
+    (time -1)
+    (music "pingus-4.it")
+    (actions
+      (climber 2)
+      (floater 2)
+      (basher 2))
+    (levelsize 1408 640))
+  (objects
+    (surface-background
+      (surface
+        (image "textures/ai_network")
+        (modifier "ROT0"))
+      (position 0 0 -150)
+      (colori 0 0 0 0)
+      (stretch-x #f)
+      (stretch-y #f)
+      (keep-aspect #f)
+      (scroll-x 0)
+      (scroll-y 0)
+      (para-x 0.5)
+      (para-y 0.5))
+    (groundpiece
+      (type "solid")
+      (surface
+        (image "groundpieces/solid/ai/heatsink_vert")
+        (modifier "ROT0"))
+      (position 0 192 0))
+    (groundpiece
+      (type "solid")
+      (surface
+        (image "groundpieces/solid/ai/heatsink_vert")
+        (modifier "ROT0"))
+      (position 0 320 0))
+    (groundpiece
+      (type "ground")
+      (surface
+        (image "groundpieces/ground/ai/pcb_top_256")
+        (modifier "ROT0"))
+      (position 0 448 0))
+    (groundpiece
+      (type "ground")
+      (surface
+        (image "groundpieces/ground/ai/pcb_top_256")
+        (modifier "ROT0"))
+      (position 256 448 0))
+    (groundpiece
+      (type "ground")
+      (surface
+        (image "groundpieces/ground/ai/pcb_top_256")
+        (modifier "ROT0"))
+      (position 512 448 0))
+    (groundpiece
+      (type "ground")
+      (surface
+        (image "groundpieces/ground/ai/pcb_top_256")
+        (modifier "ROT0"))
+      (position 768 448 0))
+    (groundpiece
+      (type "ground")
+      (surface
+        (image "groundpieces/ground/ai/pcb_top_256")
+        (modifier "ROT0"))
+      (position 1024 448 0))
+    (groundpiece
+      (type "ground")
+      (surface
+        (image "groundpieces/ground/ai/pcb_top_64")
+        (modifier "ROT0"))
+      (position 1280 448 0))
+    (groundpiece
+      (type "ground")
+      (surface
+        (image "groundpieces/ground/ai/pcb_fill_256")
+        (modifier "ROT0"))
+      (position 0 512 0))
+    (groundpiece
+      (type "ground")
+      (surface
+        (image "groundpieces/ground/ai/pcb_fill_256")
+        (modifier "ROT0"))
+      (position 256 512 0))
+    (groundpiece
+      (type "ground")
+      (surface
+        (image "groundpieces/ground/ai/pcb_fill_256")
+        (modifier "ROT0"))
+      (position 512 512 0))
+    (groundpiece
+      (type "ground")
+      (surface
+        (image "groundpieces/ground/ai/pcb_fill_256")
+        (modifier "ROT0"))
+      (position 768 512 0))
+    (groundpiece
+      (type "ground")
+      (surface
+        (image "groundpieces/ground/ai/pcb_fill_256")
+        (modifier "ROT0"))
+      (position 1024 512 0))
+    (groundpiece
+      (type "ground")
+      (surface
+        (image "groundpieces/ground/ai/pcb_fill_64")
+        (modifier "ROT0"))
+      (position 1280 512 0))
+    (groundpiece
+      (type "ground")
+      (surface
+        (image "groundpieces/ground/ai/pcb_fill_256")
+        (modifier "ROT0"))
+      (position 0 576 0))
+    (groundpiece
+      (type "ground")
+      (surface
+        (image "groundpieces/ground/ai/pcb_fill_256")
+        (modifier "ROT0"))
+      (position 256 576 0))
+    (groundpiece
+      (type "ground")
+      (surface
+        (image "groundpieces/ground/ai/pcb_fill_256")
+        (modifier "ROT0"))
+      (position 512 576 0))
+    (groundpiece
+      (type "ground")
+      (surface
+        (image "groundpieces/ground/ai/pcb_fill_256")
+        (modifier "ROT0"))
+      (position 768 576 0))
+    (groundpiece
+      (type "ground")
+      (surface
+        (image "groundpieces/ground/ai/pcb_fill_256")
+        (modifier "ROT0"))
+      (position 1024 576 0))
+    (groundpiece
+      (type "ground")
+      (surface
+        (image "groundpieces/ground/ai/pcb_fill_64")
+        (modifier "ROT0"))
+      (position 1280 576 0))
+    (groundpiece
+      (type "solid")
+      (surface
+        (image "groundpieces/solid/ai/chip_large")
+        (modifier "ROT0"))
+      (position 704 128 0))
+    (groundpiece
+      (type "solid")
+      (surface
+        (image "groundpieces/solid/ai/chip_large")
+        (modifier "ROT0"))
+      (position 704 192 0))
+    (groundpiece
+      (type "solid")
+      (surface
+        (image "groundpieces/solid/ai/chip_large")
+        (modifier "ROT0"))
+      (position 704 256 0))
+    (groundpiece
+      (type "solid")
+      (surface
+        (image "groundpieces/solid/ai/chip_large")
+        (modifier "ROT0"))
+      (position 704 320 0))
+    (switchdoor-door
+      (position 704 384 0)
+      (id "off")
+      (height 16))
+    (groundpiece
+      (type "ground")
+      (surface
+        (image "groundpieces/ground/ai/pcb_wall")
+        (modifier "ROT0"))
+      (position 1024 320 0))
+    (groundpiece
+      (type "solid")
+      (surface
+        (image "groundpieces/solid/ai/chip_small")
+        (modifier "ROT0"))
+      (position 1344 192 0))
+    (groundpiece
+      (type "solid")
+      (surface
+        (image "groundpieces/solid/ai/chip_small")
+        (modifier "ROT0"))
+      (position 1344 256 0))
+    (groundpiece
+      (type "solid")
+      (surface
+        (image "groundpieces/solid/ai/chip_small")
+        (modifier "ROT0"))
+      (position 1344 320 0))
+    (groundpiece
+      (type "solid")
+      (surface
+        (image "groundpieces/solid/ai/chip_small")
+        (modifier "ROT0"))
+      (position 1344 384 0))
+    (groundpiece
+      (type "solid")
+      (surface
+        (image "groundpieces/solid/ai/chip_small")
+        (modifier "ROT0"))
+      (position 1344 448 0))
+    (groundpiece
+      (type "solid")
+      (surface
+        (image "groundpieces/solid/ai/chip_small")
+        (modifier "ROT0"))
+      (position 1344 512 0))
+    (groundpiece
+      (type "solid")
+      (surface
+        (image "groundpieces/solid/ai/chip_small")
+        (modifier "ROT0"))
+      (position 1344 576 0))
+    (switchdoor-switch
+      (position 1130 408 0)
+      (target-id "off"))
+    (prefab
+      (name "prefabs/entrances/ai")
+      (position 330 250 0)
+      (overrides
+        (direction "right")
+        (release-rate 60)))
+    (hotspot
+      (surface
+        (image "hotspots/ai/terminal_switch")
+        (modifier "ROT0"))
+      (position 430 310 -50)
+      (speed 0)
+      (parallax 0))
+    (exit
+      (surface
+        (image "exits/ai")
+        (modifier "ROT0"))
+      (position 1245 448 -40)
+      (owner-id 0))
+    (hotspot
+      (surface
+        (image "hotspots/ai/robot")
+        (modifier "ROT0"))
+      (position 70 344 -50)
+      (speed 0)
+      (parallax 0))
+    (hotspot
+      (surface
+        (image "hotspots/ai/rack")
+        (modifier "ROT0"))
+      (position 850 256 -50)
+      (speed 0)
+      (parallax 0))
+    (hotspot
+      (surface
+        (image "hotspots/ai/rack")
+        (modifier "ROT0"))
+      (position 160 256 -50)
+      (speed 0)
+      (parallax 0))))
+
+;; EOF ;;

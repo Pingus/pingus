@@ -1,0 +1,106 @@
+(pingus-level
+  (version 3)
+  (head
+    (license "GPLv3+")
+    (levelname "Gradient Descent")
+    (description "Always walk downhill and you will reach the minimum. A minimum. Probably not the one with the exit. The metal layer is frozen, no tool gets through it.")
+    (author "Opus5.6")
+    (number-of-pingus 20)
+    (number-to-save 16)
+    (time -1)
+    (music "pingus-5.it")
+    (actions
+      (miner 2)
+      (basher 2)
+      (digger 2))
+    (levelsize 1536 704))
+  (objects
+    (surface-background
+      (surface
+        (image "textures/ai_network")
+        (modifier "ROT0"))
+      (position 0 0 -150)
+      (colori 0 0 0 0)
+      (stretch-x #f)
+      (stretch-y #f)
+      (keep-aspect #f)
+      (scroll-x 0)
+      (scroll-y 0)
+      (para-x 0.5)
+      (para-y 0.5))
+    (groundpiece
+      (type "ground")
+      (surface
+        (image "groundpieces/ground/ai/landscape_1")
+        (modifier "ROT0"))
+      (position 0 64 0))
+    (groundpiece
+      (type "ground")
+      (surface
+        (image "groundpieces/ground/ai/landscape_2")
+        (modifier "ROT0"))
+      (position 512 64 0))
+    (groundpiece
+      (type "ground")
+      (surface
+        (image "groundpieces/ground/ai/landscape_3")
+        (modifier "ROT0"))
+      (position 1024 64 0))
+    (groundpiece
+      (type "solid")
+      (surface
+        (image "groundpieces/solid/ai/heatsink_horiz")
+        (modifier "ROT0"))
+      (position 384 448 0))
+    (groundpiece
+      (type "solid")
+      (surface
+        (image "groundpieces/solid/ai/heatsink_horiz")
+        (modifier "ROT0"))
+      (position 512 448 0))
+    (groundpiece
+      (type "solid")
+      (surface
+        (image "groundpieces/solid/ai/heatsink_horiz")
+        (modifier "ROT0"))
+      (position 640 448 0))
+    (groundpiece
+      (type "solid")
+      (surface
+        (image "groundpieces/solid/ai/heatsink_vert")
+        (modifier "ROT0"))
+      (position 0 -64 0))
+    (groundpiece
+      (type "solid")
+      (surface
+        (image "groundpieces/solid/ai/heatsink_vert")
+        (modifier "ROT0"))
+      (position 0 64 0))
+    (prefab
+      (name "prefabs/entrances/ai")
+      (position 110 90 0)
+      (overrides
+        (direction "right")
+        (release-rate 55)))
+    (hotspot
+      (surface
+        (image "hotspots/ai/terminal_descent")
+        (modifier "ROT0"))
+      (position 190 28 -50)
+      (speed 0)
+      (parallax 0))
+    (exit
+      (surface
+        (image "exits/ai")
+        (modifier "ROT0"))
+      (position 1190 545 -40)
+      (owner-id 0))
+    (hotspot
+      (surface
+        (image "hotspots/ai/robot")
+        (modifier "ROT0"))
+      (position 1245 438 -50)
+      (speed 0)
+      (parallax 0))))
+
+;; EOF ;;

@@ -1,0 +1,5 @@
+(level (name "ai/ai5-off-switch-opus"))
+(pingu-action (time 267) (id 0) (raw-x "0000c843") (raw-y "0080df43") (action "climber"))
+(pingu-action (time 267) (id 0) (raw-x "0000c843") (raw-y "0080df43") (action "floater"))
+(pingu-action (time 1476) (id 0) (raw-x "00007a44") (raw-y "0080df43") (action "basher"))
+(end (time 3758))

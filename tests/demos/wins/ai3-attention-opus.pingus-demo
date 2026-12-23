@@ -1,0 +1,8 @@
+(level (name "ai/ai3-attention-opus"))
+(pingu-action (time 415) (id 1) (raw-x "0000c843") (raw-y "00809f43") (action "blocker"))
+(pingu-action (time 456) (id 0) (raw-x "00804d44") (raw-y "00809f43") (action "bridger"))
+(pingu-action (time 486) (id 2) (raw-x "00803644") (raw-y "00809f43") (action "blocker"))
+(pingu-action (time 1055) (id 0) (raw-x "00805c44") (raw-y "00809043") (action "bridger"))
+(pingu-action (time 1675) (id 2) (raw-x "00803644") (raw-y "00809f43") (action "bomber"))
+(armageddon (time 2881))
+(end (time 3039))
